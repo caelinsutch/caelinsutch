@@ -197,7 +197,7 @@ main:has(.portfolio) {
 	}
 }
 #photographs {
-	padding-block: clamp(84px, 10vw, 132px) 0;
+	padding-block: clamp(84px, 10vw, 132px) clamp(80px, 10vw, 152px);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;

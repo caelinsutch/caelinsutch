@@ -1,6 +1,5 @@
 ---
 import { SocialLinks } from "./SocialLinks";
-import { ArrowUpRight } from "@caelinsutch/ui/icons";
 ---
 
 <footer id="contact">
@@ -14,27 +13,5 @@ import { ArrowUpRight } from "@caelinsutch/ui/icons";
 			<a href="/blog">Writing</a>
 			<a href="/about">About</a>
 		</nav>
-		<a class="to-top" href="#top" aria-label="Back to top">
-			<ArrowUpRight ssr size={24} />
-		</a>
 	</div>
 </footer>
-<script>
-	import LocomotiveScroll from "locomotive-scroll";
-	import "locomotive-scroll/locomotive-scroll.css";
-	document.addEventListener("astro:page-load", () => {
-		const scroll = new LocomotiveScroll({ lenisOptions: { smoothWheel: false } });
-		const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-		document.querySelector(".to-top")?.addEventListener("click", (event) => {
-			event.preventDefault();
-			scroll.scrollTo(0, {
-				duration: 0.85,
-				immediate: !motion.matches,
-				onComplete: () => {
-					document.querySelector<HTMLElement>("#top")?.focus({ preventScroll: true });
-				},
-			});
-		});
-		document.addEventListener("astro:before-swap", () => scroll.destroy(), { once: true });
-	});
-</script>

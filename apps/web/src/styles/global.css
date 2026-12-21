@@ -135,8 +135,7 @@ footer {
 	display: flex;
 	gap: var(--spacing-2);
 }
-.social a,
-.to-top {
+.social a {
 	display: grid;
 	place-items: center;
 	width: 44px;
@@ -147,19 +146,9 @@ footer {
 	color: var(--caelin-ink);
 	background: var(--caelin-orange);
 }
-footer .social a:hover,
-.to-top:hover {
+footer .social a:hover {
 	color: var(--caelin-orange);
 	background: var(--caelin-ink);
-}
-.to-top {
-	position: absolute;
-	bottom: 24px;
-	right: 0;
-	border: 1px solid var(--caelin-ink);
-}
-.to-top svg {
-	rotate: -45deg;
 }
 footer :focus-visible {
 	outline-color: var(--caelin-ink);

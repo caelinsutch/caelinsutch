@@ -11,12 +11,26 @@ import passport from "../assets/work/passport.webp";
 import summary from "../assets/work/summary.webp";
 import suggestions from "../assets/work/smart-suggestions.webp";
 
+import phone from "../assets/work/lookbk/iphone.webp";
+import topLeft from "../assets/work/lookbk/topLeft.webp";
+import topRight from "../assets/work/lookbk/topRight.webp";
+import bottomLeft from "../assets/work/lookbk/bottomLeft.webp";
+import bottomRight from "../assets/work/lookbk/bottomRight.webp";
+
 type Project = {
 	id: string;
 	name: string;
 	url: string;
 	description: string;
-	media: Array<{ image: ImageMetadata; alt: string; clip?: string; wide?: boolean }>;
+	credit?: string;
+	linkLabel?: string;
+	media: Array<{
+		image: ImageMetadata;
+		alt: string;
+		clip?: string;
+		wide?: boolean;
+		cutouts?: Array<ImageMetadata>;
+	}>;
 };
 
 // IDs, labels, artwork and detail links all come from the same ordered list.
@@ -101,6 +115,22 @@ const projects: Array<Project> = [
 			},
 		],
 	},
+	{
+		id: "lookbk",
+		name: "Lookbk",
+		credit: "Founder, 2023–2025",
+		description:
+			"We built personal shopping agents for fashion creators. Fans could text a photo of an outfit and get links to the pieces or similar finds.",
+		url: "https://web.archive.org/web/20250714121428/https://www.lookbk.com/",
+		linkLabel: "View archive",
+		media: [
+			{
+				image: phone,
+				alt: "A Lookbk text conversation turns an outfit photo into a shopping link for a similar corset.",
+				cutouts: [topLeft, topRight, bottomLeft, bottomRight],
+			},
+		],
+	},
 ];
 
 export function Work() {
@@ -112,8 +142,11 @@ export function Work() {
 					<h3 id={id + "-title"} className="sr-only">
 						{name}
 					</h3>
-					{media.map(({ image, alt, wide, clip }) => (
-						<figure key={alt} className={clip ? "motion" : wide ? "wide" : "feature"}>
+					{media.map(({ image, alt, wide, clip, cutouts }) => (
+						<figure
+							key={alt}
+							className={cutouts ? "campaign" : clip ? "motion" : wide ? "wide" : "feature"}
+						>
 							{clip ? (
 								<video
 									src={`/work/${clip}.mp4`}
@@ -136,6 +169,17 @@ export function Work() {
 									decoding="async"
 								/>
 							)}
+							{cutouts?.map((art) => (
+								<img
+									key={art.src}
+									src={art.src}
+									alt=""
+									width={art.width}
+									height={art.height}
+									loading="lazy"
+									decoding="async"
+								/>
+							))}
 						</figure>
 					))}
 				</article>
@@ -166,12 +210,13 @@ export function WorkDock() {
 					</span>
 				</Button>
 				<div id="work-details">
-					{projects.map(({ id, description, name, url }) => (
+					{projects.map(({ id, description, name, url, credit, linkLabel }) => (
 						<div key={id} data-project={id} hidden>
 							<strong>{name}</strong>
+							{credit && <span className="credit">{credit}</span>}
 							<p>{description}</p>
 							<a href={url} target="_blank" rel="noreferrer">
-								Explore
+								{linkLabel ?? "Explore"}
 								<ArrowUpRight ssr size={16} />
 							</a>
 						</div>
