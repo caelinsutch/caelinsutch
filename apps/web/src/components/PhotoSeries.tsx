@@ -43,10 +43,10 @@ const photos = [
 export function Introduction() {
 	return (
 		<section className="intro" aria-label="Introduction">
-			<a href="/about" className="identity">
+			<div className="identity">
 				<img src="/favicon.svg" width="44" height="44" alt="" />
 				<h1>Caelin Sutch</h1>
-			</a>
+			</div>
 			<p>
 				I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
 				Washington, DC.

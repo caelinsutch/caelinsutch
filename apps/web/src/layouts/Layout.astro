@@ -25,7 +25,7 @@ const { title } = Astro.props;
 		<ClientRouter />
 		<script>
 			document.addEventListener("astro:before-swap", (event) => {
-				const tabs = ["", "blog", "about"];
+				const tabs = ["", "blog"];
 				const tabIndex = (url: URL) => tabs.indexOf(url.pathname.split("/")[1]);
 				const delta = tabIndex(event.to) - tabIndex(event.from);
 				if (delta) {

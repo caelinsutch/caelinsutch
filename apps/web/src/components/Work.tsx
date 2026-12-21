@@ -160,6 +160,17 @@ export function Work() {
 									playsInline
 									loop
 								/>
+							) : cutouts ? (
+								<picture>
+									<img
+										src={image.src}
+										alt={alt}
+										width={image.width}
+										height={image.height}
+										loading="lazy"
+										decoding="async"
+									/>
+								</picture>
 							) : (
 								<img
 									src={image.src}
