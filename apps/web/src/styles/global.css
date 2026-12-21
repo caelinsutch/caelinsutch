@@ -95,15 +95,8 @@ nav,
 	display: block;
 	width: 44px;
 }
-.site-mark img {
-	transition: transform 420ms var(--ease-out-quint);
-}
-.site-mark:hover img {
-	transform: rotate(-20deg);
-}
 @media (prefers-reduced-motion: reduce) {
-	.masthead:has(+ .cover),
-	.site-mark img {
+	.masthead:has(+ .cover) {
 		transition: none;
 	}
 }
