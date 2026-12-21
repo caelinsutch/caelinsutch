@@ -102,7 +102,8 @@ footer {
 	position: relative;
 	width: var(--page-width);
 	margin: auto;
-	min-height: clamp(340px, 62svh, 780px);
+	min-height: 90vh;
+	min-height: 90dvh;
 	padding: 84px 0;
 	display: grid;
 	align-content: center;

@@ -67,7 +67,7 @@ export function PhotoSeries() {
 							className="slide"
 							style={{
 								padding: 0,
-								height: "auto",
+								height: "calc(var(--slide-width) * 1.5)",
 								borderRadius: "var(--radius-16)",
 								background: "transparent",
 							}}

@@ -28,7 +28,8 @@ void main() {
  float focus = min(.32, .48 * size.x / viewport.x);
  float edge = smoothstep(focus, .55, abs(x - .5));
  vec2 p = local;
- p.y = (p.y - edge * size.y * .035) / (1. - .055 * edge);
+ p.y -= edge * size.y * .035;
+ p /= 1. - .055 * edge;
  p.x += speed * 4. * (1. - pow(abs(p.y / size.y) * 2., 2.));
  vec2 q = abs(p) - size * .5 + radius;
  float distanceToEdge = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius;
