@@ -93,26 +93,6 @@ export function PhotoSeries() {
 					))}
 				</div>
 			</div>
-			<div className="pagination">
-				{photos.map(({ image }, index) => (
-					<Button
-						key={image.src}
-						variant="tertiary"
-						className="dot"
-						aria-label={`Show photograph ${index + 1} of ${photos.length}`}
-						aria-current={index === 0 ? "true" : undefined}
-						style={{
-							padding: 0,
-							width: "min(5.3vw, 28px)",
-							minWidth: 0,
-							height: 44,
-							background: "transparent",
-						}}
-					>
-						<span />
-					</Button>
-				))}
-			</div>
 		</section>
 	);
 }

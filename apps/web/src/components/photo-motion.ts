@@ -105,11 +105,15 @@ function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
 			}
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.uniform2f(viewport, bounds.width, bounds.height);
-			gl.uniform2f(size, cards[0].width, cards[0].height);
+			gl.uniform2f(
+				size,
+				cards.find((card) => card.width)?.width ?? 0,
+				cards.find((card) => card.width)?.height ?? 0,
+			);
 			gl.uniform1f(speed, velocity);
 			gl.uniform1f(radius, corner);
 			cards.forEach((card, index) => {
-				if (card.right < bounds.left - 16 || card.left > bounds.right + 16) {
+				if (!card.width || card.right < bounds.left - 16 || card.left > bounds.right + 16) {
 					return;
 				}
 				gl.uniform1f(left, card.left - bounds.left);
@@ -148,23 +152,28 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 		tick = 0;
 		const bounds = frame.getBoundingClientRect();
 		const cards = slides.map((slide) => slide.getBoundingClientRect());
+		const width = cards.find((card) => card.width)?.width ?? 0;
 		const offset = Math.max(
 			-1,
 			Math.min(1, (bounds.top + bounds.height / 2 - innerHeight / 2) / innerHeight),
 		);
-		const drift = offset * Math.min(110, cards[0].width * 0.3);
+		const goal = offset * Math.min(124, width * 0.4);
+		const prior = Number.parseFloat(rail.style.translate) || 0;
+		const drift = prior + (goal - prior) * (1 - Math.exp(-Math.min(48, now - last) / 170));
 		const position = drift - rail.scrollLeft;
 		const dt = Math.max(8, now - last);
 		// Reordering the rail after a snap is not a change in visual velocity.
 		const target =
-			dt > 100 || Math.abs(position - previous) > cards[0].width * 0.8
+			dt > 100 || Math.abs(position - previous) > width * 0.8
 				? 0
 				: Math.max(-1, Math.min(1, (position - previous) / dt / 2));
 		velocity += (target - velocity) * (1 - Math.exp(-dt / 55));
 		previous = position;
 		last = now;
-		const change = drift - (Number.parseFloat(rail.style.translate) || 0);
-		const corner = Number.parseFloat(getComputedStyle(slides[0]).borderRadius);
+		const change = drift - prior;
+		const corner = Number.parseFloat(
+			getComputedStyle(slides.find((slide) => slide.isConnected) ?? rail).borderRadius,
+		);
 		rail.style.translate = drift + "px";
 		if (gpu) {
 			const shifted = cards.map(
@@ -173,7 +182,7 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 			gpu.draw(bounds, shifted, velocity, corner);
 			frame.classList.add("rendered");
 		}
-		if (Math.abs(velocity) > 0.005) {
+		if (Math.abs(velocity) > 0.005 || Math.abs(goal - drift) > 0.1) {
 			schedule();
 		}
 	};

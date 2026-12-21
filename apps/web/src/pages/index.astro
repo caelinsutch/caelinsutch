@@ -22,6 +22,9 @@ import "../styles/home.css";
 		const updateHeader = () => {
 			const y = Math.max(0, window.scrollY);
 			clearedHero ||= cover.getBoundingClientRect().bottom <= 1;
+			if (y > header.offsetHeight) {
+				header.classList.add("has-scrolled");
+			}
 			if (y <= header.offsetHeight) {
 				pinned = false;
 				clearedHero = false;
@@ -42,76 +45,11 @@ import "../styles/home.css";
 	});
 </script>
 <script>
-	import { photoMotion } from "../components/photo-motion";
+	import { mountLoop } from "../components/photo-loop";
 	document.addEventListener("astro:page-load", () => {
 		const rail = document.querySelector<HTMLElement>(".photographs");
-		if (!rail) {
-			return;
+		if (rail) {
+			document.addEventListener("astro:before-swap", mountLoop(rail), { once: true });
 		}
-		const slides = [...rail.querySelectorAll<HTMLButtonElement>(".slide")];
-		const dots = [...document.querySelectorAll<HTMLButtonElement>(".pagination .dot")];
-		const count = slides.length;
-		const middle = Math.floor(count / 2);
-		const wrap = (index: number) => (index + count) % count;
-		let active = 0;
-		let origin = 0;
-		let timer: number;
-		const step = () => (rail.scrollWidth - rail.clientWidth) / (count - 1);
-		// Keep the snapped photo in place and move only offscreen photos around it.
-		// CSS order preserves focus and reuses the original image textures.
-		const center = (index: number) => {
-			origin = wrap(index - middle);
-			slides.forEach((slide, i) => {
-				slide.style.order = String(wrap(i - origin));
-			});
-			rail.scrollTo({ left: middle * step(), behavior: "instant" });
-		};
-		center(active);
-		const cleanup = photoMotion(rail, slides);
-		document.addEventListener(
-			"astro:before-swap",
-			() => {
-				clearTimeout(timer);
-				cleanup();
-			},
-			{ once: true },
-		);
-		const select = (index: number) => {
-			rail.scrollTo({ left: wrap(index - origin) * step() });
-		};
-		slides.forEach((slide, index) => {
-			slide.addEventListener("click", () => select(index === active ? wrap(index + 1) : index));
-			dots[index].addEventListener("click", () => select(index));
-		});
-		rail.closest("section")?.addEventListener("keydown", (event) => {
-			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
-				return;
-			}
-			event.preventDefault();
-			const index = wrap(active + (event.key === "ArrowRight" ? 1 : -1));
-			const controls = rail.contains(event.target as Node) ? slides : dots;
-			controls[index].focus({ preventScroll: true });
-			select(index);
-		});
-		function settle() {
-			clearTimeout(timer);
-			if (wrap(active - origin) !== middle) {
-				center(active);
-			}
-		}
-		rail.addEventListener("scroll", () => {
-			const slot = Math.round(rail.scrollLeft / step());
-			const index = wrap(origin + slot);
-			if (index !== active) {
-				dots[active].removeAttribute("aria-current");
-				dots[index].setAttribute("aria-current", "true");
-				active = index;
-			}
-			if (!("onscrollend" in rail)) {
-				clearTimeout(timer);
-				timer = window.setTimeout(settle, 180);
-			}
-		});
-		rail.addEventListener("scrollend", settle);
 	});
 </script>
