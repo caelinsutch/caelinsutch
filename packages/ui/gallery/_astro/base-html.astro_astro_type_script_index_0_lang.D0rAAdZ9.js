@@ -1,0 +1,16 @@
+import{t as e}from"./browser.DcYTqnV6.js";import{c as t}from"./usage-event.ro-hPj6q.js";import{t as n}from"./chat-bot-recovery.PnmcMlhz.js";var r=[`███╗   ██╗ ██████╗  ███████╗`,`████╗  ██║ ██╔══██╗ ██╔════╝`,`██╔██╗ ██║ ██║  ██║ ███████╗`,`██║╚██╗██║ ██║  ██║ ╚════██║`,`██║ ╚████║ ██████╔╝ ███████║`,`╚═╝  ╚═══╝ ╚═════╝  ╚══════╝`],i=`\n${r.map(e=>`  ${e}`).join(`
+`)}\n`,a=`font:12px/1.15 monospace;`;if(globalThis.matchMedia?.(`(prefers-reduced-motion: no-preference)`).matches){let e=`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="110" viewBox="0 0 240 110">
+    <style>@media (prefers-color-scheme: dark){text{fill:#fff}path{stroke:#fff}}</style>
+    ${r.map((e,t)=>`<defs><clipPath id="row-${t}"><rect width="0" height="110">
+          <animate attributeName="width" from="0" to="240" dur="0.7s" begin="${t*.06}s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1"/>
+        </rect></clipPath></defs>
+        <text x="12" y="${20+t*14}" fill="#000" font-family="monospace" font-size="12" xml:space="preserve" clip-path="url(#row-${t})">${e}</text>`).join(``)}
+    <path d="M12 104H228" stroke="#000" stroke-width="1" stroke-dasharray="216" stroke-dashoffset="216">
+      <animate attributeName="stroke-dashoffset" values="216;0;-216" keyTimes="0;0.55;1" dur="1.2s" fill="freeze"/>
+    </path>
+  </svg>`,t=btoa(String.fromCharCode(...new TextEncoder().encode(e)));i=`NDS`;let n=globalThis.navigator?.vendor.includes(`Apple`),o=`url("data:image/svg+xml;base64,${t}")`;a=`font-size:0;${n?`line-height:110px;`:``}padding:55px 120px;background-image:${n?`linear-gradient(transparent,transparent),${o}`:o};background-repeat:no-repeat;background-position:center;background-size:240px 110px;`}console.info(`%c${i}%c
+  National Design Studio is transforming how Americans experience
+  their government on the web and in the world.
+
+  Join us → https://ndstudio.gov
+`,a,`font:11px/1.8 monospace;`);function o(){try{for(let e of[`aws-waf-token`,`site-locale`])document.cookie=`${e}=; path=/; max-age=0; samesite=lax${location.protocol===`https:`?`; secure`:``}`}catch(n){e(`error`,`legacy_cookies_clear_failed`,{source:`legacy-preferences`,error:t(n)})}try{localStorage.removeItem(`america:language`),localStorage.removeItem(`america:debug-chat-timing`),localStorage.removeItem(`america:reviewer-contact:v1`)}catch(n){e(`error`,`legacy_preferences_clear_failed`,{source:`legacy-preferences`,error:t(n)})}try{sessionStorage.removeItem(`america:pending-chat-launch`),sessionStorage.removeItem(`america:home-chat-intent`)}catch(n){e(`error`,`legacy_chat_handoff_clear_failed`,{source:`legacy-preferences`,error:t(n)})}`caches`in globalThis&&caches.delete(`transformers-cache`).catch(n=>{e(`error`,`legacy_pii_cache_clear_failed`,{source:`legacy-preferences`,error:t(n)})})}var s=`maximum-scale=1`;function c(e){if(!globalThis.CSS?.supports(`-webkit-touch-callout`,`none`))return;let t=e.head.querySelector(`meta[name="viewport"]`);t&&(t.content=[...t.content.split(`,`).map(e=>e.trim()).filter(e=>e!==``&&!e.startsWith(`maximum-scale=`)),s].join(`, `))}var l=new AbortController;n(l.signal).catch(n=>{l.signal.aborted||e(`warn`,`chat_verification_warmup_failed`,{error:t(n)})}),window.addEventListener(`pagehide`,e=>{e.persisted||l.abort()}),o(),c(document);

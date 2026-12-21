@@ -1,0 +1,1 @@
+var e=`ask-dock`,t=`ask-pill`,n=`hero-ask-pill`,r=`home-landing`,i=`data-has-own-composer`,a=`data-page-context-exclude`,o=`data-ask-prompt`;function s(e){return`[data-slot="${e}"]`}var c=s(e),l=s(t),u=s(n),d=s(r);export{u as a,a as c,i,l as n,n as o,o as r,d as s,c as t};

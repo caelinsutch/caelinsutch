@@ -1,0 +1,1 @@
+var e=`rounded-40 mobile:rounded-[calc(58px*var(--corner-scale))]`;export{e as t};

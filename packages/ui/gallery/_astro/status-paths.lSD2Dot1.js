@@ -1,0 +1,1 @@
+var e={page:`/status`,summary:`/status/summary.json`,feed:`/status/history.atom`,rss:`/status/history.rss`};export{e as t};

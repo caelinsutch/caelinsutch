@@ -1,0 +1,72 @@
+---
+import { LinkedIn, XLogo } from "@caelinsutch/ui/icons";
+import { ClientRouter } from "astro:transitions";
+import "@caelinsutch/ui/theme.css";
+import "../styles/global.css";
+
+const links = [
+	["/", "Home"],
+	["/blog", "Notes"],
+	["/about", "About"],
+];
+const path = Astro.url.pathname.split("/")[1];
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#ffffff" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Caelin Sutch — engineer and product designer." />
+		<ClientRouter />
+		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
+		<title>{title}</title>
+	</head>
+	<body>
+		<header class="masthead">
+			<a class="caelin-wordmark" href="/" aria-label="Caelin home">
+				Caelin
+			</a>
+			<nav aria-label="Primary">
+				{links.map(([href, label]) => (
+					<a href={href} aria-current={path === href.slice(1) ? "page" : undefined}>
+						{label}
+						{path === href.slice(1) && <span class="indicator" aria-hidden="true"></span>}
+					</a>
+				))}
+			</nav>
+		</header>
+		<main>
+			<slot />
+		</main>
+		<footer>
+			<a class="email" href="mailto:hello@caelinsutch.com">
+				hello@caelinsutch.com
+			</a>
+			<div class="social">
+				<a
+					aria-label="LinkedIn"
+					href="https://www.linkedin.com/in/caelinsutch"
+					target="_blank"
+					rel="noreferrer"
+				>
+					<LinkedIn ssr size={24} />
+				</a>
+				<a aria-label="X" href="https://x.com/caelin_sutch" target="_blank" rel="noreferrer">
+					<XLogo ssr size={20} />
+				</a>
+			</div>
+		</footer>
+	</body>
+</html>

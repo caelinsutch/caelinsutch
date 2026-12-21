@@ -1,0 +1,1 @@
+var e=e=>`icon-${e}`,t=e=>e.replace(/Icon$/,``);export{e as n,t};

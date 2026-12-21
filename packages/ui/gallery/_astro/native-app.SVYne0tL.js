@@ -1,0 +1,1 @@
+import"./america-app.B7UjM3YY.js";function e(){return`document`in globalThis&&document.documentElement.hasAttribute(`data-america-app`)}export{e as t};

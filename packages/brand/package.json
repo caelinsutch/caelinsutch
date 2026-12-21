@@ -1,0 +1,16 @@
+{
+	"name": "@caelinsutch/brand",
+	"version": "0.0.1",
+	"private": true,
+	"exports": {
+		"./brand.css": "./site/brand.css",
+		"./gallery/*": "./site/gallery/*"
+	},
+	"scripts": {
+		"preview": "python3 -m http.server 48321 --bind 127.0.0.1 --directory site",
+		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",
+		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
+		"format": "oxfmt --write .",
+		"format:check": "oxfmt --check ."
+	}
+}

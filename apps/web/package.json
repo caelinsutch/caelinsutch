@@ -1,0 +1,38 @@
+{
+	"name": "@caelinsutch/web",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro",
+		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",
+		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
+		"format": "oxfmt --write .",
+		"deploy": "bun run build && cf deploy --prebuilt",
+		"format:check": "oxfmt --check ."
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "catalog:web",
+		"@astrojs/mdx": "catalog:web",
+		"@astrojs/react": "catalog:web",
+		"@caelinsutch/brand": "workspace:*",
+		"@caelinsutch/ui": "workspace:*",
+		"astro": "catalog:web",
+		"react": "catalog:react",
+		"react-dom": "catalog:react"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "catalog:tooling",
+		"@cloudflare/vite-plugin": "catalog:web",
+		"@stylexjs/unplugin": "catalog:ui",
+		"@tailwindcss/postcss": "catalog:web",
+		"@types/react": "catalog:react",
+		"@types/react-dom": "catalog:react",
+		"cf": "catalog:web",
+		"postcss": "catalog:web",
+		"tailwindcss": "catalog:web"
+	}
+}

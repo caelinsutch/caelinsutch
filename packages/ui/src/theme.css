@@ -1,0 +1,226 @@
+@import "@caelinsutch/brand/brand.css";
+
+:root,
+[data-theme="light"] {
+	color-scheme: light;
+	/* ---- Primitives. Alias targets only; never reference in a component. ---- */
+	--black: #000000;
+	--blue-300: #66aef5;
+	--blue-500: #0066c5;
+	--green-300: #6eb385;
+	--green-500: #0aa93a;
+	--green-600: #007f26;
+	--red-300: #ff7f7b;
+	--red-500: #ff5252;
+	--red-600: #d80007;
+	--white: var(--caelin-paper);
+	--orange-hover: color-mix(in srgb, var(--caelin-orange) 82%, white);
+	--orange-dark: color-mix(in srgb, var(--caelin-orange) 60%, var(--caelin-ink));
+	--neutral-50: #fafafa;
+	--neutral-100: #f5f5f5;
+	--neutral-200: #e5e5e5;
+	--neutral-300: #d4d4d4;
+	--neutral-400: #a3a3a3;
+	--neutral-500: #737373;
+	--neutral-600: #525252;
+	--neutral-700: #404040;
+	--neutral-800: #303030;
+	--neutral-900: #222;
+	--yellow-300: #e7a800;
+	--yellow-500: #e99b00;
+	--yellow-900: #8e5e00;
+
+	/* ---- Semantic: Light. Lines with no counterpart in the dark block derive from an anchor token
+     (text-primary, text-primary-invert, background-primary, surface-*) and flip automatically. ---- */
+	/* Background */
+	--dialog-backdrop: rgb(0 0 0 / 45%);
+	--background-video: var(--black);
+	--background-brand: var(--caelin-orange);
+	--background-overlay: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
+	--background-primary: var(--white);
+	--background-primary-transparent: color-mix(in srgb, var(--background-primary) 0%, transparent);
+	--background-secondary: var(--neutral-200);
+	--background-tertiary: var(--neutral-100);
+	--surface-muted: var(--neutral-50);
+	/* Border */
+	--border-primary: var(--neutral-700);
+	--border-quaternary: var(--neutral-100);
+	--border-secondary: var(--neutral-500);
+	--border-tertiary: var(--neutral-200);
+	/* Focus */
+	--focus-ring: var(--text-primary);
+	/* Interactive */
+	--interactive-accent: var(--orange-dark);
+	--interactive-disabled: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
+	--interactive-disabled-invert: color-mix(in srgb, var(--white) 10%, transparent);
+	--interactive-hover: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
+	--interactive-knob: var(--caelin-ink);
+	--interactive-knob-disabled: color-mix(in srgb, var(--white) 65%, transparent);
+	--interactive-on-primary: var(--caelin-ink);
+	--interactive-on-primary-invert: var(--text-primary);
+	--interactive-pressed: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
+	--interactive-primary: var(--caelin-orange);
+	--interactive-primary-hover: var(--orange-hover);
+	--interactive-primary-invert: var(--white);
+	--interactive-secondary: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
+	--interactive-secondary-hover: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
+	--interactive-track-off: color-mix(in srgb, var(--text-primary) 45%, transparent);
+	/* Shadow */
+	--shadow-ambient: color-mix(in srgb, var(--caelin-ink) 8%, transparent);
+	--shadow-edge: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
+	--shadow-key: color-mix(in srgb, var(--caelin-ink) 15%, transparent);
+	/* Status */
+	--status-error-background: color-mix(in srgb, var(--red-300) 10%, transparent);
+	--status-error-primary: var(--red-600);
+	--status-info-background: color-mix(in srgb, var(--blue-500) 10%, transparent);
+	--status-info-primary: var(--blue-500);
+	--status-success-background: color-mix(in srgb, var(--green-300) 10%, transparent);
+	--status-success-primary: var(--green-600);
+	--status-warning-background: color-mix(in srgb, var(--yellow-300) 10%, transparent);
+	--status-warning-primary: var(--yellow-900);
+	/* Surface */
+	--surface-elevated: var(--white);
+	--surface-elevated-high: var(--white);
+	--surface-elevated-high-transparent: color-mix(
+		in srgb,
+		var(--surface-elevated-high) 0%,
+		transparent
+	);
+	--surface-elevated-transparent: color-mix(in srgb, var(--surface-elevated) 0%, transparent);
+	--surface-flat: var(--background-primary);
+	/* Text */
+	--text-disabled: color-mix(in srgb, var(--caelin-ink) 15%, transparent);
+	--text-disabled-invert: color-mix(in srgb, var(--white) 10%, transparent);
+	--text-link: var(--caelin-orange);
+	--text-link-hover: var(--caelin-ink);
+	--text-on-brand: var(--caelin-ink);
+	--text-on-brand-secondary: color-mix(in srgb, var(--caelin-ink) 85%, transparent);
+	--text-primary: var(--caelin-ink);
+	--text-primary-invert: var(--white);
+	--text-secondary: color-mix(in srgb, var(--text-primary) 65%, transparent);
+	--text-secondary-invert: color-mix(in srgb, var(--text-primary-invert) 65%, transparent);
+	--text-tertiary: color-mix(in srgb, var(--text-primary) 45%, transparent);
+	--text-tertiary-invert: color-mix(in srgb, var(--text-primary-invert) 45%, transparent);
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
+	/* Background */
+	--background-brand: var(--caelin-orange);
+	--background-overlay: color-mix(in srgb, var(--black) 85%, transparent);
+	--background-primary: var(--caelin-ink);
+	--background-secondary: var(--neutral-800);
+	--background-tertiary: var(--neutral-900);
+	--surface-muted: var(--neutral-900);
+	/* Border */
+	--border-primary: var(--neutral-300);
+	--border-secondary: var(--neutral-400);
+	--border-tertiary: var(--neutral-700);
+	--border-quaternary: var(--neutral-800);
+	/* Interactive */
+	--interactive-accent: var(--orange-hover);
+	--interactive-disabled: color-mix(in srgb, var(--white) 10%, transparent);
+	--interactive-disabled-invert: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
+	--interactive-hover: color-mix(in srgb, var(--white) 5%, transparent);
+	--interactive-knob: var(--caelin-ink);
+	--interactive-knob-disabled: color-mix(in srgb, var(--white) 45%, transparent);
+	--interactive-on-primary: var(--caelin-ink);
+	--interactive-pressed: color-mix(in srgb, var(--white) 10%, transparent);
+	--interactive-primary: var(--caelin-orange);
+	--interactive-primary-hover: var(--orange-hover);
+	--interactive-primary-invert: var(--caelin-ink);
+	--interactive-secondary: color-mix(in srgb, var(--white) 10%, transparent);
+	--interactive-secondary-hover: color-mix(in srgb, var(--white) 15%, transparent);
+	/* Shadow */
+	--shadow-ambient: color-mix(in srgb, var(--black) 15%, transparent);
+	--shadow-edge: color-mix(in srgb, var(--white) 10%, transparent);
+	--shadow-key: color-mix(in srgb, var(--black) 65%, transparent);
+	/* Status */
+	--status-error-background: color-mix(in srgb, var(--red-300) 20%, transparent);
+	--status-error-primary: var(--red-500);
+	--status-info-background: color-mix(in srgb, var(--blue-300) 20%, transparent);
+	--status-info-primary: var(--blue-300);
+	--status-success-background: color-mix(in srgb, var(--green-300) 20%, transparent);
+	--status-success-primary: var(--green-500);
+	--status-warning-background: color-mix(in srgb, var(--yellow-300) 20%, transparent);
+	--status-warning-primary: var(--yellow-500);
+	/* Surface */
+	--surface-elevated: var(--neutral-900);
+	--surface-elevated-high: var(--neutral-800);
+	/* Text */
+	--text-disabled: color-mix(in srgb, var(--white) 10%, transparent);
+	--text-disabled-invert: color-mix(in srgb, var(--caelin-ink) 15%, transparent);
+	--text-link: var(--caelin-orange);
+	--text-link-hover: var(--white);
+	--text-on-brand: var(--caelin-ink);
+	--text-on-brand-secondary: color-mix(in srgb, var(--caelin-ink) 85%, transparent);
+	--text-primary: var(--white);
+	--text-primary-invert: var(--caelin-ink);
+}
+
+/* Shared type, spacing and elevation */
+
+:root {
+	--tracking-body: normal;
+	--radius-4: 4px;
+	--radius-8: 8px;
+	--radius-12: 12px;
+	--radius-16: 16px;
+	--radius-20: 20px;
+	--radius-24: 24px;
+	--radius-32: 32px;
+	--radius-40: 40px;
+	--radius-48: 48px;
+	--radius-full: 9999px;
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--shadow-elevation-1: 0 10px 40px 0 rgba(21, 21, 21, 0.08);
+	--breakpoint-mobile: 768px;
+	--breakpoint-site-desktop: 1145px;
+	--font-sans-display: var(--caelin-sans);
+	--text-wordmark: clamp(2rem, 5vw, 2.75rem);
+	--text-loading: 1.5rem;
+	--weight-display: 900;
+	--leading-display: 1.06;
+	--text-heading-l: clamp(2.25rem, 4.7vw, 3.625rem);
+	--text-heading-m: clamp(2rem, 4vw, 3.0625rem);
+	--text-heading-m-compact: clamp(1.5rem, 3vw, 2rem);
+	--text-heading-s: clamp(1.0625rem, 2vw, 1.4375rem);
+	--text-heading-xs: 1.0625rem;
+
+	--text-body-l: clamp(1rem, 1.6vw, 1.125rem);
+	--text-body-m: 1rem;
+	--text-body-s: 0.875rem;
+	--text-label-m: 0.9375rem;
+	--text-label-compact: 0.875rem;
+	--text-label-s: 0.8125rem;
+
+	--leading-none: 1;
+	--leading-tight: 1.1;
+	--leading-compact: 1.4;
+	--leading-normal: 1.5;
+	--leading-relaxed: 1.6;
+
+	--tracking-display: normal;
+	--tracking-tight: -0.02em;
+	--tracking-normal: normal;
+	--tracking-sans-display: normal;
+
+	--spacing-1: 4px;
+	--spacing-2: 8px;
+	--spacing-3: 12px;
+	--spacing-4: 16px;
+	--spacing-6: 24px;
+	--spacing-12: 48px;
+	--spacing-24: 96px;
+	--shadow-elevation-card: var(--shadow-elevation-1), 0 0 0 1px var(--shadow-edge);
+	--shadow-modal:
+		2px 11px 24px rgb(0 0 0 / 10%), 8px 42px 43px rgb(0 0 0 / 9%), 18px 95px 58px rgb(0 0 0 / 5%),
+		31px 168px 68px rgb(0 0 0 / 1%);
+	--shadow-glass-toast:
+		0 8px 8px rgba(0, 0, 0, 0.1), 0 28px 14px rgba(0, 0, 0, 0.09), 0 64px 19px rgba(0, 0, 0, 0.05),
+		0 114px 23px rgba(0, 0, 0, 0.02);
+	--shadow-elevation-2: 0 4px 24px 0 rgba(21, 21, 21, 0.16);
+	--shadow-slider-thumb: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+	--body-face: var(--caelin-sans);
+	--display-face: var(--caelin-display);
+}

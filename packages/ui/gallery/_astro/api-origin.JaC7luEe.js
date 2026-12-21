@@ -1,0 +1,1 @@
+var e=``;function t(t){e=r(t)}function n(t){if(!t.startsWith(`/`))throw Error(`An API path must be absolute: ${t}`);return`${e}${t}`}function r(e){return i(e?.trim()??``)}function i(e){let t=e.length;for(;t>0&&e.charCodeAt(t-1)===a;)--t;return e.slice(0,t)}var a=47;export{t as n,i as r,n as t};

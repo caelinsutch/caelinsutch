@@ -1,0 +1,11 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "caelinsutch-ui",
+	"compatibility_date": "2026-12-21",
+	"workers_dev": false,
+	"routes": [{ "pattern": "ui.caelinsutch.com", "custom_domain": true }],
+	"assets": {
+		"directory": "./dist",
+		"html_handling": "drop-trailing-slash",
+	},
+}

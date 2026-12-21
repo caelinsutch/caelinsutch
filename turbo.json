@@ -1,0 +1,28 @@
+{
+	"$schema": "https://turborepo.com/schema.json",
+	"globalDependencies": ["biome.json", "oxlint.config.ts", ".oxfmtrc.json", "tools/oxlint/**"],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**", ".cloudflare/output/**"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true
+		},
+		"preview": {
+			"cache": false,
+			"persistent": true,
+			"dependsOn": ["build"]
+		},
+		"test": {},
+		"lint": {},
+		"lint:fix": {
+			"cache": false
+		},
+		"format": {
+			"cache": false
+		},
+		"format:check": {}
+	}
+}

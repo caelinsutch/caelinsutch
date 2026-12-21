@@ -1,0 +1,50 @@
+{
+	"name": "@caelinsutch/ui",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.tsx",
+		"./theme.css": "./src/theme.css",
+		"./icons": "./src/streamline.tsx"
+	},
+	"scripts": {
+		"build": "vite build && bun gallery.mjs",
+		"dev": "bun run build && vite preview",
+		"preview": "vite preview",
+		"test": "tsc --noEmit",
+		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",
+		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
+		"format": "oxfmt --write .",
+		"format:check": "oxfmt --check .",
+		"deploy": "bun run build && wrangler deploy"
+	},
+	"dependencies": {
+		"@base-ui/react": "catalog:ui",
+		"@caelinsutch/brand": "workspace:*",
+		"@iconify-icons/ri": "2.0.0",
+		"@iconify-icons/streamline": "catalog:ui",
+		"@iconify-icons/streamline-flex": "catalog:ui",
+		"@iconify-json/streamline-flex": "catalog:ui",
+		"@iconify/react": "catalog:ui",
+		"@stylexjs/stylex": "catalog:ui",
+		"clsx": "catalog:ui",
+		"libphonenumber-js": "catalog:ui",
+		"zod": "catalog:ui"
+	},
+	"devDependencies": {
+		"@stylexjs/unplugin": "catalog:ui",
+		"@types/react": "catalog:react",
+		"@types/react-dom": "catalog:react",
+		"prettier": "catalog:tooling",
+		"react": "catalog:react",
+		"react-dom": "catalog:react",
+		"typescript": "catalog:tooling",
+		"vite": "catalog:tooling",
+		"wrangler": "4.176.2"
+	},
+	"peerDependencies": {
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
+	}
+}

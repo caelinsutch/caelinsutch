@@ -1,0 +1,19 @@
+[data-slot="scroll-fade-mask"][data-side="bottom"] + button[aria-haspopup="dialog"],
+[data-slot="scroll-fade-mask"][data-side="bottom"]
+	+ button[aria-haspopup="dialog"]
+	+ div
+	div:has(> input[type="search"]) {
+	background-color: var(--color-background-primary);
+	background-image: linear-gradient(var(--toolbar-tint), var(--toolbar-tint));
+	--toolbar-tint: var(--color-background-tertiary);
+
+	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		background-color: color-mix(in srgb, var(--color-background-primary) 65%, transparent);
+		-webkit-backdrop-filter: blur(var(--blur-frost, 25px));
+		backdrop-filter: blur(var(--blur-frost, 25px));
+	}
+
+	&:hover {
+		--toolbar-tint: var(--color-background-secondary);
+	}
+}

@@ -1,0 +1,1 @@
+import{L as e,r as t}from"./schemas.C0pLtptz.js";function n(n){return e(t,n)}export{n as t};

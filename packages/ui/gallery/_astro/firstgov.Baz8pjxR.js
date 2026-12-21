@@ -1,0 +1,1 @@
+import{r as e,t}from"./use-site-style.BZt644y_.js";function n(){return e()===`firstgov`}function r(e){let n=e.trim().replace(/\s+/g,` `);return/^(?:please )?take me back to first\s?gov(?:\.gov)?[.!?]*$/i.test(n)?(t(`firstgov`),!0):/^(?:please )?(?:take me back|return) to america(?:\.gov)?[.!?]*$/i.test(n)?(t(null),!0):!1}export{n,r as t};

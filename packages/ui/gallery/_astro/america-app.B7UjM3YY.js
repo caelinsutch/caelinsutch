@@ -1,0 +1,1 @@
+var e=`data-america-app`,t=`__americaBridge`,n=`__americaDialogs`;export{t as n,n as r,e as t};

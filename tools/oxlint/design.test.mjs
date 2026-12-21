@@ -1,0 +1,41 @@
+import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+await test("application lint rejects native controls and literal colors", () => {
+	const root = mkdtempSync(join(tmpdir(), "ui-lint-"));
+	const cwd = join(root, "apps/web");
+	try {
+		mkdirSync(join(cwd, "src"), { recursive: true });
+		writeFileSync(
+			join(cwd, "src/Fixture.tsx"),
+			'export const fixture = <button style={{ color: "#ff0000" }}>Click</button>;',
+		);
+		const lint = spawnSync(
+			resolve("node_modules/.bin/oxlint"),
+			["-c", resolve("oxlint.config.ts"), "src"],
+			{ cwd, encoding: "utf8" },
+		);
+		assert.match(lint.stdout, /shared-controls/);
+		assert.match(lint.stdout, /theme-values/);
+		writeFileSync(join(cwd, "src/style.css"), ".card { border: 1px solid #ccc; font-size: 12px; }");
+		writeFileSync(join(cwd, "src/page.astro"), "<input />");
+		const check = () =>
+			spawnSync(process.execPath, [resolve("tools/oxlint/styles.mjs")], { cwd, encoding: "utf8" });
+		const errors = check();
+		assert.match(errors.stderr, /shared color token/);
+		assert.match(errors.stderr, /shared type ramp/);
+		assert.match(errors.stderr, /ui controls/);
+		writeFileSync(
+			join(cwd, "src/style.css"),
+			".card { border: 1px solid var(--border-primary); font-size: var(--text-body-m); }",
+		);
+		writeFileSync(join(cwd, "src/page.astro"), "<Button />");
+		assert.equal(check().status, 0);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});

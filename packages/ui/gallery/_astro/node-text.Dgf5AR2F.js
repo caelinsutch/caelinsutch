@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.DTsj29XS.js";var n=e(t(),1);function r(e){return e==null||e===!0||e===!1?``:Array.isArray(e)?e.map(r).join(``):(0,n.isValidElement)(e)?n.Children.toArray(e.props.children).map(r).join(``):e instanceof Object?``:String(e)}export{r as t};

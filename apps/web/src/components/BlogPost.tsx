@@ -1,0 +1,29 @@
+import { ArrowLeft } from "@caelinsutch/ui/icons";
+import type { FC, ReactNode } from "react";
+
+interface BlogPostProps {
+	title: string;
+	date: Date;
+	children: ReactNode;
+}
+
+const formatDate = (date: Date): string =>
+	date.toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+		timeZone: "UTC",
+	});
+
+export const BlogPost: FC<BlogPostProps> = ({ title, date, children }) => (
+	<article className="note">
+		<header>
+			<time dateTime={date.toISOString()}>{formatDate(date)}</time>
+			<h1>{title}</h1>
+		</header>
+		<div className="prose">{children}</div>
+		<a className="back" href="/blog">
+			<ArrowLeft ssr size={18} /> All notes
+		</a>
+	</article>
+);

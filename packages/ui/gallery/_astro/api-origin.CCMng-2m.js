@@ -1,0 +1,1 @@
+import{M as e}from"./schemas.C0pLtptz.js";import{n as t,r as n}from"./api-origin.JaC7luEe.js";import"./toaster.CQxXhKXb.js";function r(t){t&&n(e({protocol:/^https$/}).parse(t))}t(void 0),r(void 0);

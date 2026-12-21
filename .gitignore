@@ -22,3 +22,13 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# workspace and local worker state
+.turbo/
+.wrangler/
+.cloudflare/
+
+# Unused fonts from the gallery template. The site uses packages/brand fonts.
+packages/ui/gallery/fonts/
+packages/ui/gallery/_astro/*.woff*
+packages/ui/gallery/_astro/*.ttf

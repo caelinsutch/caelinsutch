@@ -1,0 +1,27 @@
+@font-face {
+	font-family: Fraunces;
+	src: url("./fraunces.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Space Grotesk";
+	src: url("./space-grotesk.woff2") format("woff2");
+	font-weight: 300 700;
+	font-display: swap;
+}
+:root {
+	--caelin-orange: #fc6703;
+	--caelin-ink: #151515;
+	--caelin-butter: #ffec88;
+	--caelin-paper: #fff;
+	--caelin-display: Fraunces, Georgia, serif;
+	--caelin-sans: "Space Grotesk", sans-serif;
+}
+.caelin-wordmark {
+	font-family: var(--caelin-display);
+	font-weight: 900;
+	font-style: normal;
+	line-height: 1;
+	letter-spacing: normal;
+}

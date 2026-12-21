@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#fff"><script>(function(){const appPattern = "\\bAmericaApp\\/";
+const appAttribute = "data-america-app";
+const bridgeObject = "__americaBridge";
+const chatReturnAttr = "data-chat-return";
+const chatLaunchAttr = "data-chat-launch";
+const promptParam = "q";
+const handoffParam = "handoff";
+const themeStorageKey = "america:theme";
+const themeColorContent = {"dark":"#0b0d12","light":"#fff"};
+
+      // One script for everything that must happen before paint: each inline script adds a hash to
+      // the shared `_headers` policy, which Cloudflare caps at 2000 characters a line.
+
+      // Zod's first object schema probes `new Function("")`, which the CSP blocks (and Safari
+      // reports to agency pages framing `/embed`); `jitless` skips it. Only a classic script runs
+      // before the module scripts racing for zod's chunk.
+      (globalThis.__zod_globalConfig ??= {}).jitless = true;
+
+      // Mirrors isAmericaApp in @america/schemas/america-app. Marked before paint, so the app's own
+      // styles for the page apply from the first frame. An app that could not set up its bridge
+      // draws no composer, so the page keeps its own bars.
+      if (
+        new RegExp(appPattern).test(navigator.userAgent) &&
+        window[bridgeObject]?.postMessage instanceof Function
+      ) {
+        document.documentElement.setAttribute(appAttribute, "");
+      }
+
+      // A card's return from another service, such as Login.gov, opens on a white curtain that its
+      // entrance lifts (chat-return-entrance.ts). The timer lifts it if the page's script never runs.
+      if (
+        /^\/chat\/?$/.test(location.pathname) &&
+        new URLSearchParams(location.search).has(handoffParam) &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.setAttribute(chatReturnAttr, "");
+        setTimeout(() => document.documentElement.removeAttribute(chatReturnAttr), 10000);
+        // A same-origin return would carry the nav across in a view transition, drawn over the curtain.
+        window.addEventListener(
+          "pagereveal",
+          (event) => {
+            // Skipping rejects the transition's `ready`; that rejection is the skip itself, and
+            // nothing else awaits it, so it is settled here rather than reported as uncaught.
+            event.viewTransition?.ready.catch(() => undefined);
+            event.viewTransition?.skipTransition();
+          },
+          { once: true },
+        );
+      }
+
+      // Home opened on a question (`/?q=`) goes straight to the conversation, so its landing stays
+      // out of sight until the conversation covers it. The timer shows it if the page's script
+      // never runs.
+      if (location.pathname === "/" && new URLSearchParams(location.search).get(promptParam)?.trim()) {
+        document.documentElement.setAttribute(chatLaunchAttr, "");
+        setTimeout(() => document.documentElement.removeAttribute(chatLaunchAttr), 10000);
+      }
+
+      // Resolve the theme before paint so the stylesheets below never see the wrong scheme.
+      // Mirrors getThemePreference + resolveTheme in @america/ui/hooks/use-theme.
+      let stored = null;
+      try {
+        stored = localStorage.getItem(themeStorageKey);
+      } catch {
+        // Blocked storage means no saved choice; System applies.
+        stored = null;
+      }
+      // The Ask America frame gets a site's held scheme in its fragment (`&s=`). It holds it for this
+      // page only, as holdThemePreference does once the island runs.
+      const held =
+        location.pathname === "/embed" ? new URLSearchParams(location.hash.slice(1)).get("s") : null;
+      const preference =
+        held === "light" || held === "dark"
+          ? held
+          : stored === "light" || stored === "dark"
+            ? stored
+            : "system";
+      const theme =
+        preference === "system"
+          ? window.matchMedia?.("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+          : preference;
+      document.documentElement.dataset.theme = theme;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", themeColorContent[theme]);
+
+    })();</script><style>
+/* Preserve the navigation's position across document loads and chat handoffs. A load from one
+   page to another carries the type `page`. */
+@view-transition {
+  navigation: auto;
+  types: page;
+}
+
+:root {
+  view-transition-name: none;
+}
+
+/* A cross-document navigation fades the new page in over the old, so it never cuts to a page still
+   assembling. In-page transitions keep the root still; browsers that don't read `types` cut. */
+:root:active-view-transition-type(page) {
+  view-transition-name: root;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: page-fade-in 220ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.site-home-link {
+  view-transition-name: site-nav-logo;
+}
+
+.site-menu-trigger {
+  view-transition-name: site-nav-menu;
+}
+
+:root:active-view-transition .site-header {
+  transition: none;
+}
+
+::view-transition-group(site-nav-logo),
+::view-transition-group(site-nav-menu) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+/* The logo is the flag alone beside an agency seal, the wordmark elsewhere. Each snapshot keeps its
+   shape anchored at the shared flag so the flag holds still; stretched, as by default, it balloons. */
+::view-transition-old(site-nav-logo),
+::view-transition-new(site-nav-logo) {
+  inline-size: auto;
+  block-size: 100%;
+}
+
+/* An expanding map covers the navigation: it is gone before the map's edge reaches it, and only
+   returns once the collapsing map has pulled away. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(map-expand)::view-transition-group(site-nav-logo),
+  :root:active-view-transition-type(map-expand)::view-transition-group(site-nav-menu) {
+    animation: site-nav-covered 100ms ease-out both;
+  }
+
+  :root:active-view-transition-type(map-collapse)::view-transition-group(site-nav-logo),
+  :root:active-view-transition-type(map-collapse)::view-transition-group(site-nav-menu) {
+    animation: site-nav-covered 200ms ease-in 140ms reverse both;
+  }
+}
+
+@keyframes site-nav-covered {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(site-nav-logo),
+  ::view-transition-group(site-nav-menu) {
+    animation-duration: 0s;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Paint the resolved scheme before any stylesheet arrives; the script above sets data-theme
+   and dark.css owns the dark tokens. */
+:root[data-theme="dark"]:not([data-site-style]) {
+  color-scheme: dark;
+  background-color: #0b0d12;
+}
+
+:root[data-theme="light"]:not([data-site-style]) {
+  color-scheme: light;
+  background-color: #fff;
+}
+
+    </style><script type="module" src="/_astro/base-html.astro_astro_type_script_index_0_lang.D0rAAdZ9.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" href="/_astro/helvetica-now-text-400.DgICZbSh.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/helvetica-now-text-500.2BZWIaro.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/helvetica-now-display-400.CWJqSIYL.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/rhymes-text-regular.DRsO9i-l.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><meta name="apple-mobile-web-app-title" content="America.gov"><title>America Design System – America.gov</title><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"America Design System – America.gov","url":"https://america.gov/dev/components/status-tracker","isPartOf":{"@type":"WebSite","name":"America.gov","url":"https://america.gov/"},"publisher":{"@type":"GovernmentOrganization","name":"America.gov","url":"https://america.gov/","description":"Get help with anything you need from your government.","logo":"https://america.gov/apple-touch-icon.png","parentOrganization":{"@type":"GovernmentOrganization","name":"National Design Studio","url":"https://ndstudio.gov/","sameAs":["https://x.com/ndstudio"]}}}]}</script><link rel="canonical" href="https://america.gov/dev/components/status-tracker"><meta name="robots" content="noindex, follow"><meta property="og:type" content="website"><meta property="og:url" content="https://america.gov/dev/components/status-tracker"><meta property="og:title" content="America Design System – America.gov"><meta property="og:site_name" content="America.gov"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://america.gov/images/social/america-og.png"><meta property="og:image:secure_url" content="https://america.gov/images/social/america-og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="America.gov"><meta property="og:video" content="https://america.gov/images/social/america-og.mp4"><meta property="og:video:secure_url" content="https://america.gov/images/social/america-og.mp4"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1280"><meta property="og:video:height" content="720"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ndstudio"><meta name="twitter:title" content="America Design System – America.gov"><meta name="twitter:image" content="https://america.gov/images/social/america-twitter.png"><meta name="twitter:image:alt" content="America.gov"><link rel="stylesheet" href="/_astro/base-html.Z_YqmHMD.css"><link rel="stylesheet" href="/_astro/_entry_.CDMEZeq_.css"><style>.home-hotdog-seat{z-index:var(--z-index-floating)}.home-hotdog-anchor{width:100%;min-height:48px}.home-hotdog-composer{scale:1}.home-hotdog-input{--hotdog-image:url(/_astro/hotdog-dog.D9C5JGIf.webp);--hotdog-dog:min(124cqw, (100vw - 4px) / .91);--hotdog-bun:calc(var(--hotdog-dog) * 1.0897);box-shadow:none;border-color:#0000;overflow:visible;container-type:inline-size;background:0 0!important}.home-hotdog-input:not(:focus-within){outline:none}.home-hotdog-input:before,:is([data-hotdog-hero],[data-ask-mode=launch]) .home-hotdog-input:after{content:"";pointer-events:none;background-repeat:no-repeat;position:absolute;top:50%;left:50%;translate:-50% -50%}.home-hotdog-input:before{z-index:-1;width:var(--hotdog-dog);height:calc(var(--hotdog-dog) * .1228 + var(--hotdog-extra-height,0px));background-image:var(--hotdog-backgrounds,var(--hotdog-image));background-position:var(--hotdog-positions,50% 48.455%);background-size:100%}:is([data-hotdog-hero],[data-ask-mode=launch]) .home-hotdog-input:after{z-index:-2;width:var(--hotdog-bun);height:var(--hotdog-bun);background-image:url(/_astro/hotdog-bottom.DrHOQCk0.webp),url(/_astro/hotdog-top.CIxf83wb.webp);background-position:0 calc(var(--hotdog-bun) * .0101), 0 calc(var(--hotdog-bun) * -.088);background-size:100% 100%}.home-hotdog-input [data-slot=chat-input-row]{--color-primary:var(--color-white);--color-secondary:var(--color-white);--color-text-primary:var(--color-white);--color-text-disabled:var(--color-text-tertiary-invert);perspective:800px}.home-hotdog-input [data-slot=chat-input-row]>div{transform-origin:50% 50% calc(var(--hotdog-dog) * -.035);backface-visibility:hidden}[data-hotdog-away] .home-hotdog-input:before,[data-hotdog-away] .home-hotdog-input [data-slot=chat-input-row]{opacity:0!important}[data-hotdog-dock] [data-slot=ask-pill],[data-hotdog-hero],[data-hotdog-dock][data-dock-aside]:not(:focus-within) [data-slot=ask-pill]{filter:none;transition:none;transform:none}[data-hotdog-dock] [data-slot=ask-pill]{--hotdog-dock-width:min(622px, calc((100vw - 16px) * 622 / 794));max-width:622px;width:var(--hotdog-dock-width)}[data-hotdog-dock][data-ask-mode=launch] [data-slot=ask-pill]{margin-bottom:calc(var(--hotdog-dock-width) * .075)}[data-hotdog-dock] .home-hotdog-input:after{transition:opacity .3s var(--ease-standard), scale .3s var(--ease-standard)}[data-hotdog-dock][data-hotdog-away] .home-hotdog-input:after{opacity:0;transition:none;scale:.9}@media (prefers-reduced-motion:reduce){.home-hotdog-composer,.home-hotdog-input,.home-hotdog-input:after,.home-hotdog-input [data-slot=chat-input-row]>div{transition:none}}.home-hotdog-flight{z-index:var(--z-index-below-scrim);pointer-events:none;will-change:transform;position:fixed;top:0;left:0}.home-hotdog-flight>.home-hotdog-input{margin:0}@property --marquee-fade{syntax:"<length>";inherits:false;initial-value:0}.home-prompt-track{--marquee-gap:2em;gap:var(--marquee-gap)}.home-prompt-track>:last-child{display:none}[data-overflow]{--marquee-delay:2s;-webkit-mask-image:linear-gradient(to right, transparent, #000 var(--marquee-fade), #000 calc(100% - 1em), transparent);mask-image:linear-gradient(to right, transparent, #000 var(--marquee-fade), #000 calc(100% - 1em), transparent)}[data-overflow]>.home-prompt-track{display:inline-flex}[data-overflow]>.home-prompt-track>:last-child{display:inline}@media (prefers-reduced-motion:no-preference){[data-overflow][data-selected]{animation:home-prompt-fade .3s var(--marquee-delay) both;animation-play-state:var(--marquee-play-state,running)}[data-overflow][data-selected]>.home-prompt-track{animation:home-prompt-marquee var(--marquee-duration) linear var(--marquee-delay) infinite;animation-play-state:var(--marquee-play-state,running)}}@keyframes home-prompt-fade{to{--marquee-fade:1em}}@keyframes home-prompt-marquee{to{translate:calc(-50% - var(--marquee-gap) / 2)}}
+@keyframes markdown-fadeIn{0%{opacity:0}to{opacity:1}}[data-markdown-animate]{animation:var(--markdown-animation,markdown-fadeIn) var(--markdown-duration,.5s) var(--markdown-easing,linear) var(--markdown-delay,0s) both}@keyframes markdown-markerIn{0%{color:#0000}}[data-markdown-animate-marker]::marker{animation:markdown-markerIn var(--markdown-marker-duration,.5s) var(--markdown-marker-easing,linear) var(--markdown-marker-delay,0s) both}[data-markdown-caret]>:last-child:after{vertical-align:baseline;content:var(--markdown-caret," ▋");display:inline}[data-markdown-caret=circle]{--markdown-caret:" ●"}@media (prefers-reduced-motion:reduce){[data-markdown-animate]{animation:none}[data-markdown-animate-marker]::marker{animation:none}}
+</style><link rel="stylesheet" href="/_astro/map-canvas.qvkd0SPb.css"><link rel="stylesheet" href="/_astro/use-visited-map-points.CPhp8jaN.css"></head><body class="font-body text-primary antialiased"><main class="bg-background-primary pt-2.5 pb-12 text-text-primary"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).load=e,window.dispatchEvent(new Event(`astro:load`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r;if(typeof Symbol<`u`&&(r=t[Symbol.toPrimitive])!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z23TJ8D" prefix="r5" component-url="/_astro/product-entries.CwEibqTP.js" component-export="StatusTrackerEntry" renderer-url="/_astro/client.Dhn6K6Y4.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;StatusTrackerEntry&quot;,&quot;value&quot;:true}" await-children><div data-specs-chrome="true" class="flex w-full flex-col px-6 mobile:px-0"><div data-slot="showcase-preview-surface" class="rounded-surface bg-background-tertiary mb-12 grid aspect-square items-center gap-x-4 px-6 py-24 mobile:aspect-video site-desktop:grid-cols-12 site-desktop:px-0 [:root[data-gallery-narrow]_&amp;]:-mx-6 [:root[data-gallery-narrow]_&amp;]:aspect-auto [:root[data-gallery-narrow]_&amp;]:min-h-(--gallery-card-height) [:root[data-gallery-narrow]_&amp;]:rounded-none mobile:[:root[data-gallery-narrow]_&amp;]:mx-0" data-specs-chrome="true" data-gallery-card="true"><div class="flex flex-wrap items-center justify-center gap-4 site-desktop:col-span-12"><div class="flex w-full max-w-160 flex-col items-center gap-6"><ol aria-label="Request status" class="flex w-full gap-3"><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->Done</span></span></li><li aria-current="step" class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none animate-status-tracker-fill motion-reduce:animate-none" style="transform:scaleX(0.5);animation-duration:400ms"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->In progress</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(0)"></span></span><span class="text-center type-label-s text-tertiary">Label<span class="sr-only">, <!-- -->Not started</span></span></li></ol><div class="flex gap-3"><button type="button" tabindex="0" class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow,scale,opacity] duration-200 ease-out-quint active:scale-press focus-visible:shadow-focus-ring focus-visible:outline-hidden disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 h-9 rounded-40 px-3 type-body-m leading-9 border border-border-tertiary bg-background-primary text-text-primary shadow-elevation-1 hover:border-border-primary active:border-border-tertiary disabled:border-transparent disabled:bg-background-primary/85 disabled:text-text-disabled disabled:shadow-none">Back</button><button type="button" tabindex="0" class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow,scale,opacity] duration-200 ease-out-quint active:scale-press focus-visible:shadow-focus-ring focus-visible:outline-hidden disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 h-9 rounded-40 px-3 type-body-m leading-9 bg-blue-700 text-white shadow-elevation-1 hover:bg-blue-800 focus-visible:bg-blue-700 active:bg-blue-700 active:shadow-none disabled:bg-blue-700-10 disabled:text-text-disabled disabled:shadow-none">Next</button></div></div></div></div><div class="flex flex-col"><div data-specs-skip-padding="true" data-gallery-divider="true" class="grid gap-x-4 gap-y-4 border-t border-border-tertiary py-12 first:border-t-0 first:pt-0 mobile:grid-cols-12"><h3 class="type-label-m-emphasis text-text-secondary mobile:col-span-4">First step</h3><div class="flex flex-wrap items-center gap-4 mobile:col-span-8 mobile:pr-1 *:max-w-160"><ol aria-label="Request status" class="flex w-full gap-3"><li aria-current="step" class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none animate-status-tracker-fill motion-reduce:animate-none" style="transform:scaleX(0.5);animation-duration:400ms"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->In progress</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(0)"></span></span><span class="text-center type-label-s text-tertiary">Label<span class="sr-only">, <!-- -->Not started</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(0)"></span></span><span class="text-center type-label-s text-tertiary">Label<span class="sr-only">, <!-- -->Not started</span></span></li></ol></div></div><div data-specs-skip-padding="true" data-gallery-divider="true" class="grid gap-x-4 gap-y-4 border-t border-border-tertiary py-12 first:border-t-0 first:pt-0 mobile:grid-cols-12"><h3 class="type-label-m-emphasis text-text-secondary mobile:col-span-4">Middle step</h3><div class="flex flex-wrap items-center gap-4 mobile:col-span-8 mobile:pr-1 *:max-w-160"><ol aria-label="Request status" class="flex w-full gap-3"><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->Done</span></span></li><li aria-current="step" class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none animate-status-tracker-fill motion-reduce:animate-none" style="transform:scaleX(0.5);animation-duration:400ms"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->In progress</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(0)"></span></span><span class="text-center type-label-s text-tertiary">Label<span class="sr-only">, <!-- -->Not started</span></span></li></ol></div></div><div data-specs-skip-padding="true" data-gallery-divider="true" class="grid gap-x-4 gap-y-4 border-t border-border-tertiary py-12 first:border-t-0 first:pt-0 mobile:grid-cols-12"><h3 class="type-label-m-emphasis text-text-secondary mobile:col-span-4">Complete</h3><div class="flex flex-wrap items-center gap-4 mobile:col-span-8 mobile:pr-1 *:max-w-160"><ol aria-label="Request status" class="flex w-full gap-3"><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->Done</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->Done</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-blue-500 transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary">Label<span class="sr-only">, <!-- -->Done</span></span></li></ol></div></div><div data-specs-skip-padding="true" data-gallery-divider="true" class="grid gap-x-4 gap-y-4 border-t border-border-tertiary py-12 first:border-t-0 first:pt-0 mobile:grid-cols-12"><h3 class="type-label-m-emphasis text-text-secondary mobile:col-span-4">Compact</h3><div class="flex flex-wrap items-center gap-4 mobile:col-span-8 mobile:pr-1 *:max-w-160"><ol aria-label="Request status" class="flex w-full gap-1"><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-text-primary transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(1)"></span></span><span class="text-center type-label-s text-secondary sr-only">Label<span class="sr-only">, <!-- -->Done</span></span></li><li aria-current="step" class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-text-primary transition-transform duration-300 ease-out-quint motion-reduce:transition-none animate-status-tracker-fill motion-reduce:animate-none" style="transform:scaleX(0.5);animation-duration:400ms"></span></span><span class="text-center type-label-s text-secondary sr-only">Label<span class="sr-only">, <!-- -->In progress</span></span></li><li class="flex min-w-0 flex-1 flex-col gap-3"><span class="h-1 overflow-hidden rounded-full bg-border-tertiary"><span data-slot="status-tracker-fill" class="block h-full origin-left rounded-full bg-text-primary transition-transform duration-300 ease-out-quint motion-reduce:transition-none" style="transform:scaleX(0)"></span></span><span class="text-center type-label-s text-tertiary sr-only">Label<span class="sr-only">, <!-- -->Not started</span></span></li></ol></div></div></div></div><!--astro:end--></astro-island></main><astro-island uid="2rgXs6" prefix="r3" component-url="/_astro/specs-overlay.DJ3xrVYe.js" component-export="SpecsOverlay" renderer-url="/_astro/client.Dhn6K6Y4.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;SpecsOverlay&quot;,&quot;value&quot;:true}"></astro-island><astro-island uid="Zmez5y" prefix="r4" component-url="/_astro/text-inspector.Ck-njNd6.js" component-export="TextInspector" renderer-url="/_astro/client.Dhn6K6Y4.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;TextInspector&quot;,&quot;value&quot;:true}"></astro-island><script type="module" src="/_astro/base-html.astro_astro_type_script_index_1_lang.DnNmtLMe.js"></script></body></html>

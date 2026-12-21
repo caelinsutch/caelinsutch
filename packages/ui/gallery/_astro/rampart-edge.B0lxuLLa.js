@@ -1,0 +1,1 @@
+var e={};throw Error(`Could not resolve "onnxruntime-web/wasm" imported by "@nationaldesignstudio/rampart-edge". Is it installed?`);export{e as default};
