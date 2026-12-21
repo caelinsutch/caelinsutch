@@ -1,3 +1,4 @@
+import { Button } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import light from "../assets/japan/light.webp";
 import train from "../assets/japan/train.webp";
@@ -44,21 +45,46 @@ export function Cover() {
 
 export function PhotoSeries() {
 	return (
-		<section id="photographs" aria-labelledby="series-title">
-			<div className="series-header">
+		<section id="photographs" aria-labelledby="series-title" aria-roledescription="carousel">
+			<div className="series-header site-grid">
 				<h2 id="series-title">Japan</h2>
 				<p>June 2025 · Fujifilm X100VI</p>
 			</div>
 			<div className="photographs">
 				{photos.map(({ image, alt }) => (
-					<img
+					<Button
 						key={alt}
-						src={image.src}
-						width={image.width}
-						height={image.height}
-						alt={alt}
-						loading="lazy"
-					/>
+						variant="tertiary"
+						className="slide"
+						style={{
+							padding: 0,
+							height: "auto",
+							borderRadius: "var(--radius-16)",
+							background: "transparent",
+						}}
+					>
+						<img
+							src={image.src}
+							width={image.width}
+							height={image.height}
+							alt={alt}
+							draggable={false}
+						/>
+					</Button>
+				))}
+			</div>
+			<div className="pagination">
+				{photos.map(({ image }, index) => (
+					<Button
+						key={image.src}
+						variant="tertiary"
+						className="dot"
+						aria-label={`Show photograph ${index + 1} of ${photos.length}`}
+						aria-current={index === 0 ? "true" : undefined}
+						style={{ padding: 0, width: 28, minWidth: 0, height: 44, background: "transparent" }}
+					>
+						<span />
+					</Button>
 				))}
 			</div>
 		</section>

@@ -20,6 +20,7 @@ body {
 	}
 }
 .site-grid,
+main:has(> :is(.note, .archive, .missing)),
 .about,
 .contact-panel,
 .masthead {
@@ -249,8 +250,16 @@ time {
 .archive,
 .note,
 .missing {
-	max-width: 850px;
+	grid-column: 1/-1;
+	width: 100%;
 	margin: clamp(20px, 4vw, 60px) auto;
+}
+@media (min-width: 1024px) {
+	.archive,
+	.missing,
+	.note {
+		grid-column: 3/-3;
+	}
 }
 .archive h1,
 .note header,

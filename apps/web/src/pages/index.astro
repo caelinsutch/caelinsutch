@@ -26,3 +26,49 @@ import "../styles/home.css";
 		document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 	});
 </script>
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const rail = document.querySelector<HTMLElement>(".photographs");
+		if (!rail) {
+			return;
+		}
+		const slides = [...rail.querySelectorAll<HTMLButtonElement>(".slide")];
+		const dots = [...document.querySelectorAll<HTMLButtonElement>(".pagination .dot")];
+		let active = 0;
+		function select(index: number) {
+			const slide = slides[index];
+			slide.scrollIntoView({ block: "nearest", inline: "center" });
+		}
+		slides.forEach((slide, index) => {
+			slide.addEventListener("click", () =>
+				select(index === active ? (index + 1) % slides.length : index),
+			);
+			dots[index].addEventListener("click", () => select(index));
+		});
+		rail.closest("section")?.addEventListener("keydown", (event) => {
+			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+				return;
+			}
+			event.preventDefault();
+			const direction = event.key === "ArrowRight" ? 1 : -1;
+			const index = (active + direction + slides.length) % slides.length;
+			const controls = rail.contains(event.target as Node) ? slides : dots;
+			controls[index].focus({ preventScroll: true });
+			select(index);
+		});
+		rail.addEventListener("scroll", () => {
+			const step = rail.scrollWidth - rail.clientWidth;
+			if (!step) {
+				return;
+			}
+			const index = Math.round(
+				Math.max(0, Math.min(1, rail.scrollLeft / step)) * (slides.length - 1),
+			);
+			if (index !== active) {
+				dots[active].removeAttribute("aria-current");
+				dots[index].setAttribute("aria-current", "true");
+				active = index;
+			}
+		});
+	});
+</script>
