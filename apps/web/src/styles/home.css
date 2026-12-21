@@ -74,22 +74,20 @@ main:has(.portfolio) {
 	font: 600 var(--text-heading-s)/1.25 var(--body-face);
 	letter-spacing: var(--tracking-tight);
 }
-.writing-title,
 .essay {
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
 	gap: var(--spacing-4);
 }
-.writing-title {
+.writing h2 {
 	margin-bottom: var(--spacing-6);
 }
-.writing-title a {
-	display: inline-flex;
-	gap: var(--spacing-2);
-	align-items: center;
-	font-weight: 500;
+.writing summary {
+	cursor: pointer;
 	font-size: var(--text-label-m);
+	font-weight: 500;
+	padding-block: var(--spacing-4);
 }
 .essay {
 	border-top: 1px solid var(--border-tertiary);
@@ -98,7 +96,7 @@ main:has(.portfolio) {
 	font-weight: 500;
 }
 .essay:hover span,
-.writing-title a:hover {
+.writing summary:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.22em;
 	text-decoration-color: var(--caelin-orange);

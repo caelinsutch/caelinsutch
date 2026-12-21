@@ -5,11 +5,11 @@ import Layout from "../layouts/Layout.astro";
 import { Introduction, PhotoSeries } from "../components/PhotoSeries";
 import "../styles/home.css";
 import { getCollection } from "astro:content";
-import { ArrowUpRight } from "@caelinsutch/ui/icons";
+
 import { SquareStudies } from "../components/SquareStudies";
-const posts = (await getCollection("blog"))
-	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-	.slice(0, 5);
+const posts = (await getCollection("blog")).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
 const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
@@ -18,19 +18,25 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		<div class="paper">
 			<Introduction />
 			<Work />
-			<section class="writing" aria-labelledby="writing-title">
-				<div class="writing-title">
-					<h2 id="writing-title">Writing</h2>
-					<a href="/blog">
-						All writing <ArrowUpRight ssr size={18} />
-					</a>
-				</div>
-				{posts.map(({ id, data }) => (
+			<section id="writing" class="writing" aria-labelledby="writing-title">
+				<h2 id="writing-title">Writing</h2>
+				{posts.slice(0, 5).map(({ id, data }) => (
 					<a href={`/blog/${id}`} class="essay">
 						<span>{data.title}</span>
 						<time datetime={data.date.toISOString()}>{date.format(data.date)}</time>
 					</a>
 				))}
+				{posts.length > 5 && (
+					<details>
+						<summary>Earlier writing</summary>
+						{posts.slice(5).map(({ id, data }) => (
+							<a href={`/blog/${id}`} class="essay">
+								<span>{data.title}</span>
+								<time datetime={data.date.toISOString()}>{date.format(data.date)}</time>
+							</a>
+						))}
+					</details>
+				)}
 			</section>
 		</div>
 		<section class="experiments" aria-labelledby="experiments-title">

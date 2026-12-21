@@ -7,7 +7,9 @@ const edge = (sign: number) => ({
 export function mountWork(work: HTMLElement) {
 	const dock = document.querySelector<HTMLElement>(".work-dock");
 	const toggle = document.querySelector<HTMLButtonElement>(".work-toggle");
-	if (!dock || !toggle) {
+	const content = document.querySelector<HTMLElement>("#work-details");
+	const dismiss = document.querySelector<HTMLButtonElement>(".work-close");
+	if (!dock || !toggle || !content || !dismiss) {
 		return;
 	}
 	const projects = [...work.querySelectorAll<HTMLElement>("article.project")].map((section) => ({
@@ -20,7 +22,15 @@ export function mountWork(work: HTMLElement) {
 	const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 	let current = -1;
 	let frame = 0;
-	const close = () => toggle.setAttribute("aria-expanded", "false");
+	const close = () => {
+		const restore = content.contains(document.activeElement);
+		toggle.setAttribute("aria-expanded", "false");
+		toggle.inert = false;
+		content.inert = true;
+		if (restore) {
+			toggle.focus({ preventScroll: true });
+		}
+	};
 	const measure = () => {
 		const project = projects[current];
 		if (!project?.label || !project.details) {
@@ -29,11 +39,18 @@ export function mountWork(work: HTMLElement) {
 		const width = project.label.offsetWidth;
 		dock.style.setProperty("--label-width", width + "px");
 		dock.style.setProperty("--pill-width", width + 42 + "px");
-		dock.style.setProperty("--detail-height", project.details.offsetHeight + "px");
+		dock.style.setProperty("--detail-height", content.scrollHeight + "px");
 	};
 	const expand = () => {
 		measure();
-		toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+		if (!content.inert) {
+			close();
+			return;
+		}
+		toggle.setAttribute("aria-expanded", "true");
+		toggle.inert = true;
+		content.inert = false;
+		dismiss.focus({ preventScroll: true });
 	};
 	const show = (index: number) => {
 		if (current === index) {
@@ -96,6 +113,7 @@ export function mountWork(work: HTMLElement) {
 	window.addEventListener("resize", schedule, { signal });
 	void document.fonts.ready.then(measure);
 	toggle.addEventListener("click", expand, { signal });
+	dismiss.addEventListener("click", close, { signal });
 	projects.forEach(({ section }, index) => {
 		for (const image of section.querySelectorAll("img")) {
 			image.addEventListener(

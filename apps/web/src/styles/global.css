@@ -20,7 +20,7 @@ body {
 	}
 }
 .site-grid,
-main:has(> :is(.note, .archive, .missing)),
+main:has(> :is(.note, .missing)),
 .about,
 .contact-panel {
 	display: grid;
@@ -54,8 +54,7 @@ main {
 button {
 	cursor: pointer;
 }
-nav,
-.entry {
+nav {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -182,13 +181,11 @@ h1,
 		grid-column: 1/-1;
 	}
 }
-.entry h2,
 .prose h3 {
 	font-size: var(--text-heading-s);
 	font-weight: 600;
 	line-height: 1.25;
 }
-.entry p,
 time {
 	color: var(--text-secondary);
 	font-size: var(--text-label-m);
@@ -202,7 +199,6 @@ time {
 	margin: 0 0 1.3em;
 	max-width: 44ch;
 }
-.archive,
 .note,
 .missing {
 	grid-column: 1/-1;
@@ -210,24 +206,14 @@ time {
 	margin: clamp(20px, 4vw, 60px) auto;
 }
 @media (min-width: 1024px) {
-	.archive,
 	.missing,
 	.note {
 		grid-column: 3/-3;
 	}
 }
-.archive h1,
 .note header,
 .missing h1 {
 	margin-bottom: 36px;
-}
-.entry {
-	padding: 24px 0;
-	border-top: 1px solid var(--border-tertiary);
-	gap: 24px;
-}
-.entry p {
-	margin-top: 6px;
 }
 time {
 	white-space: nowrap;
@@ -276,8 +262,7 @@ time {
 	gap: var(--spacing-2);
 	margin-top: 48px;
 }
-.back:hover,
-.entry:hover h2 {
+.back:hover {
 	text-decoration: underline;
 	text-decoration-color: var(--caelin-orange);
 	text-underline-offset: 5px;
@@ -287,11 +272,6 @@ time {
 	color: var(--text-link-hover);
 }
 @media (max-width: 700px) {
-	.entry {
-		align-items: flex-start;
-		flex-direction: column-reverse;
-		gap: 8px;
-	}
 	nav {
 		font-size: var(--text-label-compact);
 		gap: 12px;

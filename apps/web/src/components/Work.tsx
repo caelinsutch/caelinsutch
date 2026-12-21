@@ -196,7 +196,13 @@ export function WorkDock() {
 					variant="tertiary"
 					aria-controls="work-details"
 					aria-expanded="false"
-					style={{ background: "transparent", width: "100%", padding: 0, height: 48 }}
+					style={{
+						background: "transparent",
+						width: "var(--pill-width)",
+						padding: 0,
+						height: 48,
+						position: "absolute",
+					}}
 				>
 					<span className="work-labels">
 						{projects.map(({ name, id }) => (
@@ -205,14 +211,28 @@ export function WorkDock() {
 							</span>
 						))}
 					</span>
-					<span className="close-icon" aria-hidden="true">
-						<Plus ssr size={13} />
-					</span>
 				</Button>
-				<div id="work-details">
+				<div id="work-details" inert>
+					<Button
+						variant="tertiary"
+						className="work-close"
+						aria-label="Close project details"
+						style={{
+							position: "absolute",
+							right: 12,
+							top: 12,
+							padding: 0,
+							width: 40,
+							minWidth: 0,
+							height: 40,
+							borderRadius: "var(--radius-full)",
+						}}
+					>
+						<Plus ssr size={15} style={{ transform: "rotate(45deg)" }} />
+					</Button>
 					{projects.map(({ id, description, name, url, credit, linkLabel }) => (
 						<div key={id} data-project={id} hidden>
-							<strong>{name}</strong>
+							<strong className="sr-only">{name}</strong>
 							{credit && <span className="credit">{credit}</span>}
 							<p>{description}</p>
 							<a href={url} target="_blank" rel="noreferrer">

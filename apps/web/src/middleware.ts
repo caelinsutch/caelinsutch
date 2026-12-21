@@ -9,5 +9,10 @@ export const onRequest = defineMiddleware(({ request }, next) => {
 		return Response.redirect(url, 301);
 	}
 
+	if (url.pathname === "/blog" || url.pathname === "/blog/") {
+		url.pathname = "/";
+		url.hash = "writing";
+		return Response.redirect(url, 301);
+	}
 	return next();
 });
