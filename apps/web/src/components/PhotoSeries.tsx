@@ -1,19 +1,31 @@
 import { Button } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
-import light from "../assets/japan/light.webp";
-import train from "../assets/japan/train.webp";
-import canal from "../assets/japan/canal.webp";
-import alley from "../assets/japan/alley.webp";
-import temple from "../assets/japan/temple.webp";
-import kitchen from "../assets/japan/kitchen.webp";
+import light from "../assets/photos/light.webp";
+import train from "../assets/photos/train.webp";
+import canal from "../assets/photos/canal.webp";
+import alley from "../assets/photos/alley.webp";
+import temple from "../assets/photos/temple.webp";
+import kitchen from "../assets/photos/kitchen.webp";
 
+import courtyard from "../assets/photos/courtyard.webp";
+import snow from "../assets/photos/snow.webp";
+import clock from "../assets/photos/clock.webp";
+import bay from "../assets/photos/bay.webp";
+import metro from "../assets/photos/metro.webp";
+import palms from "../assets/photos/palms.webp";
 const photos = [
 	{ image: light, alt: "A pedestrian crossing a shaft of sunlight in front of a slatted facade" },
+	{ image: courtyard, alt: "A sunlit path between cobalt blue courtyard walls" },
 	{ image: train, alt: "A passenger framed by the window of a passing red-striped train" },
+	{ image: snow, alt: "A lone umbrella under snow-covered trees" },
 	{ image: canal, alt: "Neon signs reflected in the Dōtonbori canal at night" },
+	{ image: clock, alt: "An ornate clock beneath the vaulted glass ceiling of a museum" },
 	{ image: alley, alt: "A narrow lane between buildings in the afternoon sun" },
+	{ image: bay, alt: "The Bay Bridge crossing blue water" },
 	{ image: temple, alt: "A temple beyond a green lawn, framed by trees" },
+	{ image: metro, alt: "An orange train passing between two columns" },
 	{ image: kitchen, alt: "A chef working under warm lights behind a restaurant counter" },
+	{ image: palms, alt: "Palms framing the balconies of a garden atrium" },
 ];
 
 export function Cover() {
@@ -45,11 +57,7 @@ export function Cover() {
 
 export function PhotoSeries() {
 	return (
-		<section id="photographs" aria-labelledby="series-title" aria-roledescription="carousel">
-			<div className="series-header site-grid">
-				<h2 id="series-title">Japan</h2>
-				<p>June 2025 · Fujifilm X100VI</p>
-			</div>
+		<section id="photographs" aria-label="Photographs" aria-roledescription="carousel">
 			<div className="filmstrip">
 				<div className="photographs">
 					{photos.map(({ image, alt }) => (
@@ -83,7 +91,13 @@ export function PhotoSeries() {
 						className="dot"
 						aria-label={`Show photograph ${index + 1} of ${photos.length}`}
 						aria-current={index === 0 ? "true" : undefined}
-						style={{ padding: 0, width: 28, minWidth: 0, height: 44, background: "transparent" }}
+						style={{
+							padding: 0,
+							width: "clamp(24px, 8vw, 28px)",
+							minWidth: 0,
+							height: 44,
+							background: "transparent",
+						}}
 					>
 						<span />
 					</Button>
