@@ -1,20 +1,43 @@
+.sheet:has(.portfolio) {
+	padding-bottom: 0;
+	background: var(--caelin-ink);
+}
+main:has(.portfolio) {
+	width: 100%;
+}
+.portfolio {
+	timeline-scope: --experiments;
+	overflow: clip;
+}
+.paper {
+	background: var(--background-primary);
+	transform-origin: 50% 100%;
+}
+.intro,
+.writing,
+.experiments h2,
+.studies {
+	width: var(--page-width);
+	margin-inline: auto;
+}
 .intro {
-	min-height: clamp(310px, 47svh, 620px);
-	padding-block: var(--spacing-12) clamp(68px, 10svh, 132px);
+	padding-block: clamp(66px, 12svh, 148px) clamp(48px, 8svh, 108px);
 	display: grid;
-	align-content: center;
-	justify-items: center;
-	text-align: center;
 	gap: var(--spacing-4);
 }
-.intro h1 {
+.identity {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-4);
+	width: fit-content;
+}
+.identity h1 {
 	font-size: var(--text-heading-m);
 }
 .intro p {
-	font: 500 var(--text-heading-s)/1.4 var(--body-face);
-	max-width: 38ch;
-	text-wrap: balance;
-	letter-spacing: var(--tracking-tight);
+	font: 500 var(--text-heading-s)/1.42 var(--body-face);
+	max-width: 40ch;
+	text-wrap: pretty;
 }
 .intro p a {
 	color: var(--text-secondary);
@@ -23,72 +46,138 @@
 .intro p a:hover {
 	color: var(--text-primary);
 }
-.hero-photo {
-	overflow: clip;
-	border-radius: var(--radius-12);
+.intro .social {
+	margin-left: -10px;
+	gap: 0;
 }
-.hero-photo img {
+.writing {
+	padding-block: clamp(88px, 11vw, 168px);
+}
+.writing h2,
+.experiments h2 {
+	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
+}
+.writing-title,
+.essay {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--spacing-4);
+}
+.writing-title {
+	margin-bottom: var(--spacing-6);
+}
+.writing-title a {
+	display: inline-flex;
+	gap: var(--spacing-2);
+	align-items: center;
+	font-weight: 500;
+	font-size: var(--text-label-m);
+}
+.essay {
+	border-top: 1px solid var(--border-tertiary);
+	padding-block: var(--spacing-6);
+	font-size: var(--text-heading-s);
+	font-weight: 500;
+}
+.essay:hover span,
+.writing-title a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+	text-decoration-color: var(--caelin-orange);
+}
+.experiments {
+	padding-top: clamp(72px, 9vw, 150px);
+	color: var(--text-primary-invert);
+	view-timeline-name: --experiments;
+}
+.studies {
+	margin-top: var(--spacing-12);
+	display: grid;
+	justify-items: center;
+	gap: var(--spacing-6);
+}
+.study-board {
+	display: grid;
+	place-items: center;
 	width: 100%;
-	aspect-ratio: 2.05;
-	object-fit: cover;
-	object-position: 50% 60%;
+	height: clamp(260px, 37vw, 490px);
+	background: var(--caelin-orange);
+	border-radius: var(--radius-16);
 }
-@media (max-width: 767px) {
-	.hero-photo img {
-		aspect-ratio: 4/5;
-	}
+.study-board svg {
+	grid-area: 1/1;
+	width: clamp(132px, 20vw, 250px);
+	fill: var(--caelin-ink);
+	opacity: 0;
+	transform: scale(0.9);
+}
+.study-picker {
+	display: flex;
+	gap: clamp(0px, 1vw, 12px);
+}
+.study-picker svg {
+	fill: var(--text-primary-invert);
+	opacity: 0.55;
+}
+.study-picker button:hover svg,
+.study-picker [aria-pressed="true"] svg {
+	opacity: 1;
+}
+.study-picker [aria-pressed="true"] svg {
+	fill: var(--caelin-orange);
+}
+.studies:not([data-active]) [data-study="0"],
+.studies[data-active="0"] [data-study="0"],
+.studies[data-active="1"] [data-study="1"],
+.studies[data-active="2"] [data-study="2"],
+.studies[data-active="3"] [data-study="3"],
+.studies[data-active="4"] [data-study="4"],
+.studies[data-active="5"] [data-study="5"] {
+	opacity: 1;
+	transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-	html:not([data-tab-direction]):has(.cover) {
-		--photo-start: 560ms;
-		--photo-duration: 1.9s;
+	.study-board svg {
+		transition:
+			opacity 0.28s,
+			transform 0.48s var(--ease-out-quint);
 	}
 	html:not([data-tab-direction]) .intro > * {
-		animation: arrive 950ms var(--ease-out-quint) backwards;
+		animation: arrive 0.95s var(--ease-out-quint) backwards;
 	}
 	html:not([data-tab-direction]) .intro > p {
-		animation-delay: 180ms;
+		animation-delay: 0.16s;
 	}
 	html:not([data-tab-direction]) .intro > .social {
-		animation-delay: 360ms;
+		animation-delay: 0.3s;
 	}
-	html:not([data-tab-direction]) .hero-photo {
-		animation: unveil 1.6s var(--photo-start) var(--ease-out-quint) backwards;
-	}
-	html:not([data-tab-direction]) .hero-photo img {
-		animation: settle var(--photo-duration) var(--photo-start) var(--ease-out-quint) backwards;
-	}
-	html:not([data-tab-direction]) .masthead:has(+ .cover):not(:focus-within, .has-scrolled) {
-		animation: nav-enter 580ms calc(var(--photo-start) + var(--photo-duration)) ease-out backwards;
-	}
-	@keyframes nav-enter {
-		from {
-			opacity: 0;
-		}
+	html:not([data-tab-direction]) .work {
+		animation: arrive 1.25s 0.42s var(--ease-out-quint) backwards;
 	}
 	@keyframes arrive {
 		from {
 			opacity: 0;
-			transform: translateY(12px);
+			transform: translateY(18px);
 		}
 	}
-	@keyframes unveil {
-		from {
-			opacity: 0;
-			clip-path: inset(10% 7% 0 round var(--radius-12));
+	@supports (animation-timeline: view()) {
+		.paper {
+			animation: shrink linear both;
+			animation-timeline: --experiments;
+			animation-range: entry 0% entry 85%;
 		}
-		to {
-			clip-path: inset(0 round var(--radius-12));
+		@keyframes shrink {
+			from {
+				transform: scale(1);
+				border-radius: 0;
+			}
+			to {
+				transform: scale(0.92);
+				border-radius: 0 0 44px 44px;
+			}
 		}
 	}
-	@keyframes settle {
-		from {
-			transform: scale(1.06);
-		}
-	}
-}
-.cover ~ main {
-	width: 100%;
 }
 #photographs {
 	padding-block: clamp(84px, 10vw, 132px) 0;

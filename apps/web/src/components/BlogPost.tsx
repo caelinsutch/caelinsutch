@@ -23,7 +23,7 @@ export const BlogPost: FC<BlogPostProps> = ({ title, date, children }) => (
 		</header>
 		<div className="prose">{children}</div>
 		<a className="back" href="/blog">
-			<ArrowLeft ssr size={18} /> All notes
+			<ArrowLeft ssr size={18} /> All writing
 		</a>
 	</article>
 );

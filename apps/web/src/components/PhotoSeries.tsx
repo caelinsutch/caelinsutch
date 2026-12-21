@@ -1,6 +1,5 @@
 import { SocialLinks } from "./SocialLinks";
 import { Button } from "@caelinsutch/ui";
-import hero from "../assets/blue-house.webp";
 import light from "../assets/photos/light.webp";
 import train from "../assets/photos/train.webp";
 import canal from "../assets/photos/canal.webp";
@@ -41,30 +40,21 @@ const photos = [
 	{ image: crane, alt: "A cargo crane silhouetted against a deep blue sky" },
 ];
 
-export function Cover() {
+export function Introduction() {
 	return (
-		<section className="cover" aria-label="Introduction">
-			<div className="intro">
+		<section className="intro" aria-label="Introduction">
+			<a href="/about" className="identity">
+				<img src="/favicon.svg" width="44" height="44" alt="" />
 				<h1>Caelin Sutch</h1>
-				<p>
-					I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
-					Washington, DC.
-				</p>
-				<SocialLinks />
-			</div>
-			<div className="hero-photo">
-				<img
-					src={hero.src}
-					width={hero.width}
-					height={hero.height}
-					fetchPriority="high"
-					alt="Sunlight falling across a courtyard between blue and pink walls"
-				/>
-			</div>
+			</a>
+			<p>
+				I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
+				Washington, DC.
+			</p>
+			<SocialLinks />
 		</section>
 	);
 }
-
 export function PhotoSeries() {
 	return (
 		<section id="photographs" aria-label="Photographs" aria-roledescription="carousel">

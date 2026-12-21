@@ -1,7 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { Button } from "@caelinsutch/ui";
 import { ArrowUpRight, Plus } from "@caelinsutch/ui/icons";
-import america from "../assets/work/america.webp";
 import mobile from "../assets/work/america-gov.webp";
 import rx from "../assets/work/trumprx.webp";
 import tablet from "../assets/work/tablet.webp";
@@ -30,7 +29,6 @@ const projects: Array<Project> = [
 			"America.gov helps people find answers from federal agencies, apply for a passport, and save a summary of their next steps.",
 		media: [
 			{ image: mobile, alt: "America.gov on a phone" },
-			{ image: america, alt: "America.gov home page", wide: true },
 			{
 				image: passport,
 				clip: "passport-apply",
@@ -127,7 +125,6 @@ export function Work() {
 									muted
 									playsInline
 									loop
-									controls
 								/>
 							) : (
 								<img

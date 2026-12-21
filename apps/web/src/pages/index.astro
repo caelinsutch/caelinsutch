@@ -2,49 +2,57 @@
 import { Work, WorkDock } from "../components/Work";
 import "../styles/work.css";
 import Layout from "../layouts/Layout.astro";
-import { Cover, PhotoSeries } from "../components/PhotoSeries";
+import { Introduction, PhotoSeries } from "../components/PhotoSeries";
 import "../styles/home.css";
+import { getCollection } from "astro:content";
+import { ArrowUpRight } from "@caelinsutch/ui/icons";
+import { SquareStudies } from "../components/SquareStudies";
+const posts = (await getCollection("blog"))
+	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+	.slice(0, 5);
+const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
 <Layout title="Caelin Sutch">
-	<Cover slot="cover" />
-	<Work />
+	<div class="portfolio">
+		<div class="paper">
+			<Introduction />
+			<Work />
+			<section class="writing" aria-labelledby="writing-title">
+				<div class="writing-title">
+					<h2 id="writing-title">Writing</h2>
+					<a href="/blog">
+						All writing <ArrowUpRight ssr size={18} />
+					</a>
+				</div>
+				{posts.map(({ id, data }) => (
+					<a href={`/blog/${id}`} class="essay">
+						<span>{data.title}</span>
+						<time datetime={data.date.toISOString()}>{date.format(data.date)}</time>
+					</a>
+				))}
+			</section>
+		</div>
+		<section class="experiments" aria-labelledby="experiments-title">
+			<h2 id="experiments-title">Experiments</h2>
+			<SquareStudies />
+			<PhotoSeries />
+		</section>
+	</div>
 	<WorkDock />
-	<PhotoSeries />
 </Layout>
-
 <script>
 	document.addEventListener("astro:page-load", () => {
-		const cover = document.querySelector(".cover");
-		const header = document.querySelector<HTMLElement>(".masthead");
-		if (!cover || !header) {
+		const studies = document.querySelector(".studies");
+		if (!studies) {
 			return;
 		}
-		let lastY = window.scrollY;
-		let pinned = false;
-		let clearedHero = false;
-		const updateHeader = () => {
-			const y = Math.max(0, window.scrollY);
-			clearedHero ||= cover.getBoundingClientRect().bottom <= 1;
-			if (y > header.offsetHeight) {
-				header.classList.add("has-scrolled");
-			}
-			if (y <= header.offsetHeight) {
-				pinned = false;
-				clearedHero = false;
-			} else if (clearedHero && y < lastY) {
-				pinned = true;
-			}
-			header.classList.toggle("is-away", y > header.offsetHeight && !pinned);
-			header.classList.toggle("is-pinned", pinned);
-			lastY = y;
-		};
-		updateHeader();
-		window.addEventListener("scroll", updateHeader, { passive: true });
-		document.addEventListener(
-			"astro:before-swap",
-			() => window.removeEventListener("scroll", updateHeader),
-			{ once: true },
+		const buttons = studies.querySelectorAll("button");
+		buttons.forEach((button, index) =>
+			button.addEventListener("click", () => {
+				studies.setAttribute("data-active", String(index));
+				buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+			}),
 		);
 	});
 </script>

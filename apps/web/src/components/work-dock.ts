@@ -73,7 +73,7 @@ export function mountWork(work: HTMLElement) {
 		frame = 0;
 		const bounds = work.getBoundingClientRect();
 		const marker = innerHeight * 0.62;
-		if (bounds.top > marker || bounds.bottom < marker) {
+		if (bounds.top > Math.min(marker, innerHeight * 0.36) || bounds.bottom < marker) {
 			show(-1);
 			return;
 		}

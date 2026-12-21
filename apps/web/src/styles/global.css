@@ -22,8 +22,7 @@ body {
 .site-grid,
 main:has(> :is(.note, .archive, .missing)),
 .about,
-.contact-panel,
-.masthead {
+.contact-panel {
 	display: grid;
 	grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
 	column-gap: var(--grid-gap);
@@ -37,8 +36,7 @@ main:has(> :is(.note, .archive, .missing)),
 	display: flex;
 	flex-direction: column;
 }
-main,
-.cover {
+main {
 	width: var(--page-width);
 	margin-inline: auto;
 }
@@ -62,69 +60,16 @@ nav,
 	align-items: center;
 	justify-content: space-between;
 }
-.masthead .site-mark {
-	grid-column: 1 / span 2;
-	justify-self: start;
-}
-.masthead nav {
-	grid-column: 3 / -1;
-	justify-self: end;
-}
-.masthead {
-	view-transition-name: masthead;
-	align-items: center;
-	background: var(--background-primary);
-	padding-inline: calc((100% - var(--page-width)) / 2);
-}
-.masthead {
-	padding-block: var(--spacing-6);
-}
-.masthead:has(+ .cover) {
-	position: sticky;
-	top: 0;
-	z-index: 10;
-	transition: transform 420ms var(--ease-out-quint);
-}
-.masthead.is-away:not(:focus-within) {
-	transform: translateY(-102%);
-}
-.masthead.is-pinned {
-	box-shadow: 0 1px var(--border-tertiary);
-}
-.site-mark {
-	display: block;
-	width: 44px;
-}
-@media (prefers-reduced-motion: reduce) {
-	.masthead:has(+ .cover) {
-		transition: none;
-	}
-}
-nav {
-	gap: clamp(14px, 3vw, 28px);
+footer nav {
+	grid-column: 1/-1;
+	gap: var(--spacing-6);
 	font-size: var(--text-label-m);
-	font-weight: 600;
 }
-nav a {
-	position: relative;
-	padding: 8px 0;
-	color: var(--text-secondary);
-}
-:where(nav) a:hover,
-:where(nav) a[aria-current] {
-	color: var(--text-primary);
-}
-.indicator {
-	position: absolute;
-	inset: auto 0 3px;
-	height: 3px;
-	border-radius: var(--radius-full);
-	background: var(--caelin-orange);
-	view-transition-name: nav-underline;
-}
-::view-transition-group(nav-underline) {
-	animation-duration: 360ms;
-	animation-timing-function: cubic-bezier(0.22, 0.8, 0.22, 1);
+footer nav a:hover,
+.email:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 0.06em;
+	text-underline-offset: 0.16em;
 }
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
@@ -163,8 +108,8 @@ nav a {
 footer {
 	position: sticky;
 	bottom: 0;
-	color: var(--text-primary-invert);
-	background: var(--caelin-ink);
+	color: var(--caelin-ink);
+	background: var(--caelin-orange);
 }
 .contact-panel {
 	position: relative;
@@ -185,9 +130,7 @@ footer {
 	font: var(--weight-display) var(--text-footer-display)/1.1 var(--display-face);
 	letter-spacing: var(--tracking-tight);
 }
-.email:hover {
-	color: var(--caelin-orange);
-}
+
 .social {
 	display: flex;
 	gap: var(--spacing-2);
@@ -200,22 +143,26 @@ footer {
 	height: 44px;
 	border-radius: var(--radius-full);
 }
-.social a:hover,
-.to-top:hover {
+.social a:hover {
 	color: var(--caelin-ink);
 	background: var(--caelin-orange);
+}
+footer .social a:hover,
+.to-top:hover {
+	color: var(--caelin-orange);
+	background: var(--caelin-ink);
 }
 .to-top {
 	position: absolute;
 	bottom: 24px;
 	right: 0;
-	border: 1px solid var(--border-secondary);
+	border: 1px solid var(--caelin-ink);
 }
 .to-top svg {
 	rotate: -45deg;
 }
 footer :focus-visible {
-	outline-color: var(--caelin-orange);
+	outline-color: var(--caelin-ink);
 }
 @media (prefers-reduced-motion: reduce), (max-height: 460px) {
 	footer {

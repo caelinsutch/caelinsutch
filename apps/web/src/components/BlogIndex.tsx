@@ -25,7 +25,7 @@ const formatDate = (date: Date): string =>
 
 export const BlogIndex: FC<BlogIndexProps> = ({ posts }) => (
 	<section className="archive">
-		<h1>Notes</h1>
+		<h1>Writing</h1>
 		{posts.map(({ id, data }) => (
 			<a className="entry" href={`/blog/${id}`} key={id}>
 				<div>
