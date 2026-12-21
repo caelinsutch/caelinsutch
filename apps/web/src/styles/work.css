@@ -3,8 +3,7 @@
 	margin: 0 auto;
 }
 .work h2 {
-	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
-	margin-bottom: clamp(28px, 4vw, 56px);
+	margin-bottom: var(--spacing-6);
 }
 .project {
 	display: grid;

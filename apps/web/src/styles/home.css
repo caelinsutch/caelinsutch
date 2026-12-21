@@ -21,12 +21,15 @@ main:has(.portfolio) {
 	margin-inline: auto;
 }
 .intro {
-	padding-block: clamp(66px, 12svh, 148px) clamp(48px, 8svh, 108px);
+	padding-block: clamp(68px, 11svh, 144px) clamp(76px, 12svh, 164px);
+	justify-items: center;
+	text-align: center;
 	display: grid;
 	gap: var(--spacing-4);
 }
 .identity {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	gap: var(--spacing-4);
 	width: fit-content;
@@ -36,8 +39,8 @@ main:has(.portfolio) {
 }
 .intro p {
 	font: 500 var(--text-heading-s)/1.42 var(--body-face);
-	max-width: 40ch;
-	text-wrap: pretty;
+	max-width: 38ch;
+	text-wrap: balance;
 }
 .intro p a {
 	color: var(--text-secondary);
@@ -46,16 +49,16 @@ main:has(.portfolio) {
 .intro p a:hover {
 	color: var(--text-primary);
 }
-.intro .social {
-	margin-left: -10px;
-	gap: 0;
+.identity img {
+	width: 36px;
+	height: 36px;
 }
 .writing {
 	padding-block: clamp(88px, 11vw, 168px);
 }
-.writing h2,
-.experiments h2 {
-	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
+.portfolio h2 {
+	font: 600 var(--text-heading-s)/1.25 var(--body-face);
+	letter-spacing: var(--tracking-tight);
 }
 .writing-title,
 .essay {
@@ -77,7 +80,7 @@ main:has(.portfolio) {
 .essay {
 	border-top: 1px solid var(--border-tertiary);
 	padding-block: var(--spacing-6);
-	font-size: var(--text-heading-s);
+	font-size: var(--text-body-l);
 	font-weight: 500;
 }
 .essay:hover span,
