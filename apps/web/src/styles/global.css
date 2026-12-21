@@ -119,16 +119,11 @@ footer {
 	display: flex;
 	gap: var(--spacing-2);
 }
-.social a {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: var(--radius-full);
+.social a svg {
+	display: block;
 }
-.social a:hover {
-	color: var(--caelin-ink);
-	background: var(--caelin-orange);
+.social a:is(:hover, :focus-visible) svg {
+	color: var(--caelin-orange);
 }
 footer :focus-visible {
 	outline-color: var(--caelin-ink);

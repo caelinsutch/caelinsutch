@@ -86,21 +86,58 @@ main:has(.portfolio) {
 .experiments h2 {
 	text-align: center;
 }
-.writing summary::-webkit-details-marker,
-.writing details[open] summary span:first-child,
-.writing details:not([open]) summary span:last-child {
-	display: none;
+.archive {
+	overflow-anchor: none;
 }
-.writing summary {
-	display: block;
-	width: fit-content;
+#older-essays {
+	display: grid;
+	grid-template-rows: 1fr;
+}
+#older-essays[inert] {
+	grid-template-rows: 0fr;
+}
+#older-essays > div {
+	min-height: 0;
+	overflow: hidden;
+}
+.archive button {
+	display: flex;
 	margin-inline: auto;
-	text-align: center;
-	color: var(--text-secondary);
-	cursor: pointer;
-	font-size: var(--text-label-m);
-	font-weight: 500;
-	padding-block: var(--spacing-4);
+}
+.archive button > span {
+	display: grid;
+}
+.archive button span span {
+	grid-area: 1/1;
+}
+.archive [aria-expanded="false"] span span:last-child {
+	opacity: 0;
+	translate: 0 35%;
+}
+.archive [aria-expanded="true"] span span:first-child {
+	opacity: 0;
+	translate: 0 -35%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	#older-essays {
+		transition: grid-template-rows 680ms cubic-bezier(0.33, 0, 0.15, 1);
+	}
+	#older-essays .essay {
+		transition:
+			opacity 340ms,
+			translate 440ms var(--ease-out-quint);
+		transition-delay: calc(60ms + var(--row) * 45ms);
+	}
+	#older-essays[inert] .essay {
+		opacity: 0;
+		translate: 0 -12px;
+		transition-delay: 0ms;
+	}
+	.archive button span span {
+		transition:
+			opacity 200ms 110ms,
+			translate 300ms 110ms;
+	}
 }
 .essay {
 	border-top: 1px solid var(--border-tertiary);
@@ -109,7 +146,7 @@ main:has(.portfolio) {
 	font-weight: 500;
 }
 .essay:hover span,
-.writing summary:hover {
+.archive button:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.22em;
 	text-decoration-color: var(--caelin-orange);

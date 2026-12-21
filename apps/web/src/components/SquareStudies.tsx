@@ -1,6 +1,6 @@
 import { Button } from "@caelinsutch/ui";
 
-// The first drawing matches the site mark. Each study uses the same 48-unit square.
+// Each study uses the same 48-unit square.
 const studies = [
 	["Square", "M21 3H8a5 5 0 0 0-5 5v32a5 5 0 0 0 5 5h13V33h-6V15h6ZM24 3h21v12H24zm0 30h21v12H24z"],
 	["Stepped", "M3 3h42v12H17v18h28v12H3ZM20 18h15v4H20zm0 8h15v4H20z"],
@@ -55,20 +55,20 @@ export function SquareStudies() {
 	return (
 		<div className="studies">
 			<div className="study-board">
-				{studies.map(([name, path], i) => (
-					<svg key={name} data-active={i === 0} viewBox="0 0 48 48" aria-hidden="true">
+				{studies.map(([name, path]) => (
+					<svg key={name} data-active={name === "Solstice"} viewBox="0 0 48 48" aria-hidden="true">
 						<path d={path} />
 					</svg>
 				))}
 			</div>
 			<div className="study-picker" role="group" aria-label="Geometric logo studies">
-				{studies.map(([name, path], i) => (
+				{studies.map(([name, path]) => (
 					<Button
 						key={name}
 						variant="tertiary"
 						title={name}
 						aria-label={name}
-						aria-pressed={i === 0}
+						aria-pressed={name === "Solstice"}
 						style={{ background: "transparent", padding: 0, height: 44, width: 44, minWidth: 0 }}
 					>
 						<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">

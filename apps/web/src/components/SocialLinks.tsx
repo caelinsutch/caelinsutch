@@ -1,18 +1,29 @@
+import { Button } from "@caelinsutch/ui";
 import { LinkedIn, XLogo } from "@caelinsutch/ui/icons";
+
 export function SocialLinks() {
 	return (
 		<div className="social">
-			<a
-				aria-label="LinkedIn"
-				href="https://www.linkedin.com/in/caelinsutch"
-				target="_blank"
-				rel="noreferrer"
-			>
-				<LinkedIn ssr size={24} />
-			</a>
-			<a aria-label="X" href="https://x.com/caelin_sutch" target="_blank" rel="noreferrer">
-				<XLogo ssr size={20} />
-			</a>
+			{[
+				{
+					name: "LinkedIn",
+					href: "https://www.linkedin.com/in/caelinsutch",
+					icon: <LinkedIn ssr size={24} />,
+				},
+				{ name: "X", href: "https://x.com/caelin_sutch", icon: <XLogo ssr size={20} /> },
+			].map(({ name, href, icon }) => (
+				<Button
+					key={name}
+					nativeButton={false}
+					variant="tertiary"
+					size="md"
+					aria-label={name}
+					render={<a role="link" href={href} target="_blank" rel="noreferrer" />}
+					style={{ background: "transparent", padding: 0, width: 44 }}
+				>
+					{icon}
+				</Button>
+			))}
 		</div>
 	);
 }
