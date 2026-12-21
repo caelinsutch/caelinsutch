@@ -1,0 +1,158 @@
+const edge = (sign: number) => ({
+	opacity: 0,
+	filter: "blur(5px)",
+	transform: `translateY(${sign * 14}px) rotateX(${-sign * 60}deg)`,
+});
+
+export function mountWork(work: HTMLElement) {
+	const dock = work.querySelector<HTMLElement>(".work-dock");
+	const toggle = work.querySelector<HTMLButtonElement>(".work-toggle");
+	if (!dock || !toggle) {
+		return;
+	}
+	const projects = [...work.querySelectorAll<HTMLElement>("article.project")].map((section) => ({
+		section,
+		label: work.querySelector<HTMLElement>(`.work-labels [data-project="${section.id}"]`),
+		details: work.querySelector<HTMLElement>(`#work-details [data-project="${section.id}"]`),
+	}));
+	const controller = new AbortController();
+	const { signal } = controller;
+	const motion = matchMedia("(prefers-reduced-motion:no-preference)");
+	let current = -1;
+	let frame = 0;
+	const close = () => toggle.setAttribute("aria-expanded", "false");
+	const measure = () => {
+		const project = projects[current];
+		if (!project?.label || !project.details) {
+			return;
+		}
+		const width = project.label.offsetWidth;
+		dock.style.setProperty("--label-width", width + "px");
+		dock.style.setProperty("--pill-width", width + 64 + "px");
+		dock.style.setProperty("--detail-height", project.details.offsetHeight + "px");
+	};
+	const expand = () => {
+		measure();
+		toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+	};
+	const show = (index: number) => {
+		if (current === index) {
+			return;
+		}
+		const last = projects[current];
+		const project = projects[index];
+		close();
+		if (!project) {
+			dock.inert = true;
+			current = -1;
+			return;
+		}
+		const direction = index > current ? 1 : -1;
+		if (last?.label && motion.matches) {
+			const resting = { opacity: 1, filter: "blur(0)", transform: "translateY(0) rotateX(0deg)" };
+			last.label.animate([resting, edge(-direction)], { duration: 210, easing: "ease-in" });
+			project.label?.animate([edge(direction), resting], {
+				duration: 380,
+				delay: 90,
+				fill: "backwards",
+				easing: "cubic-bezier(.18,.8,.22,1)",
+			});
+		}
+		current = index;
+		projects.forEach(({ label, details }, i) => {
+			label?.classList.toggle("current", i === index);
+			label?.setAttribute("aria-hidden", String(i !== index));
+			if (details) {
+				details.hidden = i !== index;
+			}
+		});
+		measure();
+		dock.inert = false;
+	};
+	const track = () => {
+		frame = 0;
+		const bounds = work.getBoundingClientRect();
+		const marker = innerHeight * 0.62;
+		if (bounds.top > marker || bounds.bottom < marker) {
+			show(-1);
+			return;
+		}
+		const index = projects.findLastIndex(
+			({ section }) => section.getBoundingClientRect().top <= marker,
+		);
+		show(Math.max(0, index));
+	};
+	const schedule = () => {
+		if (!frame) {
+			frame = requestAnimationFrame(track);
+		}
+	};
+	const resize = new ResizeObserver(() => {
+		measure();
+		schedule();
+	});
+	resize.observe(work);
+	window.addEventListener("scroll", schedule, { passive: true, signal });
+	window.addEventListener("resize", schedule, { signal });
+	void document.fonts.ready.then(measure);
+	toggle.addEventListener("click", expand, { signal });
+	projects.forEach(({ section }, index) => {
+		for (const image of section.querySelectorAll("img")) {
+			image.addEventListener(
+				"click",
+				() => {
+					show(index);
+					expand();
+				},
+				{ signal },
+			);
+		}
+	});
+	document.addEventListener(
+		"click",
+		(event) => {
+			if (!event.composedPath().includes(work)) {
+				close();
+			}
+		},
+		{ signal },
+	);
+	document.addEventListener(
+		"keydown",
+		(event) => {
+			if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+				close();
+				toggle.focus({ preventScroll: true });
+			}
+		},
+		{ signal },
+	);
+	const clips = [...work.querySelectorAll("video")];
+	const videos = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				const video = clips.find((clip) => clip === entry.target);
+				if (!video) {
+					continue;
+				}
+				if (entry.intersectionRatio < 0.25) {
+					video.pause();
+				} else if (motion.matches) {
+					video.muted = true;
+					void video.play().catch(() => {});
+				}
+			}
+		},
+		{ threshold: 0.25 },
+	);
+	for (const video of clips) {
+		videos.observe(video);
+	}
+	track();
+	return () => {
+		cancelAnimationFrame(frame);
+		resize.disconnect();
+		videos.disconnect();
+		controller.abort();
+	};
+}

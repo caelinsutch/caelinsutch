@@ -1,4 +1,6 @@
 ---
+import { Work } from "../components/Work";
+import "../styles/work.css";
 import Layout from "../layouts/Layout.astro";
 import { Cover, PhotoSeries } from "../components/PhotoSeries";
 import "../styles/home.css";
@@ -6,6 +8,7 @@ import "../styles/home.css";
 
 <Layout title="Caelin Sutch">
 	<Cover slot="cover" />
+	<Work />
 	<PhotoSeries />
 </Layout>
 
@@ -50,6 +53,19 @@ import "../styles/home.css";
 		const rail = document.querySelector<HTMLElement>(".photographs");
 		if (rail) {
 			document.addEventListener("astro:before-swap", mountLoop(rail), { once: true });
+		}
+	});
+</script>
+
+<script>
+	import { mountWork } from "../components/work-dock";
+	document.addEventListener("astro:page-load", () => {
+		const work = document.querySelector<HTMLElement>(".work");
+		if (work) {
+			const cleanup = mountWork(work);
+			if (cleanup) {
+				document.addEventListener("astro:before-swap", cleanup, { once: true });
+			}
 		}
 	});
 </script>
