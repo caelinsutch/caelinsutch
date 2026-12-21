@@ -1,3 +1,4 @@
+import { SocialLinks } from "./SocialLinks";
 import { Button } from "@caelinsutch/ui";
 import hero from "../assets/blue-house.webp";
 import light from "../assets/photos/light.webp";
@@ -49,11 +50,7 @@ export function Cover() {
 					I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
 					Washington, DC.
 				</p>
-				<div className="intro-links">
-					<a href="#photographs">Photographs</a>
-					<a href="https://x.com/caelin_sutch">X</a>
-					<a href="https://www.linkedin.com/in/caelinsutch">LinkedIn</a>
-				</div>
+				<SocialLinks />
 			</div>
 			<div className="hero-photo">
 				<img

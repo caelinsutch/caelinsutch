@@ -16,20 +16,13 @@
 	text-wrap: balance;
 	letter-spacing: var(--tracking-tight);
 }
-.intro-links {
-	display: flex;
-	gap: var(--spacing-6);
-	font-size: var(--text-label-compact);
-	font-weight: 500;
-	margin-top: var(--spacing-2);
-}
-.intro-links a,
-.intro p a:hover {
+.intro p a {
 	text-decoration: underline;
-	text-underline-offset: 0.28em;
-}
-.intro a:hover {
 	text-decoration-color: var(--caelin-orange);
+	text-underline-offset: 0.18em;
+}
+.intro p a:hover {
+	text-decoration-color: currentColor;
 }
 .hero-photo {
 	overflow: clip;
@@ -47,13 +40,13 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	.intro {
+	html:not([data-tab-direction]) .intro {
 		animation: arrive 950ms var(--ease-out-quint) both;
 	}
-	.hero-photo {
+	html:not([data-tab-direction]) .hero-photo {
 		animation: unveil 1.6s 180ms var(--ease-out-quint) both;
 	}
-	.hero-photo img {
+	html:not([data-tab-direction]) .hero-photo img {
 		animation: settle 1.9s 180ms var(--ease-out-quint) both;
 	}
 	@keyframes arrive {

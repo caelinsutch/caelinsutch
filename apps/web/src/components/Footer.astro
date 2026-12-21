@@ -1,5 +1,6 @@
 ---
-import { LinkedIn, XLogo, ArrowUpRight } from "@caelinsutch/ui/icons";
+import { SocialLinks } from "./SocialLinks";
+import { ArrowUpRight } from "@caelinsutch/ui/icons";
 ---
 
 <footer id="contact">
@@ -7,19 +8,7 @@ import { LinkedIn, XLogo, ArrowUpRight } from "@caelinsutch/ui/icons";
 		<a class="email" href="mailto:hello@caelinsutch.com">
 			hello@caelinsutch.com
 		</a>
-		<div class="social">
-			<a
-				aria-label="LinkedIn"
-				href="https://www.linkedin.com/in/caelinsutch"
-				target="_blank"
-				rel="noreferrer"
-			>
-				<LinkedIn ssr size={24} />
-			</a>
-			<a aria-label="X" href="https://x.com/caelin_sutch" target="_blank" rel="noreferrer">
-				<XLogo ssr size={20} />
-			</a>
-		</div>
+		<SocialLinks />
 		<a class="to-top" href="#top" aria-label="Back to top">
 			<ArrowUpRight ssr size={24} />
 		</a>

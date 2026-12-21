@@ -30,6 +30,17 @@ const { title } = Astro.props;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content="Caelin Sutch — engineer and product designer." />
 		<ClientRouter />
+		<script>
+			document.addEventListener("astro:before-swap", (event) => {
+				const tabs = [...document.querySelectorAll<HTMLAnchorElement>(".masthead nav a")];
+				const tabIndex = (url: URL) =>
+					tabs.findIndex((tab) => tab.pathname.split("/")[1] === url.pathname.split("/")[1]);
+				const delta = tabIndex(event.to) - tabIndex(event.from);
+				if (delta) {
+					event.newDocument.documentElement.dataset.tabDirection = delta > 0 ? "right" : "left";
+				}
+			});
+		</script>
 		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 		<title>{title}</title>
 	</head>

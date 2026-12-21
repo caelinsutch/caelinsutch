@@ -71,6 +71,7 @@ nav,
 	justify-self: end;
 }
 .masthead {
+	view-transition-name: masthead;
 	align-items: center;
 	background: var(--background-primary);
 	padding-inline: calc((100% - var(--page-width)) / 2);
@@ -137,6 +138,32 @@ nav a {
 	::view-transition-old(*),
 	::view-transition-new(*) {
 		animation: none;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	html[data-tab-direction] {
+		--tab-shift: min(6vw, 64px);
+	}
+	html[data-tab-direction="left"] {
+		--tab-shift: max(-6vw, -64px);
+	}
+	html[data-tab-direction]::view-transition-old(root) {
+		animation: tab-out 260ms ease-in both;
+	}
+	html[data-tab-direction]::view-transition-new(root) {
+		animation: tab-in 390ms 50ms var(--ease-out-quint) both;
+	}
+	@keyframes tab-out {
+		to {
+			opacity: 0;
+			transform: translateX(calc(-1 * var(--tab-shift)));
+		}
+	}
+	@keyframes tab-in {
+		from {
+			opacity: 0;
+			transform: translateX(var(--tab-shift));
+		}
 	}
 }
 /* The document slides over a stationary footer. No scroll-time transforms. */
