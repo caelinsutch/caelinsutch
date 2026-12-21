@@ -27,6 +27,7 @@ import "../styles/home.css";
 	});
 </script>
 <script>
+	import { photoMotion } from "../components/photo-motion";
 	document.addEventListener("astro:page-load", () => {
 		const rail = document.querySelector<HTMLElement>(".photographs");
 		if (!rail) {
@@ -34,6 +35,7 @@ import "../styles/home.css";
 		}
 		const slides = [...rail.querySelectorAll<HTMLButtonElement>(".slide")];
 		const dots = [...document.querySelectorAll<HTMLButtonElement>(".pagination .dot")];
+		document.addEventListener("astro:before-swap", photoMotion(rail, slides), { once: true });
 		let active = 0;
 		function select(index: number) {
 			const slide = slides[index];

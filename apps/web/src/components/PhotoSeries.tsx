@@ -50,28 +50,30 @@ export function PhotoSeries() {
 				<h2 id="series-title">Japan</h2>
 				<p>June 2025 · Fujifilm X100VI</p>
 			</div>
-			<div className="photographs">
-				{photos.map(({ image, alt }) => (
-					<Button
-						key={alt}
-						variant="tertiary"
-						className="slide"
-						style={{
-							padding: 0,
-							height: "auto",
-							borderRadius: "var(--radius-16)",
-							background: "transparent",
-						}}
-					>
-						<img
-							src={image.src}
-							width={image.width}
-							height={image.height}
-							alt={alt}
-							draggable={false}
-						/>
-					</Button>
-				))}
+			<div className="filmstrip">
+				<div className="photographs">
+					{photos.map(({ image, alt }) => (
+						<Button
+							key={alt}
+							variant="tertiary"
+							className="slide"
+							style={{
+								padding: 0,
+								height: "auto",
+								borderRadius: "var(--radius-16)",
+								background: "transparent",
+							}}
+						>
+							<img
+								src={image.src}
+								width={image.width}
+								height={image.height}
+								alt={alt}
+								draggable={false}
+							/>
+						</Button>
+					))}
+				</div>
 			</div>
 			<div className="pagination">
 				{photos.map(({ image }, index) => (

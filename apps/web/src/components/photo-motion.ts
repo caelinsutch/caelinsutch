@@ -1,0 +1,241 @@
+// Render only the visible cards. Native buttons still own scrolling, focus and hit testing.
+const vertex = `#version 300 es
+uniform vec2 viewport;
+uniform vec2 size;
+uniform float left;
+out vec2 local;
+void main() {
+ vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+ local = (corner - .5) * (size + vec2(32., 64.));
+ vec2 center = vec2(left + size.x * .5, viewport.y * .5);
+ gl_Position = vec4((center + local) / viewport * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+uniform sampler2D photo;
+uniform vec2 viewport;
+uniform vec2 size;
+uniform float left;
+uniform float speed;
+uniform float radius;
+in vec2 local;
+out vec4 color;
+
+void main() {
+ // The focal area covers the center photograph, even on narrow screens.
+ float x = (left + .5 * size.x + local.x) / viewport.x;
+ float focus = min(.32, .48 * size.x / viewport.x);
+ float edge = smoothstep(focus, .55, abs(x - .5));
+ vec2 p = local;
+ p.y = (p.y - edge * size.y * .035) / (1. - .055 * edge);
+ p.x += speed * 4. * (1. - pow(abs(p.y / size.y) * 2., 2.));
+ vec2 q = abs(p) - size * .5 + radius;
+ float distanceToEdge = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius;
+ float alpha = 1. - smoothstep(-.75, .75, distanceToEdge);
+ if (alpha == 0.) discard;
+ vec2 uv = p / size + .5;
+ float blur = abs(speed) * (3. + 4. * edge);
+ // Mip levels soften both axes at the periphery, even at rest.
+ float lod = log2(max(1., float(textureSize(photo, 0).x) / size.x * 5. * edge));
+ vec3 rgb = textureLod(photo, uv, lod).rgb;
+ if (blur > .15) {
+  for (int i = 1; i <= 4; ++i) {
+   vec2 delta = vec2(blur * float(i) * .25 / size.x, 0.);
+   rgb += textureLod(photo, uv - delta, lod).rgb + textureLod(photo, uv + delta, lod).rgb;
+  }
+  rgb /= 9.;
+ }
+ color = vec4(rgb * alpha, alpha);
+}`;
+
+function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
+	const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
+	if (!gl) {
+		return;
+	}
+	const program = gl.createProgram();
+	if (!program) {
+		return;
+	}
+	for (const [type, source] of [
+		[gl.VERTEX_SHADER, vertex],
+		[gl.FRAGMENT_SHADER, fragment],
+	] as const) {
+		const shader = gl.createShader(type);
+		if (!shader) {
+			return;
+		}
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		gl.attachShader(program, shader);
+		gl.deleteShader(shader);
+	}
+	gl.linkProgram(program);
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+		gl.deleteProgram(program);
+		return;
+	}
+	gl.useProgram(program);
+	const uniform = (name: string) => gl.getUniformLocation(program, name);
+	const viewport = uniform("viewport"),
+		size = uniform("size"),
+		left = uniform("left"),
+		speed = uniform("speed"),
+		radius = uniform("radius");
+	const textures = images.map((image) => {
+		const texture = gl.createTexture();
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+		gl.generateMipmap(gl.TEXTURE_2D);
+		return texture;
+	});
+	return {
+		draw(bounds: DOMRect, cards: Array<DOMRect>, velocity: number, corner: number) {
+			const scale = Math.min(window.devicePixelRatio, 2);
+			const width = Math.round(bounds.width * scale),
+				height = Math.round(bounds.height * scale);
+			if (canvas.width !== width || canvas.height !== height) {
+				canvas.width = width;
+				canvas.height = height;
+				gl.viewport(0, 0, width, height);
+			}
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			gl.uniform2f(viewport, bounds.width, bounds.height);
+			gl.uniform2f(size, cards[0].width, cards[0].height);
+			gl.uniform1f(speed, velocity);
+			gl.uniform1f(radius, corner);
+			cards.forEach((card, index) => {
+				if (card.right < bounds.left - 16 || card.left > bounds.right + 16) {
+					return;
+				}
+				gl.uniform1f(left, card.left - bounds.left);
+				gl.bindTexture(gl.TEXTURE_2D, textures[index]);
+				gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+			});
+		},
+		destroy() {
+			for (const texture of textures) {
+				gl.deleteTexture(texture);
+			}
+			gl.deleteProgram(program);
+		},
+	};
+}
+
+export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>) {
+	const frame = rail.parentElement;
+	if (!frame || !slides.length) {
+		return () => {};
+	}
+	const canvas = document.createElement("canvas");
+	canvas.setAttribute("aria-hidden", "true");
+	const images = [...rail.querySelectorAll("img")];
+	const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+	const controller = new AbortController();
+	const { signal } = controller;
+	let gpu: ReturnType<typeof renderer>;
+	let tick = 0,
+		last = 0,
+		previous = 0,
+		velocity = 0;
+	let visible = false,
+		ready = false;
+	const paint = (now: number) => {
+		tick = 0;
+		const bounds = frame.getBoundingClientRect();
+		const cards = slides.map((slide) => slide.getBoundingClientRect());
+		const offset = Math.max(
+			-1,
+			Math.min(1, (bounds.top + bounds.height / 2 - innerHeight / 2) / innerHeight),
+		);
+		const drift = offset * Math.min(110, cards[0].width * 0.3);
+		const position = drift - rail.scrollLeft;
+		const dt = Math.max(8, now - last);
+		const target = dt > 100 ? 0 : Math.max(-1, Math.min(1, (position - previous) / dt / 2));
+		velocity += (target - velocity) * (1 - Math.exp(-dt / 55));
+		previous = position;
+		last = now;
+		const change = drift - (Number.parseFloat(rail.style.translate) || 0);
+		const corner = Number.parseFloat(getComputedStyle(slides[0]).borderRadius);
+		rail.style.translate = drift + "px";
+		if (gpu) {
+			const shifted = cards.map(
+				(card) => new DOMRect(card.x + change, card.y, card.width, card.height),
+			);
+			gpu.draw(bounds, shifted, velocity, corner);
+			frame.classList.add("rendered");
+		}
+		if (Math.abs(velocity) > 0.005) {
+			schedule();
+		}
+	};
+	function schedule() {
+		if (visible && motion.matches && !tick) {
+			tick = requestAnimationFrame(paint);
+		}
+	}
+	const reset = () => {
+		cancelAnimationFrame(tick);
+		tick = 0;
+		frame.classList.remove("rendered");
+		rail.style.removeProperty("translate");
+		gpu?.destroy();
+		gpu = undefined;
+		canvas.remove();
+	};
+	const update = () => {
+		if (!motion.matches) {
+			reset();
+			return;
+		}
+		if (visible && ready && !gpu) {
+			gpu = renderer(canvas, images);
+			if (gpu) {
+				frame.append(canvas);
+			}
+			ready = false;
+		}
+		schedule();
+	};
+	const observer = new IntersectionObserver(
+		([entry]) => {
+			visible = entry.isIntersecting;
+			update();
+		},
+		{ rootMargin: "200px" },
+	);
+	observer.observe(frame);
+	const resize = new ResizeObserver(schedule);
+	resize.observe(frame);
+	rail.addEventListener("scroll", schedule, { passive: true, signal });
+	window.addEventListener("scroll", schedule, { passive: true, signal });
+	motion.addEventListener(
+		"change",
+		() => {
+			ready = images.every((image) => image.naturalWidth > 0);
+			update();
+		},
+		{ signal },
+	);
+	canvas.addEventListener("webglcontextlost", reset, { signal });
+	void Promise.all(images.map((image) => image.decode()))
+		.then(() => {
+			if (!signal.aborted) {
+				ready = true;
+				update();
+			}
+		})
+		.catch(() => {
+			/* Keep the native photographs when decoding fails. */
+		});
+	return () => {
+		controller.abort();
+		observer.disconnect();
+		resize.disconnect();
+		reset();
+	};
+}

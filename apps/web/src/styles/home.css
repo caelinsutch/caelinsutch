@@ -81,15 +81,30 @@
 	font-size: var(--text-label-m);
 	color: var(--text-secondary);
 }
+.filmstrip {
+	position: relative;
+	overflow: clip;
+}
+.filmstrip canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.filmstrip.rendered img {
+	opacity: 0;
+}
 .photographs {
-	--slide-width: min(68vw, max(200px, (100svh - 270px) / 1.5), 490px);
+	margin-inline: -112px;
+	--slide-width: min(56vw, clamp(210px, 25vw, 350px), max(180px, (100svh - 310px) / 1.5));
 	display: flex;
 	gap: clamp(8px, 1vw, 16px);
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
 	scrollbar-width: none;
-	padding: 12px calc((100% - var(--slide-width)) / 2);
+	padding: 24px calc((100% - var(--slide-width)) / 2);
 }
 .photographs .slide {
 	flex: 0 0 var(--slide-width);
@@ -125,21 +140,25 @@
 	.photographs {
 		scroll-behavior: smooth;
 	}
+}
+@media (prefers-reduced-motion: no-preference) {
 	@supports (animation-timeline: view(inline)) {
-		.slide {
-			animation: enter-frame linear both;
+		.filmstrip:not(.rendered) .slide img {
+			animation: peripheral linear both;
 			animation-timeline: view(inline);
+			animation-range: contain;
+			border-radius: var(--radius-16);
 		}
-		@keyframes enter-frame {
-			0% {
-				transform: perspective(900px) rotateY(22deg) scale(0.93);
-			}
-			28%,
-			72% {
-				transform: perspective(900px) rotateY(0);
-			}
+		@keyframes peripheral {
+			0%,
 			100% {
-				transform: perspective(900px) rotateY(-22deg) scale(0.93);
+				transform: translateY(3%) scale(0.95);
+				filter: blur(2px);
+			}
+			40%,
+			60% {
+				transform: none;
+				filter: none;
 			}
 		}
 	}
