@@ -3,6 +3,7 @@
 	margin: 0 auto;
 }
 .work h2 {
+	text-align: center;
 	margin-bottom: var(--spacing-6);
 }
 .project {
@@ -21,7 +22,7 @@
 }
 .project .feature {
 	grid-column: 1/-1;
-	aspect-ratio: 1.85;
+	aspect-ratio: var(--feature-ratio);
 }
 .project .motion {
 	aspect-ratio: 3/2;
@@ -56,7 +57,7 @@
 	}
 	.project figure:not(.wide) {
 		grid-column: 1/-1;
-		aspect-ratio: 1.5;
+		aspect-ratio: var(--feature-ratio);
 	}
 }
 .work-dock {

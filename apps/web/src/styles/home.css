@@ -10,8 +10,15 @@ main:has(.portfolio) {
 	overflow: clip;
 }
 .paper {
+	container-type: inline-size;
+	--feature-ratio: 1.85;
 	background: var(--background-primary);
 	transform-origin: 50% 100%;
+}
+@media (max-width: 700px) {
+	.paper {
+		--feature-ratio: 1.5;
+	}
 }
 .intro,
 .writing,
@@ -21,7 +28,14 @@ main:has(.portfolio) {
 	margin-inline: auto;
 }
 .intro {
-	padding-block: clamp(68px, 11svh, 144px) clamp(76px, 12svh, 164px);
+	/* Leave the section title and the first 30% of the photo in view. */
+	--photo-width: min(1180px, 100cqi - 2 * var(--page-margin));
+	--preview-height: calc(var(--photo-width) * 0.3 / var(--feature-ratio));
+	min-height: calc(
+		100svh - var(--preview-height) - 1.25 * var(--text-heading-s) - var(--spacing-6)
+	);
+	padding-block: clamp(36px, 8svh, 112px);
+	align-content: center;
 	justify-items: center;
 	text-align: center;
 	display: grid;
