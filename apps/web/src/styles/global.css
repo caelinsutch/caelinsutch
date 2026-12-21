@@ -113,12 +113,6 @@ h1,
 .coast img {
 	border-radius: var(--radius-12);
 }
-.intro {
-	max-width: 34ch;
-	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
-	margin: clamp(20px, 4vw, 56px) 0;
-	text-wrap: balance;
-}
 .coast img {
 	width: 100%;
 	aspect-ratio: 2.15;
