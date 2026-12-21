@@ -83,7 +83,20 @@ main:has(.portfolio) {
 .writing h2 {
 	margin-bottom: var(--spacing-6);
 }
+.experiments h2 {
+	text-align: center;
+}
+.writing summary::-webkit-details-marker,
+.writing details[open] summary span:first-child,
+.writing details:not([open]) summary span:last-child {
+	display: none;
+}
 .writing summary {
+	display: block;
+	width: fit-content;
+	margin-inline: auto;
+	text-align: center;
+	color: var(--text-secondary);
 	cursor: pointer;
 	font-size: var(--text-label-m);
 	font-weight: 500;
@@ -128,8 +141,14 @@ main:has(.portfolio) {
 	transform: scale(0.9);
 }
 .study-picker {
-	display: flex;
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
 	gap: clamp(0px, 1vw, 12px);
+}
+@media (max-width: 700px) {
+	.study-picker {
+		grid-template-columns: repeat(6, 1fr);
+	}
 }
 .study-picker svg {
 	fill: var(--text-primary-invert);
@@ -142,13 +161,7 @@ main:has(.portfolio) {
 .study-picker [aria-pressed="true"] svg {
 	fill: var(--caelin-orange);
 }
-.studies:not([data-active]) [data-study="0"],
-.studies[data-active="0"] [data-study="0"],
-.studies[data-active="1"] [data-study="1"],
-.studies[data-active="2"] [data-study="2"],
-.studies[data-active="3"] [data-study="3"],
-.studies[data-active="4"] [data-study="4"],
-.studies[data-active="5"] [data-study="5"] {
+.study-board svg[data-active="true"] {
 	opacity: 1;
 	transform: none;
 }

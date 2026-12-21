@@ -28,7 +28,10 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 				))}
 				{posts.length > 5 && (
 					<details>
-						<summary>Earlier writing</summary>
+						<summary>
+							<span>See more</span>
+							<span>See less</span>
+						</summary>
 						{posts.slice(5).map(({ id, data }) => (
 							<a href={`/blog/${id}`} class="essay">
 								<span>{data.title}</span>
@@ -53,10 +56,11 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		if (!studies) {
 			return;
 		}
+		const marks = studies.querySelectorAll(".study-board svg");
 		const buttons = studies.querySelectorAll("button");
 		buttons.forEach((button, index) =>
 			button.addEventListener("click", () => {
-				studies.setAttribute("data-active", String(index));
+				marks.forEach((mark, i) => mark.setAttribute("data-active", String(i === index)));
 				buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
 			}),
 		);
