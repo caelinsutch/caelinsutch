@@ -5,15 +5,15 @@ const edge = (sign: number) => ({
 });
 
 export function mountWork(work: HTMLElement) {
-	const dock = work.querySelector<HTMLElement>(".work-dock");
-	const toggle = work.querySelector<HTMLButtonElement>(".work-toggle");
+	const dock = document.querySelector<HTMLElement>(".work-dock");
+	const toggle = document.querySelector<HTMLButtonElement>(".work-toggle");
 	if (!dock || !toggle) {
 		return;
 	}
 	const projects = [...work.querySelectorAll<HTMLElement>("article.project")].map((section) => ({
 		section,
-		label: work.querySelector<HTMLElement>(`.work-labels [data-project="${section.id}"]`),
-		details: work.querySelector<HTMLElement>(`#work-details [data-project="${section.id}"]`),
+		label: document.querySelector<HTMLElement>(`.work-labels [data-project="${section.id}"]`),
+		details: document.querySelector<HTMLElement>(`#work-details [data-project="${section.id}"]`),
 	}));
 	const controller = new AbortController();
 	const { signal } = controller;
@@ -28,7 +28,7 @@ export function mountWork(work: HTMLElement) {
 		}
 		const width = project.label.offsetWidth;
 		dock.style.setProperty("--label-width", width + "px");
-		dock.style.setProperty("--pill-width", width + 64 + "px");
+		dock.style.setProperty("--pill-width", width + 42 + "px");
 		dock.style.setProperty("--detail-height", project.details.offsetHeight + "px");
 	};
 	const expand = () => {
@@ -111,7 +111,7 @@ export function mountWork(work: HTMLElement) {
 	document.addEventListener(
 		"click",
 		(event) => {
-			if (!event.composedPath().includes(work)) {
+			if (!event.composedPath().includes(work) && !event.composedPath().includes(dock)) {
 				close();
 			}
 		},

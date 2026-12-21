@@ -3,7 +3,6 @@ import { Button } from "@caelinsutch/ui";
 import { ArrowUpRight, Plus } from "@caelinsutch/ui/icons";
 import america from "../assets/work/america.webp";
 import mobile from "../assets/work/america-gov.webp";
-import maps from "../assets/work/weather.webp";
 import rx from "../assets/work/trumprx.webp";
 import tablet from "../assets/work/tablet.webp";
 import tech from "../assets/work/tech-force.webp";
@@ -11,9 +10,7 @@ import genesis from "../assets/work/genesis-mission.webp";
 import food from "../assets/work/realfood.webp";
 import passport from "../assets/work/passport.webp";
 import summary from "../assets/work/summary.webp";
-import housing from "../assets/work/hud-maps.webp";
 import suggestions from "../assets/work/smart-suggestions.webp";
-import tsa from "../assets/work/tsa-precheck.webp";
 
 type Project = {
 	id: string;
@@ -28,21 +25,18 @@ const projects: Array<Project> = [
 	{
 		id: "america",
 		name: "America.gov",
-		url: "https://america.gov/releases",
+		url: "https://america.gov/",
 		description:
-			"Ask a question, apply for a passport, or find a nearby service. A downloadable summary keeps the steps and sources from a conversation together.",
+			"America.gov helps people find answers from federal agencies, apply for a passport, and save a summary of their next steps.",
 		media: [
-			{ image: america, alt: "America.gov home page", wide: true },
 			{ image: mobile, alt: "America.gov on a phone" },
-			{ image: maps, alt: "Temperature, precipitation, and wind maps on three phones" },
+			{ image: america, alt: "America.gov home page", wide: true },
 			{
 				image: passport,
 				clip: "passport-apply",
 				alt: "Applying for a passport from the first question through the photo step",
 				wide: true,
 			},
-			{ image: housing, clip: "hud-maps", alt: "Exploring nearby HUD-assisted housing on a map" },
-			{ image: tsa, alt: "An airport map showing TSA PreCheck enrollment locations" },
 			{
 				image: summary,
 				clip: "summary",
@@ -114,14 +108,14 @@ const projects: Array<Project> = [
 export function Work() {
 	return (
 		<section className="work" aria-labelledby="work-title">
-			<h2 id="work-title">Selected work</h2>
+			<h2 id="work-title">Latest work</h2>
 			{projects.map(({ id, name, media }) => (
 				<article key={id} id={id} className="project" aria-labelledby={id + "-title"}>
 					<h3 id={id + "-title"} className="sr-only">
 						{name}
 					</h3>
 					{media.map(({ image, alt, wide, clip }) => (
-						<figure key={alt} className={wide ? "wide" : undefined}>
+						<figure key={alt} className={clip ? "motion" : wide ? "wide" : "feature"}>
 							{clip ? (
 								<video
 									src={`/work/${clip}.mp4`}
@@ -141,7 +135,7 @@ export function Work() {
 									alt={alt}
 									width={image.width}
 									height={image.height}
-									loading="lazy"
+									loading={image === mobile ? "eager" : "lazy"}
 									decoding="async"
 								/>
 							)}
@@ -149,37 +143,44 @@ export function Work() {
 					))}
 				</article>
 			))}
-			<div className="work-dock" inert>
-				<div className="work-panel">
-					<Button
-						className="work-toggle"
-						variant="tertiary"
-						aria-controls="work-details"
-						aria-expanded="false"
-						style={{ background: "transparent", width: "100%", padding: 0, height: 48 }}
-					>
-						<span className="work-labels">
-							{projects.map(({ name, id }) => (
-								<span key={id} data-project={id}>
-									{name}
-								</span>
-							))}
-						</span>
-						<Plus ssr size={14} />
-					</Button>
-					<div id="work-details">
-						{projects.map(({ id, description, name, url }) => (
-							<div key={id} data-project={id} hidden>
-								<p>{description}</p>
-								<a href={url} target="_blank" rel="noreferrer">
-									{url.endsWith("/releases") ? "Explore releases" : "Visit " + name}
-									<ArrowUpRight ssr size={16} />
-								</a>
-							</div>
+		</section>
+	);
+}
+export function WorkDock() {
+	return (
+		<div className="work-dock" inert>
+			<div className="work-panel">
+				<Button
+					className="work-toggle"
+					variant="tertiary"
+					aria-controls="work-details"
+					aria-expanded="false"
+					style={{ background: "transparent", width: "100%", padding: 0, height: 48 }}
+				>
+					<span className="work-labels">
+						{projects.map(({ name, id }) => (
+							<span key={id} data-project={id}>
+								{name}
+							</span>
 						))}
-					</div>
+					</span>
+					<span className="close-icon" aria-hidden="true">
+						<Plus ssr size={13} />
+					</span>
+				</Button>
+				<div id="work-details">
+					{projects.map(({ id, description, name, url }) => (
+						<div key={id} data-project={id} hidden>
+							<strong>{name}</strong>
+							<p>{description}</p>
+							<a href={url} target="_blank" rel="noreferrer">
+								Explore
+								<ArrowUpRight ssr size={16} />
+							</a>
+						</div>
+					))}
 				</div>
 			</div>
-		</section>
+		</div>
 	);
 }

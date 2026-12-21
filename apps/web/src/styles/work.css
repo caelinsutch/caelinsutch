@@ -1,6 +1,6 @@
 .work {
 	width: var(--page-width);
-	margin: clamp(72px, 10vw, 144px) auto 0;
+	margin: 0 auto;
 }
 .work h2 {
 	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
@@ -8,7 +8,7 @@
 }
 .project {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--grid-gap);
 }
 .project + .project {
@@ -19,6 +19,13 @@
 	overflow: clip;
 	background: var(--surface-muted);
 	aspect-ratio: 1;
+}
+.project .feature {
+	grid-column: 1/-1;
+	aspect-ratio: 1.85;
+}
+.project .motion {
+	aspect-ratio: 3/2;
 }
 .project .wide {
 	grid-column: 1/-1;
@@ -78,13 +85,13 @@
 .work-panel {
 	position: relative;
 	--duration: 480ms;
-	--panel-width: min(344px, 100vw - 40px);
+	--panel-width: min(320px, 100vw - 40px);
 	--spring: cubic-bezier(0.22, 0.9, 0.25, 1.04);
 	width: var(--pill-width, 150px);
 	height: 48px;
 	overflow: clip;
 	border-radius: 24px;
-	background: color-mix(in srgb, var(--background-primary) 84%, transparent);
+	background: color-mix(in srgb, var(--background-primary) 76%, transparent);
 	backdrop-filter: blur(26px) saturate(150%);
 	box-shadow: var(--shadow-elevation-2);
 	transition:
@@ -95,22 +102,40 @@
 .work-panel:has([aria-expanded="true"]) {
 	width: var(--panel-width);
 	height: min(calc(48px + var(--detail-height)), 80svh);
-	background: color-mix(in srgb, var(--background-primary) 92%, transparent);
+	background: color-mix(in srgb, var(--background-primary) 82%, transparent);
 }
 .work-toggle > span {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 10px;
+	position: relative;
 }
 .work-toggle:focus-visible {
 	outline-offset: -4px;
 }
-.work-toggle svg {
-	transition: transform 0.42s var(--ease-out-quint);
+.close-icon {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	background: var(--interactive-secondary);
+	border-radius: var(--radius-full);
+	transform: rotate(-30deg) scale(0.6);
+	opacity: 0;
+	transition:
+		opacity 0.16s,
+		transform 0.42s var(--ease-out-quint);
 }
-.work-toggle[aria-expanded="true"] svg {
-	transform: rotate(45deg);
+.work-toggle[aria-expanded="true"] .close-icon {
+	opacity: 1;
+	transform: translateY(5px) rotate(45deg) scale(1);
+	transition-delay: 0.12s;
+}
+.work-toggle[aria-expanded="true"] .work-labels {
+	opacity: 0;
+	transform: translateY(-5px);
+	filter: blur(4px);
 }
 .work-labels {
 	display: grid;
@@ -118,7 +143,11 @@
 	width: var(--label-width);
 	height: 28px;
 	perspective: 240px;
-	transition: width var(--duration) var(--spring);
+	transition:
+		width var(--duration) var(--spring),
+		opacity 0.2s,
+		filter 0.25s,
+		transform 0.28s;
 }
 .work-labels span {
 	position: absolute;
@@ -156,13 +185,16 @@
 	padding: var(--spacing-2) var(--spacing-6) var(--spacing-6);
 }
 #work-details p {
-	font-size: var(--text-body-m);
+	font-size: var(--text-label-m);
+	margin-top: var(--spacing-2);
+	line-height: 1.45;
 }
 #work-details a {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--spacing-2);
 	font-weight: 600;
+	font-size: var(--text-label-m);
 	margin-top: var(--spacing-4);
 }
 #work-details a:hover {
@@ -171,7 +203,7 @@
 @media (prefers-reduced-motion: reduce) {
 	.work-dock,
 	.work-panel,
-	.work-toggle svg,
+	.close-icon,
 	.work-labels,
 	#work-details {
 		transition: none;
