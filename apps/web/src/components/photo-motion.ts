@@ -155,7 +155,11 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 		const drift = offset * Math.min(110, cards[0].width * 0.3);
 		const position = drift - rail.scrollLeft;
 		const dt = Math.max(8, now - last);
-		const target = dt > 100 ? 0 : Math.max(-1, Math.min(1, (position - previous) / dt / 2));
+		// Reordering the rail after a snap is not a change in visual velocity.
+		const target =
+			dt > 100 || Math.abs(position - previous) > cards[0].width * 0.8
+				? 0
+				: Math.max(-1, Math.min(1, (position - previous) / dt / 2));
 		velocity += (target - velocity) * (1 - Math.exp(-dt / 55));
 		previous = position;
 		last = now;

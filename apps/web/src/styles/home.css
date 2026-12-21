@@ -48,13 +48,13 @@
 }
 @media (prefers-reduced-motion: no-preference) {
 	.intro {
-		animation: arrive 680ms var(--ease-out-quint) both;
+		animation: arrive 950ms var(--ease-out-quint) both;
 	}
 	.hero-photo {
-		animation: unveil 1.1s 100ms var(--ease-out-quint) both;
+		animation: unveil 1.6s 180ms var(--ease-out-quint) both;
 	}
 	.hero-photo img {
-		animation: settle 1.3s 100ms var(--ease-out-quint) both;
+		animation: settle 1.9s 180ms var(--ease-out-quint) both;
 	}
 	@keyframes arrive {
 		from {
