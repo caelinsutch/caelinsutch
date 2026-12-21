@@ -7,6 +7,7 @@ import tablet from "../assets/work/tablet.webp";
 import tech from "../assets/work/tech-force.webp";
 import genesis from "../assets/work/genesis-mission.webp";
 import food from "../assets/work/realfood.webp";
+import yosemite from "../assets/work/yosemite.webp";
 import passport from "../assets/work/passport.webp";
 import summary from "../assets/work/summary.webp";
 import suggestions from "../assets/work/smart-suggestions.webp";
@@ -22,7 +23,6 @@ type Project = {
 	name: string;
 	url: string;
 	description: string;
-	credit?: string;
 	linkLabel?: string;
 	media: Array<{
 		image: ImageMetadata;
@@ -47,19 +47,21 @@ const projects: Array<Project> = [
 				image: passport,
 				clip: "passport-apply",
 				alt: "Applying for a passport from the first question through the photo step",
-				wide: true,
 			},
 			{
 				image: summary,
 				clip: "summary",
 				alt: "Downloading a summary of a conversation about starting a small business",
-				wide: true,
 			},
 			{
 				image: suggestions,
 				clip: "smart-suggestions",
 				alt: "Suggestions changing as someone types a question about fishing",
-				wide: true,
+			},
+			{
+				image: yosemite,
+				clip: "yosemite",
+				alt: "Opening a gallery of Yosemite photos in an answer about booking a campsite",
 			},
 		],
 	},
@@ -118,7 +120,6 @@ const projects: Array<Project> = [
 	{
 		id: "lookbk",
 		name: "Lookbk",
-		credit: "Founder, 2023–2025",
 		description:
 			"We built personal shopping agents for fashion creators. Fans could text a photo of an outfit and get links to the pieces or similar finds.",
 		url: "https://web.archive.org/web/20250714121428/https://www.lookbk.com/",
@@ -230,10 +231,9 @@ export function WorkDock() {
 					>
 						<Plus ssr size={15} style={{ transform: "rotate(45deg)" }} />
 					</Button>
-					{projects.map(({ id, description, name, url, credit, linkLabel }) => (
+					{projects.map(({ id, description, name, url, linkLabel }) => (
 						<div key={id} data-project={id} hidden>
 							<strong className="sr-only">{name}</strong>
-							{credit && <span className="credit">{credit}</span>}
 							<p>{description}</p>
 							<a href={url} target="_blank" rel="noreferrer">
 								{linkLabel ?? "Explore"}

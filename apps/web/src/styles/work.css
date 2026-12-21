@@ -8,7 +8,7 @@
 }
 .project {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--grid-gap);
 }
 .project + .project {
@@ -119,12 +119,6 @@
 		right: 1%;
 	}
 }
-.credit {
-	display: block;
-	color: var(--text-secondary);
-	font-size: var(--text-label-compact);
-	margin-top: var(--spacing-1);
-}
 .work-dock {
 	position: fixed;
 	left: 50%;
@@ -226,9 +220,6 @@
 	font-size: var(--text-label-m);
 	line-height: 1.45;
 }
-#work-details .credit {
-	margin: 0 0 var(--spacing-2);
-}
 #work-details a {
 	display: inline-flex;
 	align-items: center;
@@ -240,14 +231,14 @@
 #work-details a:hover {
 	text-decoration: underline;
 }
-#work-details :is(p, a, .credit, .work-close) {
+#work-details :is(p, a, .work-close) {
 	opacity: 0;
 	translate: 0 8px;
 	transition:
 		opacity 0.14s,
 		translate 0.2s;
 }
-#work-details:not([inert]) :is(p, a, .credit, .work-close) {
+#work-details:not([inert]) :is(p, a, .work-close) {
 	opacity: 1;
 	translate: 0;
 	transition:
@@ -266,7 +257,7 @@
 	.work-toggle > span,
 	.work-labels,
 	#work-details,
-	#work-details :is(p, a, .credit, .work-close) {
+	#work-details :is(p, a, .work-close) {
 		transition: none !important;
 	}
 }
@@ -279,7 +270,7 @@
 		}
 		@keyframes widen {
 			from {
-				clip-path: inset(0 9% round var(--radius-16));
+				clip-path: inset(0 2% round var(--radius-16));
 			}
 			to {
 				clip-path: inset(0 0 round var(--radius-16));
