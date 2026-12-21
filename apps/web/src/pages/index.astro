@@ -1,8 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { HomePage } from "../components/HomePage";
+import { Cover, PhotoSeries } from "../components/PhotoSeries";
+import "../styles/home.css";
 ---
 
 <Layout title="Caelin Sutch">
-	<HomePage />
+	<Cover slot="cover" />
+	<PhotoSeries />
 </Layout>

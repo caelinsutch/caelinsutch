@@ -1,0 +1,46 @@
+---
+import { LinkedIn, XLogo, ArrowUpRight } from "@caelinsutch/ui/icons";
+---
+
+<footer id="contact">
+	<div class="contact-panel">
+		<a class="email" href="mailto:hello@caelinsutch.com">
+			hello@caelinsutch.com
+		</a>
+		<div class="social">
+			<a
+				aria-label="LinkedIn"
+				href="https://www.linkedin.com/in/caelinsutch"
+				target="_blank"
+				rel="noreferrer"
+			>
+				<LinkedIn ssr size={24} />
+			</a>
+			<a aria-label="X" href="https://x.com/caelin_sutch" target="_blank" rel="noreferrer">
+				<XLogo ssr size={20} />
+			</a>
+		</div>
+		<a class="to-top" href="#top" aria-label="Back to top">
+			<ArrowUpRight ssr size={24} />
+		</a>
+	</div>
+</footer>
+<script>
+	import LocomotiveScroll from "locomotive-scroll";
+	import "locomotive-scroll/locomotive-scroll.css";
+	document.addEventListener("astro:page-load", () => {
+		const scroll = new LocomotiveScroll({ lenisOptions: { smoothWheel: false } });
+		const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+		document.querySelector(".to-top")?.addEventListener("click", (event) => {
+			event.preventDefault();
+			scroll.scrollTo(0, {
+				duration: 0.85,
+				immediate: !motion.matches,
+				onComplete: () => {
+					document.querySelector<HTMLElement>("#top")?.focus({ preventScroll: true });
+				},
+			});
+		});
+		document.addEventListener("astro:before-swap", () => scroll.destroy(), { once: true });
+	});
+</script>

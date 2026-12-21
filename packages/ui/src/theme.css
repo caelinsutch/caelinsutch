@@ -177,6 +177,9 @@
 	--breakpoint-mobile: 768px;
 	--breakpoint-site-desktop: 1145px;
 	--font-sans-display: var(--caelin-sans);
+	--text-cover-mark: clamp(2.75rem, 6.8vw, 6rem);
+	--text-cover-nav: clamp(2.35rem, 6.3vw, 5.75rem);
+	--text-footer-display: min(7.1vw, 5.875rem);
 	--text-wordmark: clamp(2rem, 5vw, 2.75rem);
 	--text-loading: 1.5rem;
 	--weight-display: 900;

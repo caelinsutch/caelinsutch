@@ -21,6 +21,7 @@
 		"@caelinsutch/brand": "workspace:*",
 		"@caelinsutch/ui": "workspace:*",
 		"astro": "catalog:web",
+		"locomotive-scroll": "5.1.2",
 		"react": "catalog:react",
 		"react-dom": "catalog:react"
 	},

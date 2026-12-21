@@ -1,5 +1,5 @@
 ---
-import { LinkedIn, XLogo } from "@caelinsutch/ui/icons";
+import Footer from "../components/Footer.astro";
 import { ClientRouter } from "astro:transitions";
 import "@caelinsutch/ui/theme.css";
 import "../styles/global.css";
@@ -34,39 +34,25 @@ const { title } = Astro.props;
 		<title>{title}</title>
 	</head>
 	<body>
-		<header class="masthead">
-			<a class="caelin-wordmark" href="/" aria-label="Caelin home">
-				Caelin
-			</a>
-			<nav aria-label="Primary">
-				{links.map(([href, label]) => (
-					<a href={href} aria-current={path === href.slice(1) ? "page" : undefined}>
-						{label}
-						{path === href.slice(1) && <span class="indicator" aria-hidden="true"></span>}
-					</a>
-				))}
-			</nav>
-		</header>
-		<main>
-			<slot />
-		</main>
-		<footer>
-			<a class="email" href="mailto:hello@caelinsutch.com">
-				hello@caelinsutch.com
-			</a>
-			<div class="social">
-				<a
-					aria-label="LinkedIn"
-					href="https://www.linkedin.com/in/caelinsutch"
-					target="_blank"
-					rel="noreferrer"
-				>
-					<LinkedIn ssr size={24} />
+		<div class="sheet" id="top" tabindex="-1">
+			<slot name="cover" />
+			<header class="masthead">
+				<a class="caelin-wordmark" href="/" aria-label="Caelin home">
+					Caelin
 				</a>
-				<a aria-label="X" href="https://x.com/caelin_sutch" target="_blank" rel="noreferrer">
-					<XLogo ssr size={20} />
-				</a>
-			</div>
-		</footer>
+				<nav aria-label="Primary">
+					{links.map(([href, label]) => (
+						<a href={href} aria-current={path === href.slice(1) ? "page" : undefined}>
+							{label}
+							{path === href.slice(1) && <span class="indicator" aria-hidden="true"></span>}
+						</a>
+					))}
+				</nav>
+			</header>
+			<main>
+				<slot />
+			</main>
+		</div>
+		<Footer />
 	</body>
 </html>
