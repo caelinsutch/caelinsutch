@@ -1,16 +1,16 @@
 ---
 import { ActionLink } from "../components/ActionLink";
 import Layout from "../layouts/Layout.astro";
-import portrait from "../assets/caelin.jpeg";
+import portrait from "../assets/caelin.webp";
 ---
 
 <Layout title="About — Caelin Sutch">
 	<section class="about">
 		<div>
-			<h1>Hi, I’m Caelin.</h1>
+			<h1 class="sr-only">About Caelin Sutch</h1>
+			<p>I’m an engineer at the National Design Studio in Washington, DC.</p>
 			<p>
-				I’m an engineer at the National Design Studio in Washington, DC. Before that, I founded
-				Lookbk, where we built personal shopping agents for fashion creators.
+				Before that, I founded Lookbk, where we built personal shopping agents for fashion creators.
 			</p>
 			<ActionLink href="mailto:hello@caelinsutch.com" label="Get in touch" />
 		</div>

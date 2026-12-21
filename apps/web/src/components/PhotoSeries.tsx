@@ -17,15 +17,13 @@ const photos = [
 
 export function Cover() {
 	return (
-		<section className="cover" aria-label="Introduction">
-			<div className="cover-top">
-				<h1 className="caelin-wordmark" aria-label="Caelin Sutch">
-					Caelin
-				</h1>
-				<p>
-					Building software at the <a href="https://ndstudio.gov/">National Design Studio</a>.
-				</p>
-			</div>
+		<section className="cover site-grid" aria-label="Introduction">
+			<h1 className="caelin-wordmark" aria-label="Caelin Sutch">
+				Caelin
+			</h1>
+			<p>
+				Building software at the <a href="https://ndstudio.gov/">National Design Studio</a>.
+			</p>
 			<nav className="cover-nav" aria-label="Explore">
 				<a href="#photographs">
 					Photographs

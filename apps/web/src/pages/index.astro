@@ -8,3 +8,21 @@ import "../styles/home.css";
 	<Cover slot="cover" />
 	<PhotoSeries />
 </Layout>
+
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const cover = document.querySelector(".cover");
+		const header = document.querySelector(".cover + .masthead");
+		if (!cover || !header) {
+			return;
+		}
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				header.classList.toggle("is-visible", entry.boundingClientRect.bottom <= 1);
+			},
+			{ rootMargin: "-1px 0px 0px" },
+		);
+		observer.observe(cover);
+		document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+	});
+</script>
