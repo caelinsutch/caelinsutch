@@ -1,5 +1,5 @@
 import { Button } from "@caelinsutch/ui";
-import { ArrowUpRight } from "@caelinsutch/ui/icons";
+import hero from "../assets/blue-house.webp";
 import light from "../assets/photos/light.webp";
 import train from "../assets/photos/train.webp";
 import canal from "../assets/photos/canal.webp";
@@ -30,27 +30,28 @@ const photos = [
 
 export function Cover() {
 	return (
-		<section className="cover site-grid" aria-label="Introduction">
-			<h1 className="caelin-wordmark" aria-label="Caelin Sutch">
-				Caelin
-			</h1>
-			<p>
-				Building software at the <a href="https://ndstudio.gov/">National Design Studio</a>.
-			</p>
-			<nav className="cover-nav" aria-label="Explore">
-				<a href="#photographs">
-					Photographs
-					<ArrowUpRight ssr size={40} />
-				</a>
-				<a href="/blog">
-					Notes
-					<ArrowUpRight ssr size={40} />
-				</a>
-				<a href="/about">
-					About
-					<ArrowUpRight ssr size={40} />
-				</a>
-			</nav>
+		<section className="cover" aria-label="Introduction">
+			<div className="intro">
+				<h1>Caelin Sutch</h1>
+				<p>
+					I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
+					Washington, DC.
+				</p>
+				<div className="intro-links">
+					<a href="#photographs">Photographs</a>
+					<a href="https://x.com/caelin_sutch">X</a>
+					<a href="https://www.linkedin.com/in/caelinsutch">LinkedIn</a>
+				</div>
+			</div>
+			<div className="hero-photo">
+				<img
+					src={hero.src}
+					width={hero.width}
+					height={hero.height}
+					fetchPriority="high"
+					alt="Sunlight falling across a courtyard between blue and pink walls"
+				/>
+			</div>
 		</section>
 	);
 }

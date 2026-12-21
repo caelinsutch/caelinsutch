@@ -62,7 +62,7 @@ nav,
 	align-items: center;
 	justify-content: space-between;
 }
-.masthead .caelin-wordmark {
+.masthead .site-mark {
 	grid-column: 1 / span 2;
 	justify-self: start;
 }
@@ -75,37 +75,36 @@ nav,
 	background: var(--background-primary);
 	padding-inline: calc((100% - var(--page-width)) / 2);
 }
-.cover + .masthead {
-	position: fixed;
-	inset: 0 0 auto;
-	transform: translateY(-100%);
-	visibility: hidden;
-	transition:
-		transform 280ms ease-in,
-		visibility 0s 280ms;
-	z-index: 10;
-	padding-block: 12px;
-	border-bottom: 1px solid var(--border-tertiary);
+.masthead {
+	padding-block: var(--spacing-6);
 }
-.cover + .masthead.is-visible {
-	transform: translateY(0);
-	visibility: visible;
-	transition: transform 480ms var(--ease-out-quint);
+.masthead:has(+ .cover) {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	transition: transform 420ms var(--ease-out-quint);
+}
+.masthead.is-away:not(:focus-within) {
+	transform: translateY(-102%);
+}
+.masthead.is-pinned {
+	box-shadow: 0 1px var(--border-tertiary);
+}
+.site-mark {
+	display: block;
+	width: 44px;
+}
+.site-mark img {
+	transition: transform 420ms var(--ease-out-quint);
+}
+.site-mark:hover img {
+	transform: rotate(-20deg);
 }
 @media (prefers-reduced-motion: reduce) {
-	.cover + .masthead,
-	.cover + .masthead.is-visible {
+	.masthead:has(+ .cover),
+	.site-mark img {
 		transition: none;
 	}
-}
-.cover + .masthead .caelin-wordmark {
-	font-size: var(--text-heading-m-compact);
-}
-body:not(:has(.cover)) .masthead {
-	padding-block: clamp(24px, 4vw, 44px) 0;
-}
-.caelin-wordmark {
-	font-size: var(--text-wordmark);
 }
 nav {
 	gap: clamp(14px, 3vw, 28px);
