@@ -71,7 +71,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 		const draw = (now: number) => {
 			const dt = Math.max(1, Math.min(50, now - last));
 			last = now;
-			const follow = reduced.matches ? 1 : 1 - Math.exp(-dt / (mural ? 155 : 90));
+			const follow = reduced.matches ? 1 : 1 - Math.exp(-dt / (mural && !cursor ? 155 : 90));
 			const fade = reduced.matches ? 1 : 1 - Math.exp(-dt / (target ? 125 : 220));
 			x += (tx - x) * follow;
 			y += (ty - y) * follow;
@@ -91,8 +91,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			frame = requestAnimationFrame(draw);
 		}
 
-		let offsetX = 0,
-			offsetY = 0;
+		let cursor: { x: number; y: number } | undefined;
 		// The canvas sticks to the viewport. Measure its preceding flow marker instead.
 		const sweep = () => {
 			if (!revealStart) {
@@ -103,10 +102,13 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			if (!progress && !target) {
 				return;
 			}
-			tx =
-				(progress - 0.5) * 1.55 * Math.min(1.7, canvas.clientWidth / canvas.clientHeight) + offsetX;
-			ty = 0.48 - 0.66 * progress + offsetY;
-			target = reduced.matches || !progress ? 0 : 0.09 + 0.15 * Math.sin(Math.PI * progress);
+			const aspect = canvas.clientWidth / canvas.clientHeight;
+			// Match the shader's height-normalized coordinates. The scroll bias
+			// disappears at full reveal so the highlight lands under the pointer.
+			const remaining = 1 - progress;
+			tx = cursor ? cursor.x - remaining * 0.08 : (progress - 0.5) * 0.42 * Math.min(1, aspect);
+			ty = cursor ? cursor.y + remaining * 0.05 : 0.32 - 0.4 * progress;
+			target = reduced.matches || !progress ? 0 : cursor ? 0.42 : 0.16;
 			schedule();
 		};
 		if (mural) {
@@ -135,8 +137,10 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			}
 			const rect = canvas.getBoundingClientRect();
 			if (mural) {
-				offsetX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.22;
-				offsetY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.16;
+				cursor = {
+					x: (event.clientX - rect.left - rect.width / 2) / rect.height,
+					y: (event.clientY - rect.top) / rect.height - 0.5,
+				};
 				sweep();
 				return;
 			}
@@ -148,7 +152,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 		};
 		const leave = () => {
 			if (mural) {
-				offsetX = offsetY = 0;
+				cursor = undefined;
 				sweep();
 				return;
 			}
