@@ -1,0 +1,44 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"account_id": "e53abdd75e2996c50cd77fa84166a6b3",
+	"name": "dust-off-arcade",
+	"main": "worker.js",
+	"build": {
+		"command": "bun run build-client.js",
+		"watch_dir": [
+			"client.js",
+			"build-client.js",
+			"public/index.html",
+			"../../packages/arcade/client.js",
+			"../../packages/arcade/config.js",
+		],
+	},
+	"compatibility_date": "2026-06-01",
+	"workers_dev": true,
+	"routes": [
+		{
+			"pattern": "dustoff.caelinsutch.com",
+			"custom_domain": true,
+		},
+	],
+	"assets": {
+		"directory": "./public",
+	},
+	"ratelimits": [
+		{
+			"name": "SUBMISSIONS",
+			"namespace_id": "7639421",
+			"simple": {
+				"limit": 15,
+				"period": 60,
+			},
+		},
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "dust-off-arcade-scores",
+			"database_id": "630107b1-c607-48c3-8c46-b6d6e0e482d2",
+		},
+	],
+}

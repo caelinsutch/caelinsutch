@@ -14,6 +14,15 @@
         "turbo": "catalog:tooling",
       },
     },
+    "apps/dust-off": {
+      "name": "@caelinsutch/dust-off",
+      "dependencies": {
+        "@caelinsutch/arcade": "workspace:*",
+      },
+      "devDependencies": {
+        "wrangler": "catalog:tooling",
+      },
+    },
     "apps/tools": {
       "name": "@caelinsutch/tools",
       "dependencies": {
@@ -38,6 +47,7 @@
         "@astrojs/cloudflare": "catalog:web",
         "@astrojs/mdx": "catalog:web",
         "@astrojs/react": "catalog:web",
+        "@caelinsutch/arcade": "workspace:*",
         "@caelinsutch/ui": "workspace:*",
         "astro": "catalog:web",
         "react": "catalog:react",
@@ -54,6 +64,12 @@
         "cf": "catalog:web",
         "postcss": "catalog:web",
         "tailwindcss": "catalog:web",
+      },
+    },
+    "packages/arcade": {
+      "name": "@caelinsutch/arcade",
+      "dependencies": {
+        "@tanstack/query-core": "catalog:web",
       },
     },
     "packages/ui": {
@@ -100,6 +116,7 @@
       "turbo": "2.11.17",
       "typescript": "7.1.2",
       "vite": "8.4.5",
+      "wrangler": "4.176.2",
     },
     "ui": {
       "@base-ui/react": "1.10.0",
@@ -119,6 +136,7 @@
       "@astrojs/react": "7.1.11",
       "@cloudflare/vite-plugin": "2.2.2",
       "@tailwindcss/postcss": "4.3.5",
+      "@tanstack/query-core": "5.108.9",
       "astro": "7.5.3",
       "cf": "1.2.0",
       "postcss": "8.5.35",
@@ -241,6 +259,10 @@
     "@bruits/satteri-win32-arm64-msvc": ["@bruits/satteri-win32-arm64-msvc@0.11.7", "", { "os": "win32", "cpu": "arm64" }, "sha512-R2+o6EbJK4pqbd086H9BGUVYAyZ5F6FnShfoyRIu0Zu9DTE3H6EU/Z+ua7p9dmYf6JQQbE9DCwwavi4xiaGAhQ=="],
 
     "@bruits/satteri-win32-x64-msvc": ["@bruits/satteri-win32-x64-msvc@0.11.7", "", { "os": "win32", "cpu": "x64" }, "sha512-OIyBFJ35uMu5CH5RWnIR3bKsZwScKZ7vXmhCohZ+qonT1SkxmHCEf4H8YRWThRL2EXdVDjkjhfOsaiA4O24Vvw=="],
+
+    "@caelinsutch/arcade": ["@caelinsutch/arcade@workspace:packages/arcade"],
+
+    "@caelinsutch/dust-off": ["@caelinsutch/dust-off@workspace:apps/dust-off"],
 
     "@caelinsutch/tools": ["@caelinsutch/tools@workspace:apps/tools"],
 
@@ -615,6 +637,8 @@
     "@tailwindcss/oxide-win32-x64-msvc": ["@tailwindcss/oxide-win32-x64-msvc@4.3.5", "", { "os": "win32", "cpu": "x64" }, "sha512-XiKFfIy1RWe7qK4WqByxNW7Oz1/nkOy8o/BWhHminyV1PmpUd8Eedj5v2A8h2kpqeVlz6xRnwk9Fr/ZXNLcZfg=="],
 
     "@tailwindcss/postcss": ["@tailwindcss/postcss@4.3.5", "", { "dependencies": { "@alloc/quick-lru": "^5.2.0", "@tailwindcss/node": "4.3.5", "@tailwindcss/oxide": "4.3.5", "postcss": "^8.5.25", "tailwindcss": "4.3.5" } }, "sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A=="],
+
+    "@tanstack/query-core": ["@tanstack/query-core@5.108.9", "", {}, "sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw=="],
 
     "@tsrs/darwin-arm64": ["@tsrs/darwin-arm64@7.1.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-n+Wyajwi6dKXjlyUS7Qh3LVUbJTgUEi1y6C+/s0hMt+zzq/E5F0gtqC8WhUHbxhJeYFR7XFD3TzZVO/hC6n3Qg=="],
 

@@ -1,0 +1,19 @@
+{
+	"name": "@caelinsutch/dust-off",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"configure": "node configure.js && oxfmt --write wrangler.jsonc",
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy",
+		"build": "wrangler deploy --dry-run --outdir dist",
+		"test": "node --test",
+		"lint": "oxlint -c ../../oxlint.config.ts ."
+	},
+	"dependencies": {
+		"@caelinsutch/arcade": "workspace:*"
+	},
+	"devDependencies": {
+		"wrangler": "catalog:tooling"
+	}
+}

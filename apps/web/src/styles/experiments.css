@@ -2,18 +2,23 @@
 	width: var(--page-width);
 	margin: var(--spacing-12) auto 0;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--spacing-6) var(--grid-gap);
 }
-@media (max-width: 700px) {
+@media (min-width: 768px) {
 	.experiment-gallery {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
-[data-experiment] > span {
+@media (min-width: 1024px) {
+	.experiment-gallery {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+.experiment-card > span {
 	width: 100%;
 }
-[data-experiment] video {
+.experiment-card :is(video, img) {
 	width: 100%;
 	aspect-ratio: 4 / 3;
 	border-radius: var(--radius-16);
@@ -30,7 +35,7 @@
 .experiment-title {
 	margin-top: var(--spacing-3);
 }
-.experiment-gallery button:is(:hover, :focus-visible) svg {
+.experiment-card:is(:hover, :focus-visible) svg {
 	color: var(--accent-brand);
 }
 html:has(#lightbox[open]) {

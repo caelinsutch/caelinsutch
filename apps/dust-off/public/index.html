@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dust Off!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#79d6fa;color:#142449;font:bold 16px 'Courier New',monospace;user-select:none}canvas{image-rendering:pixelated}#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}header,main{position:relative;display:flex;align-items:center}header{position:absolute;top:22px;left:3%;right:3%;gap:12px;z-index:1}strong{margin-right:auto;font:900 20px Arial;letter-spacing:-.8px}button{cursor:pointer;background:#fffcef;border:3px solid;border-radius:7px;color:inherit;box-shadow:0 4px #142449,inset 0 -4px #0002;font:inherit;display:flex;justify-content:center;align-items:center;height:44px;min-width:44px;touch-action:none}button:hover{filter:brightness(1.06)}button:active{transform:translateY(3px);box-shadow:0 1px #142449}button:focus-visible{outline:4px solid #ee524b}svg{width:23px;height:23px;fill:currentColor}main{min-height:100svh;flex-direction:column;justify-content:center;padding:32px 0;gap:clamp(12px,2vh,24px)}#title{width:min(84vw,50vh,465px)}p{margin:0;text-align:center;letter-spacing:-.5px;padding:0 12px;text-wrap:balance}#cart{width:min(82vw,47vh,440px);}section{width:min(78vw,320px);display:grid;grid-template-columns:auto 1fr 46px;gap:12px;align-items:center}meter{display:none}#bar{background:#192c51;padding:4px;display:flex;gap:3px;border-radius:4px;height:23px;box-shadow:0 2px #fff8}i{flex:1;background:#ffca40;box-shadow:inset 0 3px #ffe986,inset 0 -3px #eb8a25}#mic{background:#ffce41;box-shadow:0 5px #142449,inset 0 -5px #ec9123,inset 0 4px #ffe987;height:56px;width:244px;font-size:19px;gap:12px}small{font-size:14px;text-shadow:0 1px #fff9;background:#d8f7ffdb;padding:6px 10px;border-radius:5px;text-align:center}kbd{font:inherit;border:2px solid;border-radius:4px;padding:0 5px;background:white} @media(max-width:850px),(max-height:680px){main{padding-top:82px}header{top:14px}strong{font-size:17px}#cart{width:min(82vw,40vh)}#title{width:min(78vw,43vh)}} 
+
+#scores{margin-right:auto;gap:8px;padding:0 14px}
+#stage{position:relative;line-height:0}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:1000 clamp(54px,10vh,105px) Arial;color:#ffd545;-webkit-text-stroke:4px #142449;text-shadow:0 7px #142449;pointer-events:none}
+#slot{position:absolute;left:-6%;width:112%;height:35%;bottom:-27%;opacity:0;transform:translateY(50%);background:#c5c9da;border:5px solid;border-radius:9px;box-shadow:inset 0 8px white,inset 0 -9px #929ab5,0 6px #142449;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:2px;font-size:20px;pointer-events:none}
+#slot:before{content:"";position:absolute;top:-10px;left:4%;width:92%;height:11px;background:#142449}
+#led{width:14px;height:14px;border:3px solid;background:#69728a}
+.done #slot{transition:.35s .25s;opacity:1;transform:none}
+.done #cart{animation:insert .65s .55s both}
+.done section,.done #mic,.done small{transition:.3s;opacity:0;transform:translateY(25px);pointer-events:none}
+@keyframes insert{0%{transform:none}30%{transform:translateY(-6%)}84%{transform:translateY(30%)}93%{transform:translateY(27%)}100%{transform:translateY(29%)}}
+.ready #led{background:#56ff78;box-shadow:0 0 12px #34f783}
+dialog{color:inherit;background:#fffcef;border:4px solid;border-radius:12px;box-shadow:0 7px #142449;padding:22px;width:min(92vw,388px);text-align:center}
+dialog::backdrop{background:#14244980}
+h2{margin:4px 0 14px;font:900 27px Arial}
+#result{font-size:20px;margin-bottom:14px}
+form,nav,.row{display:flex;gap:10px;align-items:center;margin:12px 0}
+dialog button, input{flex:1;font:inherit}
+input{width:45%;text-transform:uppercase;letter-spacing:5px;text-align:center;border:3px solid;border-radius:6px;height:44px;color:inherit}
+form button,button[aria-pressed=true],#close{background:#ffce41}
+#close{width:100%;margin-top:18px}
+#list{max-height:34vh;overflow:auto;padding:4px 0}
+.row{padding:8px 10px;margin:0;border-bottom:2px dashed #c5c9da}
+.row span:last-child{margin-left:auto}
+.mine{background:#ffe68d}
+#note:empty{display:none}#note{font-size:13px;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:1000px){main{padding-top:85px}}
+@media(prefers-reduced-motion:reduce){.done #cart{animation:none;transform:translateY(29%)}.done *{transition:none!important}}
+
+#tip{background:#dbf6ffb8;border:0;height:30px;box-shadow:none;font-size:14px;padding:0 12px}
+#cue{position:absolute;top:54%;left:50%;white-space:nowrap;pointer-events:none;color:#ffde53;font:1000 clamp(23px,4.4vh,46px) Arial;letter-spacing:-1px;-webkit-text-stroke:1.5px #142449;text-shadow:0 4px #142449;transform:translate(-50%,-50%) rotate(-6deg)}
+#cue.pop{animation:pop .88s both}
+@keyframes pop{0%{scale:.8;opacity:0}15%{scale:1.06;opacity:1}30%,77%{scale:1;opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cue.pop{animation:none}}
+#download{display:block;color:inherit;margin-top:14px;font-size:14px}
+</style>
+<canvas id="sky"></canvas>
+<header><button id="scores"><svg viewBox="0 0 24 24"><path d="M5 2h14v2h4v7h-3v2h-3v2h-3v4h4v3H6v-3h4v-4H7v-2H4v-2H1V4h4Zm0 4H3v3h2v2h2V9H5Zm14 0v3h-2v2h2V9h2V6Z"/></svg>Leaderboard</button>
+<button id="sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2Z"/><path id="waves" stroke="currentColor" stroke-width="2.5" fill="none" d="M16 8q4 4 0 8M19 4q8 8 0 16"/></svg></button>
+<button id="reset" aria-label="Reset dust"><svg viewBox="0 0 24 24"><path d="M6 5A9 9 0 1 1 3 14h3a6 6 0 1 0 2-7l3 3H2V1Z"/></svg></button></header>
+<main><canvas id="title" width="86" height="13" role="img" aria-label="Dust Off!"></canvas>
+<p id="hint" aria-live="polite">Blow into your mic to clear the dust.</p>
+<div id="stage"><canvas id="cart" width="132" height="115" aria-label="Dusty Sky Dash cartridge."></canvas><div id="cue"></div><div id="count"></div><div id="slot"><div id="led"></div><span id="boot">POWER</span></div></div>
+<section>Dust<div id="bar"></div><output id="left"></output></section>
+<button id="mic"><svg viewBox="0 0 24 24"><path d="M9 2h6v12H9ZM5 10h2v5h2v2h6v-2h2v-5h2v6h-2v2h-4v2h3v2H8v-2h3v-2H7v-2H5Z"/></svg><span id="label">Enable mic</span></button>
+<button id="tip">♫ Play lobby music</button></main>
+<canvas id="fx"></canvas>
+<dialog id="board" aria-labelledby="heading">
+<h2 id="heading">Leaderboard</h2>
+<div id="result"></div>
+<form id="entry" title="Publish your initials and time"><input id="initials" placeholder="AAA" aria-label="Three initials" maxlength="3" pattern="[a-zA-Z]{3}" required autocomplete="off"><button>Post score</button></form>
+<div id="list"></div><div id="note"></div>
+<button id="close">Back to game</button>
+<a id="download" href="/generated/dust-off" download="Dust Off.html">Download game</a></dialog>
+<script>
+const $=id=>document.getElementById(id),ctx=id=>$(id).getContext('2d'),ink='#142449',white='#fffdf0',gold='#ffca40'
+let c,seed=7
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+const letters={D:[30,17,17,17,17,17,30],U:[17,17,17,17,17,17,14],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],O:[14,17,17,17,17,17,14],F:[31,16,16,30,16,16,16],'!':[4,4,4,4,4,0,4],K:[17,18,20,24,20,18,17],Y:[17,17,10,4,4,4,4],A:[14,17,17,31,17,17,17],H:[17,17,17,31,17,17,17]}
+function word(str,x,y,big){for(let layer of [2,1,0]){let a=x;for(let ch of str){letters[ch]?.forEach((row,j)=>{for(let i=0;i<5;i++)if(row&(16>>i))r(a+i*(big?1.5:1)-(layer?1:0),y+j+(layer===2?(big?1:0):layer?-1:0),(big?2:1)+(layer?2:0),layer?3:1,layer?ink:big&&j>5?'#b9eaff':ch==='!'?gold:white)});a+=ch===' '?5:big?10:6}}}
+c=ctx('title');word('DUST OFF!',2,2,true)
+function landscape(){
+c=ctx('sky');let w=c.canvas.width=Math.ceil(innerWidth/3),h=c.canvas.height=Math.ceil(innerHeight/3);seed=95
+let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#67baff');g.addColorStop(.8,'#b6f1ff');r(0,0,w,h,g)
+for(let [u,v,s] of [[.1,.24,1],[.87,.17,.8],[.73,.47,.45],[.21,.58,.5],[.97,.64,1.3],[0,.71,.8]]){
+c.save();c.translate(Math.round(w*u),Math.round(h*v));c.scale(s,s)
+for(let k of [1,0])for(let [x,y,l] of [[-42,0,84],[-35,-4,65],[-27,-9,26],[-18,-14,32],[-13,-19,20],[11,-8,12]])r(x,y+k*4,l,4-y,k?'#c0eaff':'#fffef3');c.restore()}
+for(let i=0;i<42;i++){let x=rnd()*w,y=rnd()*h;r(x,y,1,1,'#fff');if(i%4===0){r(x-1,y,3,1,white);r(x,y-1,1,3,white)}}
+for(let k=0;k<3;k++)for(let x=0;x<w;x+=2){let y=Math.floor((h*(.84+.065*k-.1*Math.cos(6.28*x/w)) + 6*Math.sin(x/17+k*4)+3*Math.sin(x/9))/2)*2;r(x,y,2,h,['#65c8c3','#47b799','#238b79'][k]);r(x,y,2,4,['#91e5cd','#8bdc75','#60c662'][k]);if(rnd()<.22)r(x,y+5+rnd()*16,2,2,'#ffffff44')}
+$('fx').width=w;$('fx').height=h}
+onresize=landscape;landscape()
+c=ctx('cart')
+function box(x,y,w,h,col){r(x+2,y,w-4,h,col);r(x,y+2,w,h-4,col)}
+box(3,1,126,108,ink);box(0,13,132,91,ink);box(6,4,120,99,'#818aa6');box(3,16,126,85,'#929ab5');box(6,4,120,90,'#faf9ee');box(3,16,126,78,'#e5e6eb');box(8,6,116,88,'#d5d8e2')
+for(let x of [9,111])for(let y=19;y<84;y+=5){r(x,y,12,3,'#fff');r(x,y,12,2,'#8e96b0')}
+r(24,4,84,83,'#9099b1');r(25,4,82,82,'#fbfaf2');r(26,4,80,81,'#bec4d3')
+box(28,8,76,73,ink)
+for(let [i,col] of ['#49348b','#9950ac','#ed6989','#ff996b','#ffce70'].entries())r(30,10+i*10,72,10,col)
+for(let i=0;i<35;i++)r(31+rnd()*69,11+rnd()*21,1,1,white)
+for(let y=-13;y<=13;y++){let d=Math.round(Math.sqrt(175-y*y));if(y<3||y%4)r(76-d,41+y,d*2,1,'#ffea94')}
+for(let x=0;x<72;x++){let y=Math.floor(38+Math.min(Math.abs(x-11),Math.abs(x-64),Math.abs(x-28)+9)*.84);r(x+30,y,1,78-y,'#784884');r(x+30,y,1,2,'#ffab87');let z=Math.round(51+5*Math.sin(x*.08)+3*Math.sin(x*.19));r(x+30,z,1,79-z,'#372e68')}
+word('SKY DASH',43,15,false)
+const ship=['          ###','         #wwr#','  ##    #wrr#',' #wr#  #rrr####',' #rr###rrr#bbbw##','  #wwwwwwwbbbbrrr# #','   #rrrrrrrrrrrrrw##','    ####wwrrr##### #','       #wrrr#','      #wrrr#','     #wrrr#','     #####']
+ship.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch!=' ')r(44+x*2,32+y*2,2,2,({'#':ink,w:white,b:'#67defe',r:'#f44135'})[ch])}))
+for(let i=0;i<3;i++)r(34,41+i*3,9-i*2,1,white)
+r(30,67,72,12,ink);for(let i=0;i<4;i++)r(34+i*4,71,3,4,['#ff5354',gold,'#60dcdd','#8473db'][i])
+for(let i=0;i<22;i++)r(75+i,71,1,4,rnd()>.5?'#bbbcd6':ink)
+for(let i=0;i<5;i++)r(60+i,87+i,11-2*i,1,'#858da6')
+for(let x of [13,115]){box(x-3,85,8,8,'#67718e');r(x-1,87,4,4,'#b7becf');r(x-1,88,4,2,ink)}
+r(11,96,110,13,ink);r(15,99,102,7,'#33425a')
+for(let x=17;x<116;x+=4){r(x,100,3,6,'#cf8130');r(x,101,3,4,gold);r(x,101,1,4,'#fff29b')}
+const base=c.getImageData(0,0,132,115)
+let dust=[],air=[],progress=0,audio,stream,an,data,muted=false,pending=false,floor=.006,cal=0,last=0,level=0
+for(let i=0;i<16;i++)$('bar').append(document.createElement('i'))
+function paint(){
+c=ctx('cart');c.putImageData(base,0,0)
+for(let {x,y,s,col} of dust){r(x,y,s,s,'#795f58');r(x,y-1,s,s,col);if(s>2)r(x,y-1,s-1,1,'#f8e2b9')}
+$('left').textContent=Math.ceil(dust.length/5)+'%'
+Array.from($('bar').children).forEach((e,i)=>e.style.opacity=i<dust.length*16/500?1:0)
+}
+let phase='idle',begin=0,elapsed=0,serial=0,previous='',mine=null
+const loadLeaderboard=()=>import('/generated/client.js')
+let submission,revision=0
+async function loadScores(){
+ const id=++revision
+ $('list').textContent='Loading…'
+ $('note').textContent=''
+ try{
+  const {leaderboard}=await loadLeaderboard()
+  const rows=await leaderboard.loadScores()
+  if(id===revision)showRows(rows)
+ }catch{if(id===revision)$('list').textContent='Leaderboard unavailable.'}
+}
+function time(ms){return (ms/1000).toFixed(2)+' s'}
+function showRows(rows){
+ $('list').textContent=rows.length?'':'No times yet. Be the first!'
+ rows.forEach((x,i)=>{
+ let row=document.createElement('div')
+ row.className='row'+(x.id===mine?' mine':'')
+ for(let value of ['#'+(i+1),x.name,time(x.ms)]){
+ let span=document.createElement('span');span.textContent=value;row.append(span)}
+ $('list').append(row)})
+ $('note').textContent=''
+}
+function board(finished){
+ loadScores()
+ $('result').textContent=finished?'Cleared in '+time(elapsed):''
+ $('entry').hidden=!finished
+ $('close').textContent=finished?'Play again':'Back to game'
+ $('initials').value=''
+ mine=null;submission=crypto.randomUUID()
+ $('board').showModal()
+ if(finished)$('initials').focus()
+}
+$('entry').onsubmit=async e=>{
+ e.preventDefault()
+ const button=$('entry').querySelector('button')
+ if(phase!=='done'||$('entry').hidden||button.disabled)return
+ const id=++revision
+ button.disabled=true
+ button.textContent='Saving…'
+ try{
+  const score={name:$('initials').value.toUpperCase(),ms:elapsed,submission}
+  const {leaderboard}=await loadLeaderboard()
+  const data=await leaderboard.submitScore(score)
+  if(id!==revision)return
+  mine=data.id
+  $('entry').hidden=true
+  showRows(data.rows)
+  const row=document.querySelector('.mine')
+  if(row)row.scrollIntoView({block:'nearest'})
+  else $('note').textContent='Saved outside the top 100.'
+  $('close').focus()
+ }catch{
+  if(id===revision){$('note').textContent='Could not save. Please retry.';if($('list').textContent==='Loading…')$('list').textContent=''}
+ }finally{button.disabled=false;button.textContent='Post score'}
+}
+$('scores').onclick=()=>board(false)
+$('close').onclick=()=>$('board').close()
+$('board').onclose=()=>{if(phase==='done')reset()}
+function reset(){
+ $('cue').textContent='';nextCue=750;serial++;phase='idle';pending=false;previous='';elapsed=0
+ stop();lobby();$('scores').disabled=false;$('count').textContent=''
+ document.body.className='';$('boot').textContent='POWER'
+
+progress=0;air=[];dust=[]
+for(let i=0;i<500;i++){let x=12+rnd()*106;dust.push({x,y:102+Math.sin(x*.34)*2+(rnd()-.5)*(i%6?9:21),s:1+Math.floor(rnd()**2*4),col:['#b99c80','#dfc9a1','#ae9381','#f1d8ab'][i%4]})}
+paint();statusText()
+}
+function statusText(){
+$('hint').textContent=!dust.length?'All clean! Ready to play.':cal?'Listening for room noise…':'Blow into your mic to clear the dust.'
+$('label').textContent=!dust.length?'Play again':pending?'Connecting…':stream?'Turn mic off':'Enable mic'
+$('mic').querySelector('svg').style.display=dust.length?'':'none'
+$('tip').style.visibility=stream||pending||!dust.length?'hidden':'visible'
+
+}
+let loop,step=0
+function tone(freq,len,vol,type='square'){
+ if(!audio||muted||!freq)return
+ let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+ o.connect(g).connect(audio.destination);o.start();o.stop(t+len)
+}
+function musicOff(){clearInterval(loop);step=0}
+function lobby(){
+ musicOff()
+ if(!audio||muted||document.hidden)return
+ const chords=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,53,59]]
+ const melody=[76,0,79,0,83,81,79,0,76,0,72,0,0,0,72,74,76,0,77,0,81,0,79,76,74,0,71,0,72,0,0,0]
+ const hz=n=>440*2**((n-69)/12)
+ function beat(){
+ let i=step++%32,chord=chords[i>>3]
+ if(i%4===0)tone(hz(chord[0]),.76,.075,'triangle')
+ tone(hz(chord[[1,2,3,2][i%4]]),.31,.011)
+ if(melody[i])tone(hz(melody[i]),.48,.024)
+ }
+ beat();loop=setInterval(beat,184)
+}
+function music(){
+ musicOff()
+ const tune=[76,79,84,0,83,79,76,74,72,76,79,81,0,79,76,0,77,81,84,86,84,81,77,76,74,79,83,0,81,79,74,0,76,79,84,88,86,84,79,76,81,84,88,0,86,84,81,79,77,81,84,81,79,83,86,89,88,86,84,79,84,0,0,0]
+ const hz=n=>440*2**((n-69)/12)
+ loop=setInterval(()=>{
+ let n=step++%64
+ if(tune[n])tone(hz(tune[n]),.23,.022)
+ if(n%2===0)tone(hz([48,45,41,43,48,45,41,43][n>>3]+(n%4?7:0)),.32,.06,'triangle')
+ if(n%4===2)tone(170,.06,.022)
+ },135)
+}
+function countdown(){
+ musicOff();phase='count';begin=performance.now()+3000;$('scores').disabled=true
+ $('hint').textContent='Get ready…'
+ $('label').textContent=stream?'Turn mic off':'Restart'
+}
+function finish(){
+ $('cue').textContent='';phase='done';musicOff();stop();document.body.className='done'
+ $('hint').textContent='All clean! '+time(elapsed)
+ let id=serial
+ setTimeout(()=>{if(id!==serial)return
+ tone(120,.07,.15);tone(920,.035,.055)
+ document.body.classList.add('ready');$('boot').textContent='SKY DASH'
+ ;[523,659,784,1047].forEach((f,i)=>beep(f,.12+i*.105))},1100)
+ setTimeout(()=>{if(id===serial)board(true)},2250)
+}
+function soundLabel(){
+ $('tip').textContent=muted||!audio?'♫ Play lobby music':'♫ Mute music'
+ $('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')
+ $('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 4q8 8 0 16')
+}
+function start(){audio??=new AudioContext();audio.resume();soundLabel()}
+document.addEventListener('click',e=>{
+ if(!audio&&phase==='idle'&&!e.target.closest('#tip,#sound')){start();lobby()}
+},true)
+let nextCue=0
+function encourage(power){
+ if(elapsed<nextCue)return
+ let cue=$('cue')
+ cue.textContent=dust.length<105?'ALMOST THERE!':power<.44?'BLOW HARDER!':power>.8?'SUPER BLOW!':'KEEP GOING!'
+ cue.classList.remove('pop')
+ void cue.offsetWidth
+ cue.classList.add('pop')
+ nextCue=elapsed+1560
+}
+function beep(f,t=0){if(!audio||muted)return;let o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime+t;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.12);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+.13)}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=an=null;cal=level=0;statusText()}
+$('mic').onclick=async()=>{
+if(!dust.length)return reset()
+if(phase!=="idle")return reset()
+if(pending)return
+let id=serial;pending=true;statusText()
+try{
+start()
+let input=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:true,autoGainControl:false}})
+if(id!==serial||!dust.length||document.hidden){input.getTracks().forEach(t=>t.stop());return}
+stream=input;an=audio.createAnalyser();an.fftSize=2048;data=new Float32Array(an.fftSize);audio.createMediaStreamSource(stream).connect(an)
+stream.getAudioTracks()[0].onended=reset;cal=.65;floor=.003
+}catch{if(id!==serial)return;stop();$('hint').textContent='Allow microphone access and try again.'}
+finally{if(id!==serial)return;pending=false;$('label').textContent=!dust.length?'Play again':stream?'Turn mic off':'Enable mic';if(stream)countdown();else $('tip').style.visibility='visible'}
+}
+function strength(dt){
+if(!an)return 0
+an.getFloatTimeDomainData(data);let sum=0,cross=0,peak=0
+for(let i=0;i<data.length;i++){sum+=data[i]**2;peak=Math.max(peak,Math.abs(data[i]));if(data[i]*data[i-1]<0)cross++}
+let rms=Math.sqrt(sum/data.length)
+if(cal){floor=.85*floor+.15*rms;cal=Math.max(0,cal-dt);return 0}
+let power=Math.min(1,Math.max(0,(rms-Math.max(.004,floor*2.4))/(.035+floor)))
+if(peak<rms*2||cross>1000)power*=.2
+level+=(power-level)*Math.min(1,dt*12)
+return level>.04?level:0
+}
+function tick(now){
+let dt=Math.min(.05,(now-last)/1000);last=now
+let micPower=strength(dt)
+if(phase==='count'){
+ let number=Math.ceil((begin-now)/1000)
+ if(number<=0){
+ phase='playing';begin=now;$('count').textContent='GO!';beep(880);music()
+ }else if(number!==previous){previous=number;$('count').textContent=number;beep(440)}
+}
+let wind=0
+if(phase==='playing'&&stream){
+ elapsed=Math.round(now-begin)
+ if(elapsed>450)$('count').textContent=''
+ $('hint').textContent='Time  '+time(elapsed)
+ wind=micPower
+ encourage(wind)
+}
+if(wind&&dust.length){
+let b=$('cart').getBoundingClientRect(),scale=b.width/132
+progress+=wind*dt*260
+let old=dust.length
+while(progress>=1&&dust.length){progress--;let {x,y,col,s}=dust.pop();air.push({x:b.left+x*scale,y:b.top+y*scale,vx:(x-66)*6+Math.random()*340-170,vy:-80-Math.random()*430,col,s,life:.5+Math.random()})}
+if(old!==dust.length)paint()
+if(!dust.length){finish()}
+else if(Math.floor(old/100)!==Math.floor(dust.length/100))beep(750-dust.length)
+}
+c=ctx('fx');c.clearRect(0,0,c.canvas.width,c.canvas.height)
+air=air.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;let s=Math.ceil(p.s*Math.min(1,p.life));if(s>0)r(p.x/3,p.y/3,s,s,p.col);return p.life>0})
+requestAnimationFrame(tick)}
+$('reset').onclick=reset
+$('sound').onclick=()=>{
+ muted=!muted
+ if(!muted)start()
+ soundLabel()
+ if(phase==='idle')lobby()
+}
+$('tip').onclick=()=>{
+ if(!audio){muted=false;start();lobby()}
+ else $('sound').click()
+}
+document.onvisibilitychange=()=>{if(document.hidden&&phase!=='done')reset();else if(phase==='idle')lobby()}
+onpagehide=stop
+reset();requestAnimationFrame(tick)
+</script></html>
