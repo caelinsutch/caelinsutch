@@ -29,6 +29,9 @@ export function createLeaderboardClient(endpoint = "/api/scores", client = new Q
 	});
 
 	return {
+		cachedScores() {
+			return client.getQueryData(queryKey);
+		},
 		loadScores() {
 			return client.fetchQuery({
 				queryKey,

@@ -1,4 +1,4 @@
-import { isCancelledError } from "@tanstack/query-core";
+import { isCancelledError, QueryClient } from "@tanstack/query-core";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createLeaderboardClient } from "./client.js";
@@ -46,4 +46,21 @@ await test("failed submissions are surfaced without automatic retries", async (t
 	);
 	await assert.rejects(createLeaderboardClient().submitScore(score), /429/);
 	assert.equal(fetchMock.mock.callCount(), 1);
+});
+
+await test("preloaded rankings remain available during a failed refresh", async (t) => {
+	const client = new QueryClient();
+	const board = createLeaderboardClient("/api/scores", client);
+	const requests = t.mock.method(globalThis, "fetch", async () =>
+		Response.json({}, { status: 503 }),
+	);
+	requests.mock.mockImplementationOnce(async () => Response.json(saved));
+	assert.equal(board.cachedScores(), undefined);
+	await board.loadScores();
+	assert.deepEqual(board.cachedScores(), saved.rows);
+	await client.invalidateQueries();
+	const refresh = board.loadScores();
+	assert.deepEqual(board.cachedScores(), saved.rows);
+	await assert.rejects(refresh, /503/);
+	assert.deepEqual(board.cachedScores(), saved.rows);
 });
