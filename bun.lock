@@ -14,6 +14,15 @@
         "turbo": "catalog:tooling",
       },
     },
+    "apps/dust-off": {
+      "name": "@caelinsutch/dust-off",
+      "dependencies": {
+        "@caelinsutch/arcade": "workspace:*",
+      },
+      "devDependencies": {
+        "wrangler": "catalog:tooling",
+      },
+    },
     "apps/tools": {
       "name": "@caelinsutch/tools",
       "dependencies": {
@@ -38,6 +47,7 @@
         "@astrojs/cloudflare": "catalog:web",
         "@astrojs/mdx": "catalog:web",
         "@astrojs/react": "catalog:web",
+        "@caelinsutch/arcade": "workspace:*",
         "@caelinsutch/ui": "workspace:*",
         "astro": "catalog:web",
         "react": "catalog:react",
@@ -55,6 +65,9 @@
         "postcss": "catalog:web",
         "tailwindcss": "catalog:web",
       },
+    },
+    "packages/arcade": {
+      "name": "@caelinsutch/arcade",
     },
     "packages/ui": {
       "name": "@caelinsutch/ui",
@@ -100,6 +113,7 @@
       "turbo": "2.11.17",
       "typescript": "7.1.2",
       "vite": "8.4.5",
+      "wrangler": "4.176.2",
     },
     "ui": {
       "@base-ui/react": "1.10.0",
@@ -241,6 +255,10 @@
     "@bruits/satteri-win32-arm64-msvc": ["@bruits/satteri-win32-arm64-msvc@0.11.7", "", { "os": "win32", "cpu": "arm64" }, "sha512-R2+o6EbJK4pqbd086H9BGUVYAyZ5F6FnShfoyRIu0Zu9DTE3H6EU/Z+ua7p9dmYf6JQQbE9DCwwavi4xiaGAhQ=="],
 
     "@bruits/satteri-win32-x64-msvc": ["@bruits/satteri-win32-x64-msvc@0.11.7", "", { "os": "win32", "cpu": "x64" }, "sha512-OIyBFJ35uMu5CH5RWnIR3bKsZwScKZ7vXmhCohZ+qonT1SkxmHCEf4H8YRWThRL2EXdVDjkjhfOsaiA4O24Vvw=="],
+
+    "@caelinsutch/arcade": ["@caelinsutch/arcade@workspace:packages/arcade"],
+
+    "@caelinsutch/dust-off": ["@caelinsutch/dust-off@workspace:apps/dust-off"],
 
     "@caelinsutch/tools": ["@caelinsutch/tools@workspace:apps/tools"],
 

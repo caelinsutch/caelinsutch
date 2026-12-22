@@ -1,0 +1,12 @@
+{
+	"name": "@caelinsutch/arcade",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./config": "./config.js",
+		"./leaderboard": "./leaderboard.js"
+	},
+	"scripts": {
+		"lint": "oxlint -c ../../oxlint.config.ts ."
+	}
+}

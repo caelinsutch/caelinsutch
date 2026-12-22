@@ -2,14 +2,14 @@
 import "@caelinsutch/ui/theme.css";
 import { SceneControls } from "../../components/SceneControls";
 import "../../styles/scene.css";
-import { experiments } from "../../experiments/catalog";
+import { embeddedExperiments } from "../../experiments/catalog";
 import relief from "../../experiments/relief.html?raw";
 import leaves from "../../experiments/leaves.html?raw";
 import microclimate from "../../experiments/microclimate.html?raw";
 
 export const prerender = true;
 export function getStaticPaths() {
-	return experiments.map(({ slug, title }) => ({ params: { slug }, props: { title } }));
+	return embeddedExperiments.map(({ slug, title }) => ({ params: { slug }, props: { title } }));
 }
 ---
 

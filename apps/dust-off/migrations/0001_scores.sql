@@ -1,0 +1,8 @@
+CREATE TABLE scores (
+ id INTEGER PRIMARY KEY,
+ submission TEXT UNIQUE NOT NULL,
+ name TEXT NOT NULL CHECK(name GLOB '[A-Z][A-Z][A-Z]'),
+ ms INTEGER NOT NULL CHECK(ms >= 1850),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX leaderboard ON scores(ms,id);

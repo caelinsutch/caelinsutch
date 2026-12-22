@@ -39,6 +39,7 @@
 			"tooling": {
 				"prettier": "3.10.3",
 				"turbo": "2.11.17",
+				"wrangler": "4.176.2",
 				"typescript": "7.1.2",
 				"vite": "8.4.5"
 			}
@@ -57,6 +58,7 @@
 		"lint:fix": "turbo run lint:fix",
 		"format": "turbo run format",
 		"deploy": "bun run --cwd apps/web deploy",
+		"deploy:dust-off": "bun run --cwd apps/dust-off deploy",
 		"deploy:ui": "bun run --cwd packages/ui deploy",
 		"format:check": "turbo run format:check",
 		"deploy:tools": "bun run --cwd apps/tools deploy"

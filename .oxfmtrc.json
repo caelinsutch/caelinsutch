@@ -3,6 +3,7 @@
 	"ignorePatterns": [
 		"**/gallery/**",
 		"apps/web/src/experiments/*.html",
+		"apps/dust-off/public/index.html",
 		"**/archive/**",
 		"**/dist/**",
 		"**/.astro/**",
