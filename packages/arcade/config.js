@@ -17,6 +17,10 @@ export function workerConfig(game) {
 		account_id: "e53abdd75e2996c50cd77fa84166a6b3",
 		name: game.worker,
 		main: "worker.js",
+		build: {
+			command: "bun build client.js --target browser --minify --outdir public/generated",
+			watch_dir: ["client.js", "../../packages/arcade/client.js"],
+		},
 		compatibility_date: "2026-06-01",
 		workers_dev: true,
 		routes: [{ pattern: game.domain, custom_domain: true }],

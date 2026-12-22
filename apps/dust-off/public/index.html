@@ -110,9 +110,8 @@ async function loadScores(){
  $('list').textContent='Loading…'
  $('note').textContent=''
  try{
-  const response=await fetch('/api/scores')
-  if(!response.ok)throw Error()
-  const {rows}=await response.json()
+  const {leaderboard}=await import('/generated/client.js')
+  const rows=await leaderboard.loadScores()
   if(id===revision)showRows(rows)
  }catch{if(id===revision)$('list').textContent='Leaderboard unavailable.'}
 }
@@ -145,10 +144,9 @@ $('entry').onsubmit=async e=>{
  button.disabled=true
  button.textContent='Saving…'
  try{
-  const response=await fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({name:$('initials').value.toUpperCase(),ms:elapsed,submission})})
-  if(!response.ok)throw Error()
-  const data=await response.json()
+  const score={name:$('initials').value.toUpperCase(),ms:elapsed,submission}
+  const {leaderboard}=await import('/generated/client.js')
+  const data=await leaderboard.submitScore(score)
   if(id!==revision)return
   mine=data.id
   $('entry').hidden=true

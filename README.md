@@ -37,3 +37,14 @@ config and a compatible scores migration. Keep the database minimum in sync with
 From the root, `bun run deploy:dust-off` publishes the game. The production database
 already exists. Leave its binding and migration history intact. Publish the game
 before deploying the homepage link with `bun run deploy`.
+
+### Client data
+
+Use TanStack Query for non-live API reads and mutations. Plain JavaScript games use
+`@tanstack/query-core` through `@caelinsutch/arcade/client`. Create one leaderboard
+client per game and reuse it across dialog opens. Reads stay fresh for 15 seconds.
+A successful submission replaces the cached rankings with the server response.
+Retries are manual. Keep microphone input, animation and frame timing in the game loop.
+
+Wrangler bundles the browser entry point `client.js` into `public/generated/` on
+development and deployment. The generated bundle stays out of Git.

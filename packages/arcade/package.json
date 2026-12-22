@@ -3,10 +3,15 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./client": "./client.js",
 		"./config": "./config.js",
 		"./leaderboard": "./leaderboard.js"
 	},
 	"scripts": {
+		"test": "node --test",
 		"lint": "oxlint -c ../../oxlint.config.ts ."
+	},
+	"dependencies": {
+		"@tanstack/query-core": "catalog:web"
 	}
 }
