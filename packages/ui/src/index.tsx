@@ -326,6 +326,21 @@ export function CloseButton({
 	);
 }
 
+export function OverlayCloseButton({ label, className }: { label: string; className: string }) {
+	return (
+		<CloseButton
+			label={label}
+			className={className}
+			frosted
+			style={{
+				position: "absolute",
+				width: "var(--button-compact)",
+				height: "var(--button-compact)",
+				borderRadius: "var(--radius-full)",
+			}}
+		/>
+	);
+}
 type ToggleProps = {
 	label: ReactNode;
 	checked: boolean;

@@ -1,5 +1,5 @@
 import type { ImageMetadata } from "astro";
-import { Button, CloseButton } from "@caelinsutch/ui";
+import { Button, OverlayCloseButton } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import mobile from "../assets/work/america-gov.webp";
 import rx from "../assets/work/trumprx.webp";
@@ -238,11 +238,7 @@ export function WorkDock() {
 					</span>
 				</Button>
 				<div id="work-details" inert>
-					<CloseButton
-						style={{ position: "absolute" }}
-						className="work-close"
-						label="Close project details"
-					/>
+					<OverlayCloseButton className="work-close" label="Close project details" />
 					{projects.map(({ id, description, name, url, linkLabel }) => (
 						<div key={id} data-project={id} hidden>
 							<strong className="sr-only">{name}</strong>

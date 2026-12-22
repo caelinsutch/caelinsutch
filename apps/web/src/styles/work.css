@@ -189,10 +189,10 @@
 	outline-offset: -4px;
 }
 .work-labels {
-	display: grid;
-	place-items: center;
+	position: relative;
+	display: block;
 	width: var(--label-width);
-	height: 28px;
+	height: var(--button-compact);
 	perspective: 240px;
 	transition:
 		width var(--duration) var(--spring),
@@ -202,6 +202,11 @@
 }
 .work-labels span {
 	position: absolute;
+	inset: 0;
+	margin-inline: auto;
+	display: flex;
+	align-items: center;
+	line-height: var(--leading-none);
 	white-space: nowrap;
 	width: max-content;
 	opacity: 0;

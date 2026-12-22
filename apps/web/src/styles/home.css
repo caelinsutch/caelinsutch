@@ -63,9 +63,34 @@ main:has(.portfolio) {
 .intro p a:hover {
 	color: var(--text-primary);
 }
-.identity img {
-	width: 36px;
-	height: 36px;
+.gilded-mark {
+	width: 48px;
+	height: 48px;
+	filter: drop-shadow(0 1px 0 var(--gilt-shadow));
+}
+.gilded-mark::before {
+	content: "";
+	display: block;
+	height: 100%;
+	mask: url("/favicon.svg") center / contain no-repeat;
+	background: linear-gradient(
+			117deg,
+			var(--gilt-base) 20%,
+			var(--gilt-shadow) 30%,
+			var(--gilt-light) 40%,
+			var(--gilt-glint) 44%,
+			var(--gilt-light) 47%,
+			var(--gilt-base) 54%,
+			var(--gilt-shadow) 62%,
+			var(--gilt-light) 74%,
+			var(--gilt-base) 82%
+		)
+		var(--shine, 50%) center / 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.gilded-mark::before {
+		transition: background-position 360ms ease-out;
+	}
 }
 .writing {
 	padding-block: clamp(88px, 11vw, 168px);

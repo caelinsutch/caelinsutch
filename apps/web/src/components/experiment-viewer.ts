@@ -122,7 +122,7 @@ export function mountExperiments(gallery: HTMLElement) {
 						close();
 					}
 				});
-				// Both scenes draw on the first animation frame. Wait for it to be painted.
+				// Scenes draw on the first animation frame. Wait for it to be painted.
 				scene.requestAnimationFrame(() =>
 					scene.requestAnimationFrame(() => {
 						if (closing || !frame.isConnected) {
@@ -130,7 +130,7 @@ export function mountExperiments(gallery: HTMLElement) {
 						}
 						clearTimeout(timeout);
 						const canvas = frame.contentDocument?.querySelector("canvas");
-						if (!canvas?.getContext("webgl2")) {
+						if (canvas?.dataset.renderer !== "2d" && !canvas?.getContext("webgl2")) {
 							status.textContent = "This experiment needs WebGL 2.";
 							return;
 						}

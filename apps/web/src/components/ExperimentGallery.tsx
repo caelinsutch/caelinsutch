@@ -1,4 +1,4 @@
-import { Button, CloseButton } from "@caelinsutch/ui";
+import { Button, OverlayCloseButton } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import { experiments } from "../experiments/catalog";
 
@@ -56,12 +56,7 @@ export function ExperimentGallery() {
 				<div className="experiment-stage" data-theme="dark" />
 				<canvas aria-hidden="true" />
 				<span className="scene-status" role="status" />
-				<CloseButton
-					style={{ position: "absolute" }}
-					className="lightbox-close"
-					label="Close lightbox"
-					frosted
-				/>
+				<OverlayCloseButton className="lightbox-close" label="Close lightbox" />
 			</dialog>
 		</div>
 	);

@@ -8,7 +8,15 @@ import mdx from "@astrojs/mdx";
 // https://astro.build/config
 export default defineConfig({
 	output: "server",
-	vite: { plugins: [stylex.vite()] },
+	vite: {
+		plugins: [
+			stylex.vite({
+				// Vite names the shared UI chunk src or theme by build pass. Page-specific
+				// chunks (including 404) are not loaded by every route using controls.
+				cssInjectionTarget: (name) => /(?:^|\/)(?:src|theme)\.[^.]+\.css$/.test(name),
+			}),
+		],
+	},
 	adapter: cloudflare(),
 	integrations: [react(), mdx()],
 });

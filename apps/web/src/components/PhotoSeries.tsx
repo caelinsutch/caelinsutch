@@ -44,7 +44,7 @@ export function Introduction() {
 	return (
 		<section className="intro" aria-label="Introduction">
 			<div className="identity">
-				<img src="/favicon.svg" width="44" height="44" alt="" />
+				<span className="gilded-mark" aria-hidden="true" />
 				<h1>Caelin Sutch</h1>
 			</div>
 			<p>
