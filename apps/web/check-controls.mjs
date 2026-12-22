@@ -47,12 +47,8 @@ for (const [, slug] of home.matchAll(/data-experiment="([\w-]+)"/g)) {
 }
 
 const index = read("llms.txt");
-for (const [, path] of home.matchAll(/href="(\/blog\/[^"]+|\/experiments\/[\w-]+)"/g)) {
-	if (
-		!index.includes(
-			"](https://caelinsutch.com" + path + (path.startsWith("/experiments/") ? "/" : "") + ")",
-		)
-	) {
+for (const [, path] of home.matchAll(/href="(\/blog\/[^"]+|\/experiments\/[\w-]+\/)"/g)) {
+	if (!index.includes("](https://caelinsutch.com" + path + ")")) {
 		throw new Error("Missing page in llms.txt: " + path);
 	}
 }

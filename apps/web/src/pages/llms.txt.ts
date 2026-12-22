@@ -19,7 +19,10 @@ export const GET: APIRoute = async () => {
 		"",
 		"## Selected work",
 		"",
-		...projects.map(({ name, id, description }) => `- [${name}](${origin}/#${id}): ${description}`),
+		...projects.map(
+			({ name, id, description, contribution }) =>
+				`- [${name}](${origin}/#${id}): ${description}${contribution ? " " + contribution : ""}`,
+		),
 		"",
 		"## Writing",
 		"",
@@ -37,7 +40,7 @@ export const GET: APIRoute = async () => {
 					: "href" in item
 						? item.href
 						: origin + "/experiments/" + item.slug + "/";
-			return `- [${item.title}](${url})`;
+			return `- [${item.title}](${url})${"description" in item ? ": " + item.description : ""}`;
 		}),
 		"",
 		"## Optional",
