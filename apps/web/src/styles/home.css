@@ -66,7 +66,7 @@ main:has(.portfolio) {
 .gilded-mark {
 	width: 56px;
 	height: 56px;
-	background: url("/favicon.svg") center / contain no-repeat;
+	background: url("../assets/marble.png?inline") center / contain no-repeat;
 	filter: drop-shadow(0 1px 0.7px color-mix(in srgb, var(--gilt-shadow) 42%, transparent))
 		drop-shadow(0 2px 3px color-mix(in srgb, var(--gilt-shadow) 14%, transparent));
 }

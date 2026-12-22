@@ -9,8 +9,15 @@ export function mountMarble(mark: HTMLCanvasElement) {
 	const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 	let frame = 0;
 	image.onload = () => {
-		ctx.drawImage(image, 0, 0, size, size);
-		const surface = ctx.getImageData(0, 0, size, size);
+		// Keep the black silhouette off the visible canvas until the marble is shaded.
+		const mask = document.createElement("canvas");
+		mask.width = mask.height = size;
+		const source = mask.getContext("2d");
+		if (!source) {
+			return;
+		}
+		source.drawImage(image, 0, 0, size, size);
+		const surface = source.getImageData(0, 0, size, size);
 		const pixels = surface.data;
 		const styles = getComputedStyle(mark);
 		function color(name: string) {
