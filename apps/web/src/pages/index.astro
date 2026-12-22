@@ -7,6 +7,8 @@ import { Introduction, PhotoSeries } from "../components/PhotoSeries";
 import "../styles/home.css";
 import { getCollection } from "astro:content";
 
+import { ExperimentGallery } from "../components/ExperimentGallery";
+import "../styles/experiments.css";
 import { SquareStudies } from "../components/SquareStudies";
 const posts = (await getCollection("blog")).sort(
 	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -60,6 +62,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		</div>
 		<section id="experiments" class="experiments" aria-labelledby="experiments-title">
 			<h2 id="experiments-title">Experiments</h2>
+			<ExperimentGallery />
 			<SquareStudies />
 			<PhotoSeries />
 		</section>
@@ -129,6 +132,15 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 			if (cleanup) {
 				document.addEventListener("astro:before-swap", cleanup, { once: true });
 			}
+		}
+	});
+</script>
+<script>
+	import { mountExperiments } from "../components/experiment-viewer";
+	document.addEventListener("astro:page-load", () => {
+		const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
+		if (gallery) {
+			document.addEventListener("astro:before-swap", mountExperiments(gallery), { once: true });
 		}
 	});
 </script>

@@ -1,0 +1,353 @@
+<style>
+body{margin:0;background:var(--background-primary);color:var(--text-primary);overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none}nav{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;padding:4px;background:color-mix(in srgb,var(--background-primary) 78%,transparent);backdrop-filter:blur(18px);border:1px solid var(--border-tertiary);border-radius:40px;transition:opacity .4s}button{border:0;color:var(--text-primary);background:none;padding:11px clamp(8px,2vw,18px);font:var(--text-label-s) var(--body-face);border-radius:30px;cursor:pointer}button:hover{background:var(--interactive-hover)}button[aria-pressed=true]{background:var(--text-primary);color:var(--background-primary)}nav.hide{opacity:0;pointer-events:none}pre{position:absolute;top:0;white-space:pre-wrap}
+@media(max-width:380px){button{padding-inline:5px}}</style>
+<canvas id=c></canvas><nav><button>Spring</button><button>Summer</button><button>Autumn</button><button>Winter</button><button title="Gust (Space)" aria-label="Gust"><svg width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h9a2.5 2.5 0 1 0-2.5-2.5M1 10h19a3 3 0 1 0-3-3M5 14h8a2 2 0 1 1-2 2"/></svg></button></nav><pre></pre>
+<script>
+onerror=m=>document.querySelector('pre').textContent=m
+const g=c.getContext('webgl2',{alpha:false,antialias:true})
+if(!g)throw Error('This scene needs WebGL 2. Enable hardware acceleration in your browser.')
+const vertex=`#version 300 es
+layout(location=0) in vec2 grid;
+layout(location=1) in vec4 pose;
+layout(location=2) in vec4 traits;
+uniform vec2 view;
+uniform float t;
+uniform bool depthPass;
+uniform float layerStep;
+out vec3 smoothN;out vec3 world;
+out vec3 lightCoord;
+out vec2 uv;
+flat out vec2 info;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float surface(float x,float f,float p,float bend,float w){
+ float y=f-.46;
+ float r=sqrt(x*x+.00009);
+ return r*(.19+.31*cos(p+f*4.))+x*x*(.84+.77*sin(p))+bend*y*y+x*y*sin(p*5.)*.84+.014*sin(f*15.+p)*r+.041*r*sin(17.*f+13.*x+p)+.018*r*sin(35.*f+p)+.013*r*sin(6.283*(f*9.+.17*sin(f*13.+p)-r*4.));}
+void main(){
+ float s=traits.x,k=traits.y,a=grid.x,b=grid.y;
+ float f=max(0.,b),p=k*151.;
+ float veins=f*9.+.17*sin(f*13.+p);
+ float w=pow(max(0.,sin(3.141593*f)),.72+.19*sin(p))*(.30+.055*cos(p*3.)+.07*f);
+ w*=1.+.026*sin(veins*6.283)+.014*sin(veins*18.85+p)+.055*a*sin(p+7.*f);
+ float x=a*max(w,.006),y=b-.46;
+ float bend=.08+.47*sin(p*3.)+.018*sin(t*2.+p)+traits.w*.13;
+ float z=surface(x,f,p,bend,w);
+ vec3 norm=normalize(vec3(z-surface(x+.001,f,p,bend,w),z-surface(x,f+.001,p,bend,w),.001));
+ // Keep the normal facing the camera as a curled edge tilts away.
+ float tilt=traits.z, sn=sin(tilt), cs=cos(tilt);
+ norm.xz=rot(tilt)*norm.xz;
+ norm.z=.5*(norm.z+sqrt(norm.z*norm.z+.065))+.045;
+ norm.xy=rot(pose.w)*norm.xy;
+ smoothN=normalize(norm);
+ // Project every transverse strip with a positive width derivative.
+ // The curl affects highlights and silhouette without turning a strip inside out.
+ float projected=x*cs-sn*(.36*x*abs(x)+bend*y*y+.13*x*y);
+ vec3 v=vec3(projected,y,x*sn+z*cs);
+ v.xy=rot(pose.w)*v.xy;
+ world=pose.xyz+s*v;
+ uv=vec2(x,b); info=vec2(k,s);
+ // Both passes draw the same unbroken silhouette at one depth per instance.
+ float layer=-1.+(float(gl_InstanceID)+.5)*layerStep;
+ lightCoord=vec3((world.xy+vec2(.87,-.55)*pose.z)/(view+2.),layer);
+ gl_Position=vec4(depthPass?lightCoord:vec3(world.xy/view,layer),1.);
+}`
+const fragment=`#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+uniform sampler2D grain;
+uniform sampler2DShadow shadows;
+in vec3 smoothN;uniform vec4 seasons;
+uniform float t;
+uniform vec2 view;in vec3 world,lightCoord;
+in vec2 uv;
+flat in vec2 info;
+out vec4 color;
+float noise(vec2 q){return texture(grain,q/256.).r;}
+uniform float fronts[64];
+uniform float twitch;
+uniform vec4 breeze; // accumulated phase, strength, directional bend
+// Soft penumbra from a tapered limb in the plane of the canopy.
+float limb(vec2 p,vec2 a,vec2 b,float r,float tip){
+ vec2 axis=b-a;
+ float u=clamp(dot(p-a,axis)/dot(axis,axis),0.,1.);
+ float d=length(p-a-u*axis);
+ float radius=mix(r,tip,u);
+ return 1.-smoothstep(-.083,.083,d-radius);
+}
+float canopy(vec3 point){
+ vec2 p=point.xy+point.z*vec2(.26,-.16);
+ float clock=t+breeze.x;
+ float phase=clock*2.3-p.x*1.5+sin(p.y*1.9);
+ float eddy=sin(p.y*3.1+clock*1.6+sin(p.x*2.-clock));
+ float bin=clamp((p.x/(view.x+1.)+.999999)*31.5,0.,62.999);
+ int i=int(bin);
+ float push=mix(fronts[i],fronts[i+1],fract(bin));
+ float sway=(.093*sin(.54*phase+.33*eddy)+.041*sin(clock*.83+1.4))*(1.+1.38*breeze.y)+.21*push+.18*twitch;
+ float reach=clamp(.56+.16*p.x,.09,1.25);
+ vec2 q=p-reach*(vec2(1.24*sway,.58*sway+.043*eddy)+.36*breeze.zw+vec2(0.,.12*twitch*sin(p.x*2.+p.y)));
+ q+=.026*vec2(sin(q.y*9.+q.x*3.),cos(q.x*6.-q.y*2.));
+ vec2 fork=vec2(-.84,.62), elbow=vec2(.24,.28), end=vec2(1.24,-.51);
+ float shade=limb(q,vec2(-4.2,2.36),fork,.25,.135);
+ shade=max(shade,limb(q,fork,elbow,.135,.097));
+ shade=max(shade,limb(q,elbow,end,.097,.055));
+ shade=max(shade,limb(q,end,vec2(3.7,-1.08),.055,.012));
+ shade=max(shade,limb(q,fork,vec2(.44,1.91),.077,.026));
+ shade=max(shade,limb(q,elbow,vec2(1.62,.64),.057,.038));
+ shade=max(shade,limb(q,vec2(1.62,.64),vec2(2.88,1.95),.038,.013));
+ shade=max(shade,limb(q,end,vec2(1.74,-2.56),.052,.012));
+ shade=max(shade,limb(q,vec2(-3.,-.47),vec2(-.65,-1.37),.135,.055));
+ shade=max(shade,limb(q,vec2(-.65,-1.37),vec2(.12,-3.),.055,.014));
+ shade=max(shade,limb(q,vec2(-1.42,-1.075),vec2(-.32,-.64),.054,.015));
+ vec2 flutter=q+vec2(.043*eddy,.06*sin(clock*2.8+q.x*3.))*(1.+push+.95*breeze.y+.8*abs(twitch));
+ float foliage=.55*noise(q*1.32+7.)+.28*noise(flutter*4.5)+.17*noise(flutter*9.);
+ float density=dot(seasons,vec4(.62,.86,.52,.13));
+ float sky=1.-density*smoothstep(.37,.68,foliage);
+ return sky*(1.-.83*shade);
+}
+float line(float v,float w){return 1.-smoothstep(w,w+max(.0005,fwidth(v)),abs(v));}
+void main(){
+ float k=info.x,p=k*151.,x=abs(uv.x),y=uv.y;
+ vec2 q=uv+vec2(k*17.,p);
+ float fine=noise(q*420.),mid=noise(q*95.),m=noise(q*16.);
+ float mottled=.46*m+.27*noise(q*39.)+.17*mid+.10*fine;
+ float v=y*9.+.17*sin(y*13.+p)-x*(4.9-3.*x)+uv.x*.65+.06*(mid-.5);
+ float d=fract(v+.5)-.5;
+ float rib=line(uv.x,.0026*(1.-y)+.0006);
+ float branch=line(d,.009)*(1.-smoothstep(.07,.36,x));
+ float web=line(fract(v*6.+x*13.+m*1.6)-.5,.035);
+ float pit=smoothstep(.68,.84,mottled+.1*mid);
+ vec3 n=normalize(smoothN);
+ vec3 slope=vec3(dFdx(world.x),dFdy(world.x),0.);
+ float h=.00105*cos(6.283*v)+.001*branch+.003*rib+.00065*mid+.00017*fine+.00012*web;
+ vec2 grad=vec2(dFdx(h),dFdy(h))/max(.0001,length(slope.xy));
+ n=normalize(n-vec3(grad,0.)*.60);
+ vec3 l=normalize(vec3(-.87,.55,1.));
+ vec2 bead=q*23.;
+ vec2 cell=floor(bead);
+ vec2 delta=fract(bead)-.25-.48*vec2(noise(cell+.5),noise(cell+12.5));
+ float radius=.042+.121*noise(cell+3.5);
+ float dew=(seasons.x+.35*seasons.y)*step(.83,noise(cell+8.5))*(1.-smoothstep(radius*.73,radius,length(delta)));
+ n=normalize(n+dew*vec3(delta/radius*1.6,0.));
+ float diffuse=max(0.,dot(n,l));
+ float spec=pow(max(0.,dot(n,normalize(l+vec3(0,0,1)))),24.);
+ vec3 sc=.5+.5*lightCoord;
+ float vis=0.;
+ for(int i=0;i<20;i++){
+ float a=float(i)*2.4;
+ vis+=texture(shadows,sc+vec3(vec2(cos(a),sin(a))*.00132*sqrt(float(i)),-.00001));
+ }
+ vis/=20.;
+ float hue=fract(k*37.1);
+ vec3 base=seasons.x*mix(vec3(.16,.325,.075),vec3(.72,.83,.29),hue)
+ +seasons.y*mix(vec3(.055,.20,.115),vec3(.43,.56,.14),hue)
+ +seasons.z*mix(vec3(.32,.112,.063),vec3(.62,.331,.19),hue)
+ +seasons.w*mix(vec3(.23,.17,.15),vec3(.49,.37,.28),hue);
+ float frost=seasons.w*smoothstep(.53,.76,mottled+.15*fine+.13*world.z);
+ base=mix(base,vec3(.76,.839,.91),frost);
+ base*=.68+.49*fract(k*188.)+.57*(mottled-.5)+.085*(fine-.5)-(.39-.31*(seasons.x+seasons.y))*pit;
+ base+=vec3(.14,.102,.061)*(rib+.45*branch+.09*web);
+ float sun=canopy(world);
+ float ambient=clamp(.147+.20*world.z,.09,.44);
+ vec3 col=base*(ambient+vis*(.19+.88*sun)*(.19+.84*diffuse));
+ col+=vec3(1.,.88,.73)*spec*vis*(.027+.32*sun)*(.76+.48*fine);
+ col*=1.-.23*dew;
+ col+=vec3(.9,.98,1.)*dew*pow(max(0.,dot(n,normalize(l+vec3(0,0,1)))),12.)*(.15+.81*vis*sun);
+ vec2 screen=world.xy/view;
+ col+=base*.16*max(0.,-dot(n,l))*vis;
+ col=col*(1.-.115*dot(screen,screen))+vec3(.023,.026,.024)*exp(-col*6.);
+ color=vec4(col+.014*(noise(gl_FragCoord.xy)-.5),1.);
+}`
+function program(fs){
+ const prog=g.createProgram()
+ for(let [type,src] of [[g.VERTEX_SHADER,vertex],[g.FRAGMENT_SHADER,fs]]){
+ let shader=g.createShader(type);g.shaderSource(shader,src);g.compileShader(shader)
+ if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader))
+ g.attachShader(prog,shader)}
+ g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))throw Error(g.getProgramInfoLog(prog))
+ return prog
+}
+const depth=program('#version 300 es\nprecision highp float;void main(){}'),main=program(fragment)
+let seed=713
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const T=g.TEXTURE_2D
+g.bindTexture(T,g.createTexture())
+g.texImage2D(T,0,g.R8,256,256,0,g.RED,g.UNSIGNED_BYTE,Uint8Array.from({length:65536},()=>rand()*256))
+g.generateMipmap(T);g.texParameteri(T,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+const fb=g.createFramebuffer(),size=2048
+g.bindFramebuffer(g.FRAMEBUFFER,fb);g.activeTexture(g.TEXTURE1);g.bindTexture(T,g.createTexture())
+g.texImage2D(T,0,g.DEPTH_COMPONENT24,size,size,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null)
+g.texParameteri(T,g.TEXTURE_MIN_FILTER,g.LINEAR)
+g.texParameteri(T,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE)
+g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,T,g.getParameter(g.TEXTURE_BINDING_2D),0)
+g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)
+g.enable(g.DEPTH_TEST)
+let grid=[],indices=[],nx=12,ny=78
+for(let j=-1;j<=ny;j++)for(let i=0;i<=nx;i++){
+ let n=grid.length/2;grid.push(2*i/nx-1,j<0?-.105:j/ny)
+ if(i<nx&&j<ny)indices.push(n,n+1,n+nx+1,n+1,n+nx+2,n+nx+1)
+}
+function buffer(type,data){g.bindBuffer(type,g.createBuffer());g.bufferData(type,data,g.STATIC_DRAW)}
+buffer(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices));buffer(g.ARRAY_BUFFER,new Float32Array(grid))
+g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0)
+g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let i of [1,2]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,g.FLOAT,false,32,(i-1)*16);g.vertexAttribDivisor(i,1)}
+let X,Y,leaves,data,time=0,season=2,weights=[0,0,1,0],paused=false
+function resize(){
+ const r=Math.min(devicePixelRatio,2,2000/Math.max(innerWidth,innerHeight))
+ c.width=innerWidth*r;c.height=innerHeight*r
+ X=1.82*Math.sqrt(innerWidth/innerHeight);Y=3.3124/X
+ leaves=Array.from({length:Math.ceil((X+1)*(Y+1)*36)},(_,i)=>{
+ let level=rand()
+ return {x:(rand()*2-1)*(X+1),y:(rand()*2-1)*(Y+1),a:rand()*6.28,k:rand(),s:.83+rand()*.69,z:level*1.04-.64,m:level**4,vx:0,vy:0,h:0,v:0,spin:0,roll:0}
+ })
+ leaves.sort((a,b)=>b.z-a.z)
+ data=new Float32Array(leaves.length*8)
+}
+onresize=resize;resize()
+const buttons=document.querySelectorAll('button'),nav=document.querySelector('nav')
+// Each input launches a traveling front and kicks the flexible branches.
+const gusts=[],fronts=new Float32Array(64)
+let polarity=-1,twist=0,twistSpeed=0
+function launch(){
+ paused=false
+ gusts.push(-X-1)
+ polarity=-polarity
+ twistSpeed=polarity*34+twistSpeed*.18
+ for(const o of leaves){
+  const kick=o.m*(.65+.35*Math.sin(o.k*31))
+  o.vx=Math.min(5,o.vx+.52*kick)
+  o.vy+=polarity*.77*kick
+  o.v=Math.min(3.9,o.v+.84*kick)
+  o.spin+=polarity*2.8*kick
+ }
+}
+function advanceGusts(dt){
+ // Exact damped spring response, including direction changes mid-swing.
+ const decay=Math.exp(-9*dt),cs=Math.cos(23*dt),sn=Math.sin(23*dt)
+ const start=twist,v=(twistSpeed+9*start)/23
+ twist=decay*(twist*cs+v*sn)
+ twistSpeed=decay*(twistSpeed*cs-(9*v+23*start)*sn)
+ fronts.fill(0)
+ for(let k=gusts.length-1;k>=0;k--){
+  const x=gusts[k]+=5*dt
+  if(x>X+3){gusts.splice(k,1);continue}
+  for(let i=0;i<64;i++){
+   const d=x-(2*i/63-1)*(X+1)
+   fronts[i]+=Math.exp(-d*d)
+  }
+ }
+ for(let i=0;i<64;i++)fronts[i]=1.65*Math.tanh(fronts[i]/1.45)
+}
+function select(i){
+ if(i===4){launch();return}
+ season=i;buttons.forEach((b,j)=>{if(j<4)b.setAttribute('aria-pressed',j===i)})
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));select(2)
+onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();select(4)}
+ if('1234'.includes(e.key))select(+e.key-1)
+ if(e.key==='h')nav.classList.toggle('hide')
+ if(e.key==='p')paused=!paused
+}
+let pointer=null,travel=0,strokeX=0,strokeY=0,energy=0,bendX=0,bendY=0,extraTime=0
+function stir(e){
+ if(paused||e.isPrimary===false)return
+ const x=(2*e.clientX/innerWidth-1)*X,y=(1-2*e.clientY/innerHeight)*Y
+ const down=e.type==='pointerdown'
+ const prev=down?null:pointer
+ pointer={x,y}
+ const mx=prev?x-prev.x:0,my=prev?y-prev.y:0
+ const distance=Math.hypot(mx,my)
+ if(!down&&!distance)return
+ travel+=down?.33:distance
+ strokeX+=mx;strokeY+=my
+ const impulse=down?4:Math.min(2.4,distance*13)
+ for(let o of leaves){
+ let dx=o.x-x,dy=o.y-y,r=dx*dx+dy*dy
+ if(r>2)continue
+ let force=Math.exp(-r*2.6)*o.m*impulse
+ o.vx+=force*(dx*2+mx/(distance+.015));o.vy+=force*(dy*2+my/(distance+.015))
+ o.v=Math.min(3.9,o.v+force*1.9);o.spin+=force*(o.k-.5)*5
+ }}
+c.onpointerleave=c.onpointercancel=c.onpointerup=()=>{pointer=null}
+c.onpointermove=c.onpointerdown=stir;c.ondblclick=()=>nav.classList.toggle("hide")
+let last=performance.now()
+function frame(now){
+ const dt=paused?0:Math.min(.045,(now-last)/1000);last=now;time+=dt;advanceGusts(dt)
+ // Integrate distance per frame so high-rate mice do not amplify the wind.
+ if(dt>0){
+  const power=1-Math.exp(-travel/(dt*4.8))
+  const response=1-Math.exp(-dt*(power>energy?12:2.3))
+  energy+=(power-energy)*response
+  const lag=1-Math.exp(-dt*(travel?8:3.4))
+  const gain=power/Math.max(travel,.00001)
+  bendX+=(strokeX*gain-bendX)*lag;bendY+=(strokeY*gain-bendY)*lag
+  extraTime+=dt*energy*2.25
+  travel=strokeX=strokeY=0
+ }
+ weights=weights.map((w,i)=>w+((i===season?1:0)-w)*(1-Math.exp(-dt*3)))
+ let j=0
+ for(let o of leaves){
+ let phase=time*2.3-o.x*1.5+Math.sin(o.y*1.9)+o.k*.7
+ const bin=Math.max(0,Math.min(62.999,(1+o.x/(X+1))*31.5)),index=Math.floor(bin)
+ const front=fronts[index]+(fronts[index+1]-fronts[index])*(bin-index)
+ let eddy=Math.sin(o.y*3.1+time*1.6+Math.sin(o.x*2-time))
+ let wave=Math.max(0,Math.cos(phase*.54+.33*eddy))**8+.37*Math.max(0,Math.cos(phase*1.37+o.y*2))**6
+ let wind=(1-.22*weights[3]-.14*weights[0])*(wave*(.62+.45*Math.sin(time*.87+o.y))+2.6*front)*o.m
+ let air=o.h>.01
+ if(dt&&!air&&o.v===0&&wind>.36+o.k*.19){o.v=Math.min(3.8,1.1+wind*1.65);o.spin=(o.k-.5)*9}
+ o.v=Math.min(o.v,3.9)-7*dt;o.h+=dt*o.v
+ if(o.h<=0){o.h=0;o.v=0}
+ let drag=Math.exp(-dt*(air?1.6:8))
+ o.vx=Math.min(5,(o.vx+dt*(wind*9+(air?.85:0)))*drag)
+ o.vy=(o.vy+dt*wind*5*eddy)*drag
+ o.x+=dt*o.vx;o.y+=dt*o.vy
+ if(Math.abs(o.x)>X+1)o.x=-Math.sign(o.x)*(X+.99)
+ if(Math.abs(o.y)>Y+1)o.y=-Math.sign(o.y)*(Y+.99)
+ o.spin*=Math.exp(-dt*(air?.8:6));o.a+=dt*(o.spin+wind*Math.sin(phase)*2)
+ o.roll+=(Math.sin(time*8+o.k*30)*Math.min(.81,o.h*3)-o.roll)*(1-Math.exp(-dt*12))
+ o.height=o.z+o.h*.85
+ o.phase=phase;o.wind=wind
+ }
+ // Keep stacking stable through takeoff and landing. Resolve close
+ // approaches in the mobile top layer before uploading either pass.
+ if(dt)for(let i=0;i<leaves.length&&leaves[i].m>.24;i++){
+  const a=leaves[i]
+  for(let k=i+1;k<leaves.length&&leaves[k].m>.24;k++){
+   const b=leaves[k],dx=b.x-a.x,dy=b.y-a.y
+   const limit=.214*(a.s+b.s),r2=dx*dx+dy*dy
+   if(r2>=limit*limit)continue
+   const r=Math.sqrt(r2)||.0001,nx=dx/r,ny=dy/r
+   const shift=(limit-r)*.5*(1-Math.exp(-dt*13))
+   a.x-=nx*shift;a.y-=ny*shift;b.x+=nx*shift;b.y+=ny*shift
+   const impulse=Math.min(0,(b.vx-a.vx)*nx+(b.vy-a.vy)*ny)*.52
+   a.vx+=nx*impulse;a.vy+=ny*impulse;b.vx-=nx*impulse;b.vy-=ny*impulse
+  }
+ }
+ // A lower leaf cannot cast from above a leaf covering it.
+ for(let i=0;i<leaves.length;i++){
+ const o=leaves[i]
+ o.castHeight=o.height
+ if(o.h>0)for(let k=0;k<i;k++){
+  const above=leaves[k]
+  if(above.castHeight>=o.castHeight)continue
+  const r=Math.hypot(above.x-o.x,above.y-o.y)/(above.s+o.s)
+  const free=Math.min(1,Math.max(0,(r-.39)/.22))
+  o.castHeight=Math.min(o.castHeight,above.castHeight+o.h*.85*free*free*(3-2*free))
+ }
+ const {phase,wind}=o
+ data.set([o.x,o.y,o.castHeight,o.a+.035*o.m*Math.sin(phase),o.s,o.k,.73*Math.tanh((o.roll+.28*Math.sin(o.k*75)+.09*wind)/.73),wind],j);j+=8
+ }
+ g.bufferData(g.ARRAY_BUFFER,data,g.DYNAMIC_DRAW)
+ for(let prog of [depth,main]){
+ let shadow=prog===depth,u=name=>g.getUniformLocation(prog,name)
+ g.bindFramebuffer(g.FRAMEBUFFER,shadow?fb:null);g.viewport(0,0,shadow?size:c.width,shadow?size:c.height)
+ g.clearColor(.042,.032,.024,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+ g.useProgram(prog);g.uniform1f(u('layerStep'),2/leaves.length);g.uniform2f(u('view'),X,Y);g.uniform1f(u('t'),time);g.uniform1i(u('depthPass'),+shadow)
+ if(!shadow){g.uniform4f(u('breeze'),extraTime,energy,bendX,bendY);g.uniform1fv(u('fronts[0]'),fronts);g.uniform1f(u('twitch'),twist);g.uniform1i(u('shadows'),1);g.uniform4fv(u('seasons'),weights)}
+ g.drawElementsInstanced(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0,leaves.length)
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>

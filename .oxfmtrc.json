@@ -2,6 +2,7 @@
 	"useTabs": true,
 	"ignorePatterns": [
 		"**/gallery/**",
+		"apps/web/src/experiments/*.html",
 		"**/archive/**",
 		"**/dist/**",
 		"**/.astro/**",

@@ -1,0 +1,23 @@
+---
+import "@caelinsutch/ui/theme.css";
+import { experiments } from "../../experiments/catalog";
+import leaves from "../../experiments/leaves.html?raw";
+import microclimate from "../../experiments/microclimate.html?raw";
+
+export const prerender = true;
+export function getStaticPaths() {
+	return experiments.map(({ slug, title }) => ({ params: { slug }, props: { title } }));
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{Astro.props.title}</title>
+	</head>
+	<body>
+		<Fragment set:html={Astro.params.slug === "leaves" ? leaves : microclimate} />
+	</body>
+</html>
