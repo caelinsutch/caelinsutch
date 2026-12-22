@@ -16,6 +16,19 @@ export function mountExperiments(gallery: HTMLElement) {
 	let closing = false;
 	let timeout = 0;
 	let transition: Animation | undefined;
+	let buttonFade: Animation | undefined;
+	const fadeCloseButton = (hide: boolean) => {
+		const opacity = hide ? getComputedStyle(dismiss).opacity : "0";
+		buttonFade?.cancel();
+		if (motion.matches) {
+			buttonFade = dismiss.animate([{ opacity }, { opacity: hide ? "0" : "1" }], {
+				duration: hide ? 110 : 260,
+				delay: hide ? 0 : 400,
+				easing: hide ? "ease-out" : "ease-in-out",
+				fill: hide ? "forwards" : "backwards",
+			});
+		}
+	};
 
 	const playback = () => {
 		for (const video of visible) {
@@ -66,6 +79,9 @@ export function mountExperiments(gallery: HTMLElement) {
 	// Keep media and WebGL at their final layout size. Scale uniformly and
 	// reveal the crop independently so a change of aspect ratio never stretches the image.
 	const morph = (reverse: boolean) => {
+		if (!reverse) {
+			fadeCloseButton(false);
+		}
 		const thumb = source.getBoundingClientRect();
 		const full = dialog.getBoundingClientRect();
 		const dx = thumb.left + thumb.width / 2 - full.left - full.width / 2;
@@ -96,6 +112,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			return;
 		}
 		closing = true;
+		fadeCloseButton(true);
 		clearTimeout(timeout);
 		status.textContent = "";
 		dialog.classList.add("closing");
@@ -108,6 +125,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		}
 		transition.onfinish = () => {
 			dialog.close();
+			buttonFade?.cancel();
 			transition?.cancel();
 			transition = undefined;
 			source.removeAttribute("data-lightbox-source");
@@ -285,6 +303,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		clearTimeout(timeout);
 		transition?.cancel();
 		dialog.close();
+		buttonFade?.cancel();
 		source?.removeAttribute("data-lightbox-source");
 		if (source?.isConnected) {
 			source.focus({ preventScroll: true });

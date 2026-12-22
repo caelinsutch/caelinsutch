@@ -116,13 +116,6 @@ html:has(#lightbox[open]) {
 			opacity: 0;
 		}
 	}
-	#lightbox[open] .lightbox-close {
-		animation: appear 180ms 340ms backwards;
-	}
-	#lightbox[open].closing .lightbox-close {
-		animation: none;
-		opacity: 0;
-	}
 }
 .experiment-stage iframe {
 	border: 0;
