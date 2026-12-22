@@ -1,4 +1,11 @@
-export function createLeaderboard({ minimumMs, allowDownloads = false }) {
+export function createLeaderboard({ minimumMs, maxPlates, allowDownloads = false }) {
+	const byPlates = maxPlates !== undefined;
+	const select = byPlates
+		? "SELECT id,name,plates,RANK() OVER (ORDER BY plates DESC) AS rank FROM scores ORDER BY plates DESC,id LIMIT 100"
+		: "SELECT id,name,ms FROM scores ORDER BY ms,id LIMIT 100";
+	const insert = byPlates
+		? "INSERT INTO scores(submission,name,plates) VALUES(?,?,?) ON CONFLICT(submission) DO NOTHING"
+		: "INSERT INTO scores(submission,name,ms) VALUES(?,?,?) ON CONFLICT(submission) DO NOTHING";
 	return {
 		async fetch(request, env) {
 			const url = new URL(request.url);
@@ -18,7 +25,7 @@ export function createLeaderboard({ minimumMs, allowDownloads = false }) {
 				}
 			}
 			const reply = (data, status = 200) => Response.json(data, { status, headers });
-			const top = env.DB.prepare("SELECT id,name,ms FROM scores ORDER BY ms,id LIMIT 100");
+			const top = env.DB.prepare(select);
 			if (request.method === "GET") {
 				return reply({ rows: (await top.all()).results });
 			}
@@ -34,12 +41,13 @@ export function createLeaderboard({ minimumMs, allowDownloads = false }) {
 			) {
 				return reply({}, 400);
 			}
-			const { name, ms, submission } = (await request.json().catch(() => null)) ?? {};
+			const { name, ms, plates, submission } = (await request.json().catch(() => null)) ?? {};
+			const score = byPlates ? plates : ms;
 			if (
 				typeof name !== "string" ||
 				!/^[A-Z]{3}$/.test(name) ||
-				!Number.isSafeInteger(ms) ||
-				ms < minimumMs ||
+				!Number.isSafeInteger(score) ||
+				(byPlates ? score < 1 || score > maxPlates : score < minimumMs) ||
 				typeof submission !== "string" ||
 				!/^[a-f0-9-]{36}$/.test(submission)
 			) {
@@ -52,9 +60,7 @@ export function createLeaderboard({ minimumMs, allowDownloads = false }) {
 				return reply({}, 429);
 			}
 			const [, saved, leaders] = await env.DB.batch([
-				env.DB.prepare(
-					"INSERT INTO scores(submission,name,ms) VALUES(?,?,?) ON CONFLICT(submission) DO NOTHING",
-				).bind(submission, name, ms),
+				env.DB.prepare(insert).bind(submission, name, score),
 				env.DB.prepare("SELECT id FROM scores WHERE submission=?").bind(submission),
 				top,
 			]);

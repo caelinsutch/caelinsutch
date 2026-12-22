@@ -1,5 +1,11 @@
 # Development
 
+## Short Stack for Mac
+
+Run `bun run preview:short-stack` for local testing or
+`bun run release:short-stack` to publish the notarized Mac download to
+caelinsutch.com/short-stack/download. See [setup and release details](apps/short-stack/README.md).
+
 ## Dust Off
 
 `apps/dust-off` serves the game and its same-origin `/api/scores` endpoint. The homepage links

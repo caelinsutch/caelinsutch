@@ -1,0 +1,43 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"account_id": "e53abdd75e2996c50cd77fa84166a6b3",
+	"name": "short-stack-arcade",
+	"main": "worker.js",
+	"compatibility_date": "2026-06-01",
+	"workers_dev": false,
+	"routes": [
+		{
+			"pattern": "caelinsutch.com/short-stack/download",
+			"zone_name": "caelinsutch.com",
+		},
+		{
+			"pattern": "caelinsutch.com/short-stack/api/scores",
+			"zone_name": "caelinsutch.com",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "RELEASES",
+			"bucket_name": "caelinsutch-short-stack-releases",
+		},
+	],
+	"vars": {
+		"RELEASE_KEY": "preview.dmg",
+	},
+	"ratelimits": [
+		{
+			"name": "SUBMISSIONS",
+			"namespace_id": "7639422",
+			"simple": {
+				"limit": 15,
+				"period": 60,
+			},
+		},
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "short-stack-arcade-scores",
+		},
+	],
+}

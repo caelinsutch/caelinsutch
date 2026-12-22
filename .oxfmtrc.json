@@ -5,6 +5,7 @@
 		"paper-browser/**",
 		"apps/web/src/experiments/*.html",
 		"apps/dust-off/public/index.html",
+		"apps/short-stack/game/**",
 		"**/archive/**",
 		"**/dist/**",
 		"**/.astro/**",

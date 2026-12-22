@@ -15,6 +15,20 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
+.experiment-card[download] {
+	position: relative;
+}
+.experiment-card .mac-download {
+	position: absolute;
+	right: var(--spacing-3);
+	bottom: var(--spacing-3);
+	width: auto;
+	padding: var(--spacing-2) var(--spacing-3);
+	border-radius: var(--radius-24);
+	background: var(--background-dark);
+	color: var(--text-on-dark);
+	font-size: var(--text-label-compact);
+}
 .experiment-card > span {
 	width: 100%;
 }

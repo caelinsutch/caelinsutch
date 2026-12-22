@@ -206,13 +206,15 @@ export function mountExperiments(gallery: HTMLElement) {
 			stage.append(frame);
 		};
 	};
+	for (const video of previews) {
+		observer.observe(video);
+	}
 	for (const button of gallery.querySelectorAll<HTMLButtonElement>("[data-experiment]")) {
 		const video = button.querySelector("video");
 		const slug = button.dataset.experiment;
 		if (!video || !slug) {
 			continue;
 		}
-		observer.observe(video);
 		button.onclick = () => open(video, slug, button.getAttribute("aria-label") || slug);
 	}
 	const zoom = (event: MouseEvent) => {

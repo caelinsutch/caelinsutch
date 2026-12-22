@@ -1,0 +1,12 @@
+{
+	"name": "@caelinsutch/mac-release",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./download": "./download.js",
+		"./publish": "./publish.js"
+	},
+	"scripts": {
+		"lint": "oxlint -c ../../oxlint.config.ts ."
+	}
+}

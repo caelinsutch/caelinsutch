@@ -1,0 +1,21 @@
+{
+	"name": "@caelinsutch/short-stack",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"configure": "node configure.js && oxfmt --write wrangler.jsonc",
+		"dev": "wrangler dev --port 8788",
+		"preview:mac": "mac/preview.sh",
+		"deploy": "node publish.js --release",
+		"build": "wrangler deploy --dry-run --outdir dist",
+		"test": "node --test",
+		"lint": "oxlint -c ../../oxlint.config.ts ."
+	},
+	"dependencies": {
+		"@caelinsutch/arcade": "workspace:*",
+		"@caelinsutch/mac-release": "workspace:*"
+	},
+	"devDependencies": {
+		"wrangler": "catalog:tooling"
+	}
+}

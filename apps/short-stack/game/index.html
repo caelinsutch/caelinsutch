@@ -1,0 +1,400 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Short Stack • Dinner service</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#bfe7db;color:#142f44;font:600 16px Avenir Next,sans-serif;text-align:center;overflow:hidden}
+main{height:100dvh;background:linear-gradient(#fff5 2px,transparent 2px),linear-gradient(90deg,#fff5 2px,transparent 2px);background-size:72px 72px;position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 4vw}
+header{position:absolute;top:20px;width:100%;pointer-events:none}
+b,h1{font:bold italic clamp(30px,5vw,78px)/1 Georgia;letter-spacing:-.075em;color:#d93824;text-shadow:2px 3px #fffce9;margin:0}
+strong{font-size:clamp(18px,2.5vw,36px);letter-spacing:-.04em}
+section{position:absolute;top:38%;width:100%;transform:translateY(-50%);pointer-events:none}
+h1{font-size:min(11vw,15vh);-webkit-text-stroke:1px #be311f;text-shadow:2px 4px #fffae7,4px 6px #142f44}
+p{margin:22px auto 16px;max-width:90%;font-size:clamp(15px,2.2vh,22px)}
+button{font:inherit;color:inherit;background:#ffe481;border:2px solid;border-radius:50px;padding:10px 28px;box-shadow:0 4px;cursor:pointer;pointer-events:auto}
+button:active{transform:translateY(3px);box-shadow:0 1px}
+header{justify-content:flex-end}header b{margin-right:auto}
+section.calibration{top:38%}.calibration h1{font-size:min(10vw,10vh)}
+progress{display:block;margin:22px auto;width:min(280px,60vw);height:12px;appearance:none;border:2px solid #142f44;border-radius:8px;overflow:hidden;background:#fffce9}progress::-webkit-progress-bar{background:#fffce9}progress::-webkit-progress-value{background:#168571}progress[hidden]{display:none}
+section.result{top:28%}.result h1{font-size:min(10vw,10vh)}
+main:has(.result:not([hidden])) canvas{opacity:.22}section.result{background:#bfe7dbed;padding:12px 0 18px}
+@media(max-height:500px){section{top:30%}p{margin:10px auto}h1{font-size:10vh}}
+header{gap:20px}
+header button{background:#fffce9;font-size:14px;padding:8px 17px;box-shadow:0 3px}
+dialog{color:inherit;background:#fffce9;border:3px solid;border-radius:22px;width:min(420px,92vw);padding:26px;box-shadow:5px 6px}
+dialog::backdrop{background:#142f4466;backdrop-filter:blur(4px)}
+h2{font:bold italic 40px/1 Georgia;letter-spacing:-.06em;color:#d93824;margin:0 0 8px}
+#rows{max-height:38dvh;overflow:auto;margin:18px 0;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:40px 1fr auto;text-align:left;padding:9px;border-top:1px dashed #142f4466}
+.mine{background:#ffe481}
+form{margin-top:18px}
+input{font:inherit;text-align:center;width:85px;padding:10px;border:2px solid;border-radius:12px;color:inherit;text-transform:uppercase}
+#notice{display:block;margin:10px 0}
+@media(max-width:650px){header{gap:10px}header b{display:none}header button{margin-left:auto}section{top:35%}h1{font-size:14vw}p{max-width:320px}}
+@media(max-height:550px){section{top:34%}h1{font-size:10vh}p{margin:6px auto}#start{padding:5px 18px}}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<main>
+<canvas></canvas>
+<header><b>Short Stack</b><strong id=score hidden>0 / 12</strong><button id=leaders>Leaderboard</button></header>
+<section><h1>Short Stack</h1><p>Catch 12 plates and hold steady for two seconds.</p><progress hidden max="1" value="0" aria-label="Calibration"></progress><button id=start disabled>Start service</button> <button id=post hidden>Post score</button></section>
+</main>
+<dialog aria-labelledby="boardTitle">
+<h2 id=boardTitle>Leaderboard</h2>
+<div id=summary>Tallest stacks</div>
+<form hidden><input aria-label="Initials" placeholder="ABC" maxlength="3" required pattern="[A-Za-z]{3}" autocomplete="off"> <button>Post score</button></form>
+<span role=status id=notice></span>
+<div id=rows></div>
+<button id=close>Back to game</button>
+</dialog>
+<script defer src="client.js"></script>
+<script src="planck.min.js"></script>
+<script>
+window.onerror=(msg,url,line)=>{window.lastError=String(msg)+" "+line}
+const $=s=>document.querySelector(s), canvas=$('canvas'), g=canvas.getContext('2d'), panel=$('section')
+const ink='#142f44',red='#d93824',white='#fffce9',yellow='#ffe481',blue='#2461a0'
+let scale,W,state='intro',sensor=false,raw=0,base=0,sign=1,lastSignal=0,ac
+let t=0,shards=[]
+const clamp=(a,b=1)=>Math.max(-b,Math.min(b,a))
+function resize(){
+ const d=devicePixelRatio
+ canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d
+ scale=Math.min(canvas.height/760,canvas.width/600);W=canvas.width/scale
+ g.setTransform(scale,0,0,scale,canvas.width/2,canvas.height-760*scale)
+}
+onresize=resize;resize()
+let warmup=0,gravity=1,forceG=1,travel=0,verticalSpeed=0,recoil=0
+const meter=$('progress')
+let samples=[],readyAt=0
+function beginCalibration(){
+ state='calibrating'
+ $('#post').hidden=$('#leaders').hidden=$('#score').hidden=true
+ panel.className='calibration';panel.hidden=false
+ $('#start').hidden=true;meter.hidden=false;meter.value=0
+ $('h1').textContent='Hold level'
+ $('p').textContent='Keep your MacBook still for one second.'
+ samples=[];readyAt=0
+}
+function measure(now){
+ if(state!=='calibrating')return
+ const moved=samples.some(s=>Math.abs(s.angle-raw)>.04||Math.abs(s.force-forceG)>.085)
+ if(moved||!sensor||Math.abs(forceG-1)>.12||(!readyAt&&now-(samples.at(-1)?.time??now)>250)){
+  beginCalibration()
+  $('p').textContent=sensor?'Movement detected. Hold still to try again.':'Waiting for the accelerometer to reconnect…'
+  return
+ }
+ if(readyAt){
+  if(now>=readyAt){
+   startRound()
+  }
+  return
+ }
+ samples.push({angle:raw,force:forceG,time:now})
+ meter.value=Math.min(1,(now-samples[0].time)/1000)
+ if(meter.value<1){
+  if(meter.value>.25)$('p').textContent='Keep your MacBook still for one second.'
+  return
+ }
+ base=samples.reduce((sum,s)=>sum+s.angle,0)/samples.length
+ gravity=samples.reduce((sum,s)=>sum+s.force,0)/samples.length
+ warmup=12;readyAt=now+600
+ $('h1').textContent='Ready!'
+ $('p').textContent='Level set. Get ready to catch.'
+}
+function updateAvailability(){
+ $('#start').disabled=!sensor
+ if(state==='pause')$('p').textContent=sensor?'The plates can wait.':'Waiting for the accelerometer to reconnect…'
+ if(state==='intro')$('p').textContent=sensor?'Tilt your MacBook to catch 12 plates. Hold steady for two seconds.':'Waiting for a compatible MacBook accelerometer…'
+}
+updateAvailability()
+function receiveMotion(e){
+  const [angle,gForce]=e.data.split(' ').map(Number)
+  if(!Number.isFinite(angle)||!Number.isFinite(gForce))return
+  raw=angle;forceG=gForce;lastSignal=performance.now()
+  if(!sensor){sensor=true;warmup=0;updateAvailability();if(state==='calibrating')beginCalibration()}
+  measure(lastSignal)
+  if(warmup<12){gravity+=(1+clamp(forceG-1,.02)-gravity)/(++warmup)}
+}
+function tone(freq,duration=.35,volume=.055){
+ if(!ac)return
+ for(let mult of [1,2.71]){
+  let o=ac.createOscillator(),a=ac.createGain()
+  o.frequency.value=freq*mult;a.gain.value=volume/mult
+  a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+duration)
+  o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+duration)
+ }
+}
+function show(title,msg,action){
+ panel.className='result';panel.hidden=false;$('h1').textContent=title;$('p').textContent=msg;$('#start').textContent=action
+}
+function toggle(){
+ if(state==='crash'||state==='calibrating'||$('dialog').open)return
+ if(state==='play'){state='pause';show('On break','The plates can wait.','Resume');return}
+ if(!sensor||performance.now()-lastSignal>600)return
+ if(!ac && window.AudioContext)ac=new AudioContext()
+ ac?.resume()
+ if(state==='pause'){state='play';panel.hidden=true;return}
+ beginCalibration()
+ window.dispatchEvent(new Event('newround'))
+}
+function startRound(){
+  meter.hidden=true;$("#start").hidden=false
+  $('#leaders').hidden=false
+  reset()
+  $('#score').textContent='0 / 12'
+ state='play';panel.hidden=true
+ document.activeElement.blur()
+ $('#score').hidden=false
+}
+function finish(){
+ $('#post').hidden=true
+ window.dispatchEvent(new CustomEvent('finish',{detail:points}))
+}
+$('#post').onclick=finish
+$('#start').onclick=toggle
+$('#leaders').onclick=()=>{
+ if(state==='play')toggle()
+ if(state!=='crash')$('dialog').showModal()
+}
+onkeydown=e=>{
+ if($('dialog').open)return
+ if(e.repeat)return
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
+ if(sensor&&e.code==='KeyC'&&state==='play'){base=raw;gravity=forceG}
+ if(sensor&&e.code==='KeyR')sign*=-1
+}
+onblur=()=>{
+ if(state==='play')toggle()
+ if(state==='calibrating'){
+  state='intro';meter.hidden=true;$('#start').hidden=$('#leaders').hidden=false
+  panel.className='';$('h1').textContent='Short Stack';$('#start').textContent='Start service'
+  plates=[];shards=[];drop=null;updateAvailability()
+ }
+}
+const {World,Vec2,Box,Polygon}=planck
+const unit=60, rad=Math.PI/180, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let world,tray,floor,plates=[],drop,lean=0,bob=0,lift=0,settle=0,delay=0,elapsed=0
+let danger=0,side=0,points=0,broken=0,after=0,reason='',lastChime=0
+const V=(x,y)=>Vec2(x/unit,y/unit)
+function targetAngle(){
+ return sensor?clamp((raw-base)*sign,30*rad):0
+}
+function moveHand(dt){
+ const delta=sensor?forceG-gravity:0
+ if(sensor&&Math.abs(delta)<.018)gravity+=delta*dt*.75
+ const input=clamp(delta-clamp(delta,.005),.55)
+ const accel=
+   -input*7900-4.6*verticalSpeed-6*travel
+ verticalSpeed=clamp(verticalSpeed+dt*accel,430)
+ travel+=verticalSpeed*dt
+ if(travel>95||travel< -115){travel=Math.max(-115,Math.min(95,travel));verticalSpeed=0}
+ const span=travel>0?37:74
+ return span*Math.tanh(travel/span)
+}
+// Follow actual contacts, excluding plates that are still falling or already airborne.
+function supportedBodies(){
+ const bodies=[tray],seen=new Set(bodies)
+ for(const b of bodies){
+  for(let e=b.getContactList();e;e=e.next){
+   if(e.contact.isTouching()&&e.other.getUserData()&&!seen.has(e.other)){
+    seen.add(e.other);bodies.push(e.other)
+   }
+  }
+ }
+ return bodies
+}
+let lastRelease=-1,handVelocity=0,handPosition=0
+function moveStack(dt){
+ const height=moveHand(dt)
+ const speed=(height-handPosition)/dt
+ const unload=(speed-handVelocity)/dt
+ handVelocity=speed;handPosition=height
+ // A sudden dip or braking an upward lift unloads the rims.
+ // Let the upper plates separate more than the ones carrying the stack.
+ if(unload>350&&elapsed-lastRelease>.24){
+  const stack=supportedBodies().slice(1).sort((a,b)=>b.getPosition().y-a.getPosition().y)
+  if(stack.length){
+   const strength=Math.min(1,.38+(unload-350)/700)
+   for(const [i,b] of stack.entries()){
+    const kick=strength*(38+Math.min(42,i*13))
+    b.applyLinearImpulse(V(0,-kick*b.getMass()),b.getWorldCenter(),true)
+   }
+   lastRelease=elapsed
+  }
+ }
+ return height
+}
+function reset(){
+ lastRelease=-1;handVelocity=handPosition=0
+ world=new World(Vec2(0,11))
+ world.setAllowSleeping(false)
+ travel=verticalSpeed=recoil=bob=lift=settle=delay=elapsed=danger=points=broken=after=lastChime=0
+ plates=[];shards=[];lean=targetAngle()
+ tray=world.createKinematicBody({position:V(0,637),angle:lean})
+ tray.createFixture(Box(138/unit,6/unit,V(0,3),0),{friction:.008})
+ floor=world.createBody(V(0,732))
+ floor.createFixture(Box(60,36/unit))
+ world.on('begin-contact',c=>{
+  const a=c.getFixtureA().getBody(),b=c.getFixtureB().getBody()
+  if(a===floor||b===floor){
+   const p=(a===floor?b:a).getUserData()
+   if(p)p.hit=true
+   return
+  }
+  const first=a.getUserData(),second=b.getUserData()
+  if((!first||first.touched)&&(!second||second.touched)){
+   const impact=Math.abs(a.getLinearVelocity().y-b.getLinearVelocity().y)
+   if(impact>.32&&elapsed-lastChime>.028){
+    lastChime=elapsed
+    tone(760+58*Math.max(first?.i??0,second?.i??0),.16,Math.min(.037,.018*impact))
+   }
+  }
+  for(const body of [a,b]){
+   const p=body.getUserData()
+   if(!p||p.touched)continue
+   p.touched=true
+   lift+=Math.min(115,Math.max(0,(body.getLinearVelocity().y-tray.getLinearVelocity().y)*8))
+   tone(500*2**(p.i/12))
+  }
+ })
+ spawn()
+}
+function spawn(){
+ const i=plates.length
+ const px=i?(Math.random()*2-1)*(25+i*3):22
+ const body=world.createDynamicBody({position:V(px,-32),linearDamping:.075,angularDamping:.35,bullet:true})
+ // Wide lip and narrow foot leave the rim free to teeter on an edge.
+ body.createFixture(Polygon([V(-93,-11),V(93,-11),V(84,-3),V(46,11),V(-46,11),V(-84,-3)]),
+  {density:1,friction:.024,restitution:.085})
+ drop={body,i,touched:false,hit:false}
+ body.setUserData(drop);plates.push(drop)
+}
+function shatter(p){
+ const pos=p.body.getPosition(),vel=p.body.getLinearVelocity()
+ for(let i=0;i<18;i++){
+  const f=world.createDynamicBody({position:V(pos.x*unit+Math.random()*60-30,688-Math.random()*14),angle:Math.random()*6})
+  f.createFixture(Polygon([V(-7,-3),V(7,-1),V(-1,5)]),{density:.4,restitution:.45,friction:.55,filterGroupIndex:-1})
+  f.setLinearVelocity(Vec2(vel.x*.55+Math.random()*7-3.5,-1-Math.random()*5))
+  f.setAngularVelocity(Math.random()*32-16);shards.push(f)
+ }
+ world.destroyBody(p.body)
+ for(let i=0;i<6;i++)tone(200+Math.random()*1400,.12+Math.random()*.32)
+ broken++
+ if(state==='play'){
+  state='crash';reason=p.touched?'A plate hit the floor.':'That one fell clear.'
+ }
+}
+function update(dt){
+ elapsed+=dt
+ const target=targetAngle()
+ // Drive the actual contact surface at the sensor angle. Its pivot stays fixed in x.
+ tray.setAngularVelocity(clamp((target-tray.getAngle())/dt,3.6))
+ lift+=(-190*recoil-12*lift)*dt
+ recoil+=lift*dt
+ const height=moveStack(dt)+recoil
+ tray.setLinearVelocity(V(0,(height-bob)/dt))
+ world.step(dt,32,14)
+ lean=tray.getAngle();bob=tray.getPosition().y*unit-637
+ danger=0
+ for(const p of plates){
+  if(p.hit)continue
+  const {x,y}=p.body.getPosition()
+  if(p.touched&&Math.abs(x*unit)>danger*128){danger=Math.abs(x*unit)/128;side=Math.sign(x)}
+  if((y*unit>800||Math.abs(x)>50))p.hit=true
+  if(p.hit)continue
+  if(p===drop&&p.touched){drop=null;delay=.68}
+ }
+ for(const p of plates)if(p.hit)shatter(p)
+ plates=plates.filter(p=>!p.hit)
+ if(state==='crash'){
+  after+=dt
+  if(after>1.65&&(!plates.some(p=>p.body.getLinearVelocity().length()>1)||after>5)){state='lost';show('Smash!',reason+' You stacked '+points+(points===1?' plate.':' plates.'),'Try again');$('#post').hidden=points===0}
+  return
+ }
+ if(drop)return
+ // Count only plates connected by real contacts to the tray.
+ if(supportedBodies().length-1!==plates.length){settle=0;return}
+ points=plates.length
+ $('#score').textContent=points+' / 12'
+ if(points===12){
+  settle+=dt
+  if(settle>=2){state='won';tone(880);show('Order up!','All 12 plates held steady.','Play again')
+   finish()}
+ }else if((delay-=dt)<=0)spawn()
+}
+function path(d,fill,stroke=ink,w=3){
+ let p=new Path2D(d)
+ if(fill){g.fillStyle=fill;g.fill(p)}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}
+}
+function oval(x,y,a,b,c,s=ink,w=3){
+ g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fillStyle=c;g.fill()
+ if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke()}
+}
+function plate(x,y,i){
+ g.save();g.translate(x,y)
+ let c=[blue,red,'#168571',blue,'#e49e24'][i%5]
+ path('M-94 0 Q-85 14 -49 19 L-45 24 Q0 29 45 24 L49 19 Q85 14 94 0Z',white)
+ path('M-82 8 Q0 28 82 8',null,c,4)
+ oval(0,0,94,13,white);oval(0,0,85,9,white,c,2);oval(0,2,58,6,'#dde8df',c,1.6)
+ for(let a of [-73,73])oval(a,0,4,3,c,null)
+ g.restore()
+}
+function draw(){
+ g.clearRect(-W/2,-2000,W,3000);g.lineJoin='round'
+ for(let row=0;row<2;row++)for(let i=-Math.ceil(W/64);i<=W/64;i++){
+  g.fillStyle=(i+row)%2?red:white;g.fillRect(i*32,696+row*32,32.5,32.5)
+ }
+ g.save();g.translate(0,637+bob);g.rotate(lean*.38)
+ path('M-180 254 L-68 55 L-7 78 L-80 254Z',ink)
+ path('M-72 41 L-1 62 L-13 93 L-87 67Z',white)
+ oval(-63,62,5,5,yellow)
+ path('M-64 43 Q-46 5 -22 2 L-7 3 L-19 21 Q1 27 41 5 Q55 -3 61 6 Q63 16 37 32 L5 55 L-9 63Z',white)
+ path('M-33 30 Q-12 15 6 26 L29 14 Q44 9 43 21 L18 40',white)
+ g.rotate(lean*.62)
+ path('M-139 -2 L-128 9 Q0 17 128 9 L139 -2Z',danger>.73?red:yellow)
+ oval(0,-3,139,10,white)
+ if(state==='calibrating'){g.restore();return}
+ if(state==='intro'){
+  for(let i=0;i<4;i++)plate(Math.sin(i*2+(reduced?0:t))*12,-27-24*i,i)
+ }
+ g.restore()
+ if(drop&&!drop.touched&&state==='play'){
+  const dx=drop.body.getPosition().x*unit,dy=drop.body.getPosition().y*unit
+  g.setLineDash([5,10]);path('M'+dx+' '+(dy+24)+' V'+(610+bob-points*24),null,'#142f4450',2);g.setLineDash([])
+ }
+ for(const p of plates){
+  const pos=p.body.getPosition()
+  g.save();g.translate(pos.x*unit,pos.y*unit);g.rotate(p.body.getAngle());plate(0,-11,p.i);g.restore()
+ }
+ for(const f of shards){
+  const pos=f.getPosition()
+  g.save();g.translate(pos.x*unit,pos.y*unit);g.rotate(f.getAngle())
+  path('M-7 -3 L7 -1 -1 5Z',white,ink,1);g.restore()
+ }
+ if(state==='play'&&(points===12||danger>.72)){
+  g.fillStyle=danger>.72?red:ink;g.font='bold 21px Avenir Next, sans-serif';g.textAlign='center'
+  g.fillText(danger>.72?(side>0?'← Tilt left':'Tilt right →'):'Hold steady…',0,110)
+ }
+ $('b').hidden=state==='intro'||state==='calibrating'
+}
+let prev=performance.now(),remaining=0
+function frame(now){
+ let dt=Math.min(.05,(now-prev)/1000);prev=now;t+=dt
+ if(sensor&&now-lastSignal>600){
+  sensor=false
+  if(state==='calibrating')measure(now)
+  if(state==='play')toggle()
+  updateAvailability()
+ }
+ if(state==='intro'||state==='calibrating')lean=0
+ remaining+=dt
+ while(remaining>=1/120){
+  if(state==='intro'||state==='calibrating')bob=0
+  if(state==='play'||state==='crash')update(1/120)
+  remaining-=1/120
+ }
+ draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>

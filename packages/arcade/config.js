@@ -28,14 +28,29 @@ export function workerConfig(game) {
 		account_id: "e53abdd75e2996c50cd77fa84166a6b3",
 		name: game.worker,
 		main: "worker.js",
-		build: game.build ?? {
-			command: "bun build client.js --target browser --minify --outdir public/generated",
-			watch_dir: ["client.js", "../../packages/arcade/client.js"],
-		},
+		...(game.bucket
+			? null
+			: {
+					build: game.build ?? {
+						command: "bun build client.js --target browser --minify --outdir public/generated",
+						watch_dir: ["client.js", "../../packages/arcade/client.js"],
+					},
+				}),
 		compatibility_date: "2026-06-01",
-		workers_dev: true,
-		routes: [{ pattern: game.domain, custom_domain: true }],
-		assets: { directory: "./public" },
+		workers_dev: !game.bucket,
+		routes: game.bucket
+			? ["/download", "/api/scores"].map((suffix) => ({
+					pattern: game.domain + "/" + game.slug + suffix,
+					zone_name: game.domain,
+				}))
+			: [{ pattern: game.domain, custom_domain: true }],
+		...(game.bucket
+			? {
+					r2_buckets: [{ binding: "RELEASES", bucket_name: game.bucket }],
+					vars: { RELEASE_KEY: "preview.dmg" },
+				}
+			: null),
+		...(game.bucket ? null : { assets: { directory: "./public" } }),
 		ratelimits: [
 			{
 				name: "SUBMISSIONS",
@@ -46,3 +61,15 @@ export function workerConfig(game) {
 		d1_databases: [{ binding: "DB", ...game.database }],
 	};
 }
+
+export const shortStack = {
+	slug: "short-stack",
+	title: "Short Stack",
+	domain: "caelinsutch.com",
+	maxPlates: 12,
+	worker: "short-stack-arcade",
+	bucket: "caelinsutch-short-stack-releases",
+	allowDownloads: true,
+	database: { database_name: "short-stack-arcade-scores" },
+	rateLimitNamespace: "7639422",
+};

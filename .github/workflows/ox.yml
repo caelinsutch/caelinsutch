@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       packages: ${{ steps.find.outputs.packages }}
+      short_stack: ${{ steps.find.outputs.short_stack }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +41,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           TARGET_PACKAGE: ${{ inputs.directory }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            if [[ "$BASE_SHA" =~ ^0+$ ]] || ! git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- apps/short-stack packages/arcade packages/mac-release; then
+              echo "short_stack=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
           packages=$(node tools/deploy-matrix.mjs)
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then
@@ -94,3 +100,38 @@ jobs:
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing Production account ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing Production API token}"
           ${{ matrix.manager }} run deploy:publish
+
+  short-stack:
+    name: Notarize and publish Short Stack
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.outputs.short_stack == 'true' && vars.SHORT_STACK_RELEASES == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: Production
+    concurrency:
+      group: production-short-stack
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.1
+      - run: bun install --frozen-lockfile
+        env:
+          HUSKY: "0"
+      - name: Sign, notarize and release the Mac app
+        env:
+          PROFILE: ShortStack
+          DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash packages/mac-release/ci.sh bun run release:short-stack

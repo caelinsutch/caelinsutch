@@ -6,17 +6,27 @@ export function ExperimentGallery() {
 		<div className="experiment-gallery">
 			{experiments.map((experiment) => {
 				const { slug, title } = experiment;
+				const download = "download" in experiment ? experiment.download : undefined;
 				const href = "href" in experiment ? experiment.href : undefined;
 				return (
 					<Button
 						key={slug}
-						aria-label={title}
+						aria-label={download ? title + " — Download for Mac" : title}
 						variant="tertiary"
 						className="experiment-card"
 						{...(href
 							? {
 									nativeButton: false,
-									render: <a role="link" href={href} target="_blank" rel="noreferrer" />,
+									render: download ? (
+										<a
+											role="link"
+											href={href}
+											download={download}
+											title="Apple silicon MacBook · macOS 13 or later"
+										/>
+									) : (
+										<a role="link" href={href} target="_blank" rel="noreferrer" />
+									),
 								}
 							: {
 									"aria-haspopup": "dialog" as const,
@@ -31,7 +41,7 @@ export function ExperimentGallery() {
 							borderRadius: "var(--radius-16)",
 						}}
 					>
-						{href ? (
+						{href && !download ? (
 							<img alt="" loading="lazy" src={`/experiments/${slug}.jpg`} />
 						) : (
 							<video
@@ -44,6 +54,7 @@ export function ExperimentGallery() {
 								src={`/experiments/${slug}.mp4`}
 							/>
 						)}
+						{download && <span className="mac-download">↓ Download for Mac</span>}
 					</Button>
 				);
 			})}

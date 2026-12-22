@@ -59,6 +59,8 @@
 		"lint:fix": "turbo run lint:fix",
 		"format": "turbo run format",
 		"deploy": "bun run --cwd apps/web deploy",
+		"release:short-stack": "bun run --cwd apps/short-stack deploy",
+		"preview:short-stack": "bun run --cwd apps/short-stack preview:mac",
 		"deploy:dust-off": "bun run --cwd apps/dust-off deploy",
 		"deploy:ui": "bun run --cwd packages/ui deploy",
 		"format:check": "turbo run format:check",

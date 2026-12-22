@@ -23,6 +23,16 @@
         "wrangler": "catalog:tooling",
       },
     },
+    "apps/short-stack": {
+      "name": "@caelinsutch/short-stack",
+      "dependencies": {
+        "@caelinsutch/arcade": "workspace:*",
+        "@caelinsutch/mac-release": "workspace:*",
+      },
+      "devDependencies": {
+        "wrangler": "catalog:tooling",
+      },
+    },
     "apps/tools": {
       "name": "@caelinsutch/tools",
       "dependencies": {
@@ -71,6 +81,9 @@
       "dependencies": {
         "@tanstack/query-core": "catalog:web",
       },
+    },
+    "packages/mac-release": {
+      "name": "@caelinsutch/mac-release",
     },
     "packages/ui": {
       "name": "@caelinsutch/ui",
@@ -264,6 +277,10 @@
     "@caelinsutch/arcade": ["@caelinsutch/arcade@workspace:packages/arcade"],
 
     "@caelinsutch/dust-off": ["@caelinsutch/dust-off@workspace:apps/dust-off"],
+
+    "@caelinsutch/mac-release": ["@caelinsutch/mac-release@workspace:packages/mac-release"],
+
+    "@caelinsutch/short-stack": ["@caelinsutch/short-stack@workspace:apps/short-stack"],
 
     "@caelinsutch/tools": ["@caelinsutch/tools@workspace:apps/tools"],
 
