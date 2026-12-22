@@ -52,8 +52,7 @@ const projects: Array<Project> = [
 		id: "america",
 		name: "America.gov",
 		url: "https://america.gov/",
-		description:
-			"One place to find federal benefits, get answers, and apply for a passport online.",
+		description: "One place to get anything you need from the federal government",
 		media: [
 			{ image: mobile, alt: "America.gov on a phone" },
 			{
