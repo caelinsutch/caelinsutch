@@ -10,7 +10,7 @@ export function ExperimentGallery() {
 					key={slug}
 					variant="tertiary"
 					aria-haspopup="dialog"
-					aria-controls="experiment-viewer"
+					aria-controls="lightbox"
 					data-experiment={slug}
 					style={{
 						padding: 0,
@@ -35,21 +35,20 @@ export function ExperimentGallery() {
 					</span>
 				</Button>
 			))}
-			<dialog id="experiment-viewer" aria-labelledby="experiment-name" data-theme="dark">
-				<div className="experiment-stage">
-					<div className="experiment-bar">
-						<span id="experiment-name" />
-						<Button
-							variant="tertiary"
-							aria-label="Close experiment"
-							size="md"
-							style={{ padding: 0, width: 44, background: "transparent", color: "inherit" }}
-						>
-							<Plus ssr size={23} style={{ transform: "rotate(45deg)" }} />
-						</Button>
-					</div>
-				</div>
+			<dialog id="lightbox" aria-labelledby="experiment-name">
+				<span id="experiment-name" className="sr-only" />
+				<div className="experiment-stage" data-theme="dark" />
 				<canvas aria-hidden="true" />
+				<span className="scene-status" role="status" />
+				<Button
+					variant="secondary"
+					className="lightbox-close"
+					aria-label="Close lightbox"
+					size="md"
+					style={{ padding: 0, width: 44, position: "absolute" }}
+				>
+					<Plus ssr size={22} style={{ transform: "rotate(45deg)" }} />
+				</Button>
 			</dialog>
 		</div>
 	);

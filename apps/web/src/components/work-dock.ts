@@ -114,22 +114,10 @@ export function mountWork(work: HTMLElement) {
 	void document.fonts.ready.then(measure);
 	toggle.addEventListener("click", expand, { signal });
 	dismiss.addEventListener("click", close, { signal });
-	projects.forEach(({ section }, index) => {
-		for (const image of section.querySelectorAll("img")) {
-			image.addEventListener(
-				"click",
-				() => {
-					show(index);
-					expand();
-				},
-				{ signal },
-			);
-		}
-	});
 	document.addEventListener(
 		"click",
 		(event) => {
-			if (!event.composedPath().includes(work) && !event.composedPath().includes(dock)) {
+			if (!event.composedPath().includes(dock)) {
 				close();
 			}
 		},

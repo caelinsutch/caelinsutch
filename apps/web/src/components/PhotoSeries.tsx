@@ -65,6 +65,8 @@ export function PhotoSeries() {
 							key={alt}
 							variant="tertiary"
 							className="slide"
+							aria-haspopup="dialog"
+							aria-controls="lightbox"
 							style={{
 								padding: 0,
 								height: "calc(var(--slide-width) * 1.5)",

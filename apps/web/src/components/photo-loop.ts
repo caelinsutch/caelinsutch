@@ -93,16 +93,6 @@ export function mountLoop(rail: HTMLElement) {
 		{ signal },
 	);
 	rail.addEventListener("pointerdown", stop, { signal });
-	for (const slide of slides) {
-		slide.addEventListener(
-			"click",
-			() => {
-				const distance = Number(slide.style.order) - radius;
-				move(current + (distance || 1));
-			},
-			{ signal },
-		);
-	}
 	rail.addEventListener(
 		"keydown",
 		(event) => {

@@ -192,6 +192,23 @@ export function Work() {
 									decoding="async"
 								/>
 							))}
+							<Button
+								variant="tertiary"
+								className="zoom"
+								aria-label={`Enlarge ${alt}`}
+								aria-haspopup="dialog"
+								aria-controls="lightbox"
+								style={{
+									position: "absolute",
+									inset: 0,
+									width: "100%",
+									height: "100%",
+									background: "transparent",
+									borderRadius: "inherit",
+									cursor: "zoom-in",
+									outlineOffset: -4,
+								}}
+							/>
 						</figure>
 					))}
 				</article>

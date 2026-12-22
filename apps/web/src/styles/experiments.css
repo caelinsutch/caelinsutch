@@ -20,8 +20,7 @@
 	background: var(--surface-muted);
 	object-fit: cover;
 }
-.experiment-title,
-.experiment-bar {
+.experiment-title {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -34,15 +33,15 @@
 .experiment-gallery button:is(:hover, :focus-visible) svg {
 	color: var(--caelin-orange);
 }
-html:has(#experiment-viewer[open]) {
+html:has(#lightbox[open]) {
 	overflow: hidden;
 }
-#experiment-viewer {
+#lightbox {
 	--inset: clamp(8px, 2vw, 36px);
 	--w: calc(100vw - 2 * var(--inset));
 	--h: calc(100dvh - 2 * var(--inset));
 	position: fixed;
-	inset: var(--inset) auto auto var(--inset);
+	inset: calc((100dvh - var(--h)) / 2) auto auto calc((100vw - var(--w)) / 2);
 	width: var(--w);
 	height: var(--h);
 	max-width: none;
@@ -55,19 +54,81 @@ html:has(#experiment-viewer[open]) {
 	background: var(--background-primary);
 	color: var(--text-primary);
 }
-#experiment-viewer::backdrop {
-	background: color-mix(in srgb, var(--caelin-ink) 76%, transparent);
+#lightbox::backdrop {
+	background: color-mix(in srgb, var(--caelin-paper) 32%, transparent);
+	backdrop-filter: blur(20px);
+}
+@media (prefers-color-scheme: dark) {
+	#lightbox::backdrop {
+		background: color-mix(in srgb, var(--caelin-ink) 44%, transparent);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	#lightbox::backdrop {
+		transition: opacity 360ms;
+	}
+	@starting-style {
+		#lightbox[open]::backdrop {
+			opacity: 0;
+		}
+	}
+	#lightbox.closing::backdrop {
+		opacity: 0;
+	}
 }
 .experiment-stage {
 	position: absolute;
 	width: var(--w);
 	height: var(--h);
-	display: grid;
-	grid-template-rows: auto 1fr;
+
+	background: var(--background-primary);
+	color: var(--text-primary);
 }
-.experiment-bar {
-	padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) var(--spacing-4);
-	font-size: var(--text-label-m);
+#lightbox .lightbox-close {
+	top: var(--spacing-4);
+	right: var(--spacing-4);
+	z-index: 2;
+	color: var(--text-primary);
+	background: color-mix(in srgb, var(--background-tertiary) 76%, transparent);
+	backdrop-filter: blur(16px);
+}
+#lightbox .lightbox-close:hover {
+	background: var(--background-secondary);
+}
+@media (prefers-color-scheme: dark) {
+	#lightbox .lightbox-close {
+		--background-tertiary: var(--caelin-ink);
+		--background-secondary: var(--neutral-800);
+		color: var(--caelin-paper);
+	}
+}
+.scene-status:not(:empty) {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	translate: -50% -50%;
+	background: color-mix(in srgb, var(--caelin-ink) 72%, transparent);
+	color: var(--caelin-paper);
+	backdrop-filter: blur(12px);
+	padding: var(--spacing-3) var(--spacing-4);
+	font-size: var(--text-label-compact);
+	border-radius: var(--radius-24);
+	text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.scene-status:not(:empty) {
+		animation: appear 200ms 160ms backwards;
+	}
+	@keyframes appear {
+		from {
+			opacity: 0;
+		}
+	}
+	#lightbox[open] .lightbox-close {
+		animation: appear 240ms 180ms backwards;
+	}
+	#lightbox.closing .lightbox-close {
+		opacity: 0;
+	}
 }
 .experiment-stage iframe {
 	border: 0;
@@ -75,7 +136,7 @@ html:has(#experiment-viewer[open]) {
 	height: 100%;
 	min-height: 0;
 }
-#experiment-viewer canvas {
+#lightbox canvas {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -83,14 +144,39 @@ html:has(#experiment-viewer[open]) {
 	object-fit: cover;
 	pointer-events: none;
 }
-#experiment-viewer.ready canvas {
+#lightbox.ready canvas {
 	opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-	#experiment-viewer canvas {
+	#lightbox canvas {
 		transition: opacity 180ms;
 	}
-	#experiment-viewer.ready canvas {
-		transition: opacity 320ms 340ms;
+	#lightbox.ready canvas {
+		transition: opacity 320ms;
 	}
+}
+
+#lightbox.media {
+	--w: min(calc(100vw - 2 * var(--inset)), calc((100dvh - 2 * var(--inset)) * var(--ratio)));
+	--h: calc(var(--w) / var(--ratio));
+}
+#lightbox.media .experiment-stage,
+#lightbox.media canvas {
+	display: none;
+}
+#lightbox.media > :is(img, video, figure) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+#lightbox.media .campaign {
+	position: relative;
+	background: color-mix(in srgb, var(--neutral-50) 95%, var(--caelin-orange));
+}
+#lightbox.media .campaign picture img {
+	width: 100%;
+	height: 100%;
+}
+#lightbox.media .campaign > img {
+	object-fit: contain;
 }
