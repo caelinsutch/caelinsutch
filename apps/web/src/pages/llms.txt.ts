@@ -2,19 +2,20 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { projects } from "../components/Work";
 import { experiments } from "../experiments/catalog";
+import { profile } from "../profile";
 
 export const prerender = true;
 
-const origin = "https://caelinsutch.com";
+const { origin, name, intro, organization, organizationUrl, location } = profile;
 
 export const GET: APIRoute = async () => {
 	const posts = (await getCollection("blog")).sort(
 		(a, b) => b.data.date.getTime() - a.data.date.getTime(),
 	);
 	const lines = [
-		"# Caelin Sutch",
+		`# ${name}`,
 		"",
-		"> Caelin Sutch builds software at the National Design Studio in Washington, DC. This is his personal portfolio, with essays, selected work, interactive experiments, and photography.",
+		`> ${intro} [${organization}](${organizationUrl}) ${location}`,
 		"",
 		"## Selected work",
 		"",

@@ -12,7 +12,7 @@
 	},
 	"scripts": {
 		"build": "sh restore-fonts.sh && vite build && bun gallery.mjs",
-		"dev": "bun run build && vite preview",
+		"dev": "bun run build && PORTLESS_UNPRIVILEGED=1 portless ui.caelinsutch vite preview",
 		"preview": "vite preview",
 		"test": "tsc --noEmit",
 		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",

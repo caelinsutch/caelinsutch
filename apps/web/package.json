@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "astro dev",
+		"dev": "export PORTLESS_UNPRIVILEGED=1 && PUBLIC_SHORT_STACK_URL=$(portless get short-stack.caelinsutch) portless caelinsutch astro dev",
 		"build": "sh ../../packages/ui/restore-fonts.sh && astro build && node check-controls.mjs",
 		"preview": "astro preview",
 		"astro": "astro",

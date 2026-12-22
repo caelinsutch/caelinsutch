@@ -1,4 +1,5 @@
 ---
+import { profile } from "../profile";
 import { WritingArchive } from "../components/WritingArchive";
 import { Work, WorkDock, coverSources, coverSizes } from "../components/Work";
 import "../styles/work.css";
@@ -17,7 +18,7 @@ const posts = (await getCollection("blog")).sort(
 const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
-<Layout title="Caelin Sutch">
+<Layout title={profile.name}>
 	<link
 		slot="head"
 		rel="preload"

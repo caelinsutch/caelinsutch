@@ -1,3 +1,4 @@
+import { profile } from "../profile";
 import { SocialLinks } from "./SocialLinks";
 import { Button } from "@caelinsutch/ui";
 import light from "../assets/photos/light.webp";
@@ -52,13 +53,13 @@ export function Introduction() {
 		<section className="intro" aria-label="Introduction">
 			<div className="identity">
 				<canvas className="gilded-mark" width="192" height="192" aria-hidden="true" />
-				<h1>Caelin Sutch</h1>
+				<h1>{profile.name}</h1>
 			</div>
 			<p>
-				I build software at the
+				{profile.intro}
 				<br />
-				<a target="_blank" rel="noreferrer" href="https://ndstudio.gov/">
-					National Design Studio
+				<a target="_blank" rel="noreferrer" href={profile.organizationUrl}>
+					{profile.organization}
 					<svg
 						aria-hidden="true"
 						fill="none"
@@ -71,7 +72,7 @@ export function Introduction() {
 					</svg>
 				</a>
 				<br />
-				in Washington, DC.
+				{profile.location}
 			</p>
 			<SocialLinks />
 		</section>

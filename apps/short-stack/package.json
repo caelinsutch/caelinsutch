@@ -4,7 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"configure": "node configure.js && oxfmt --write wrangler.jsonc",
-		"dev": "wrangler dev --port 8788",
+		"dev": "wrangler d1 migrations apply DB --local && PORTLESS_UNPRIVILEGED=1 portless short-stack.caelinsutch wrangler dev --inspector-port 0",
 		"preview:mac": "mac/preview.sh",
 		"deploy": "node publish.js --release",
 		"build": "wrangler deploy --dry-run --outdir dist",

@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "astro dev",
+		"dev": "PORTLESS_UNPRIVILEGED=1 portless tools.caelinsutch astro dev",
 		"build": "sh ../../packages/ui/restore-fonts.sh && astro build",
 		"preview": "astro preview",
 		"astro": "astro",

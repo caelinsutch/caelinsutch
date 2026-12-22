@@ -15,7 +15,7 @@ export const experiments = [
 		title: shortStack.title,
 		download: "Short-Stack.dmg",
 		href: import.meta.env.DEV
-			? "http://localhost:8788/short-stack/download"
+			? `${import.meta.env.PUBLIC_SHORT_STACK_URL ?? "http://localhost:8788"}/short-stack/download`
 			: `https://${shortStack.domain}/${shortStack.slug}/download`,
 	},
 ];
