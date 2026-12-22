@@ -24,7 +24,7 @@ dialog button, input{flex:1;font:inherit}
 input{width:45%;text-transform:uppercase;letter-spacing:5px;text-align:center;border:3px solid;border-radius:6px;height:44px;color:inherit}
 form button,button[aria-pressed=true],#close{background:#ffce41}
 #close{width:100%;margin-top:18px}
-#list{max-height:34vh;overflow:auto;padding:4px 0}
+#list{min-height:1.75em;max-height:34vh;overflow:auto;padding:4px 0}
 .row{padding:8px 10px;margin:0;border-bottom:2px dashed #c5c9da}
 .row span:last-child{margin-left:auto}
 .mine{background:#ffe68d}
@@ -106,17 +106,27 @@ $('left').textContent=Math.ceil(dust.length/5)+'%'
 Array.from($('bar').children).forEach((e,i)=>e.style.opacity=i<dust.length*16/500?1:0)
 }
 let phase='idle',begin=0,elapsed=0,serial=0,previous='',mine=null
-const loadLeaderboard=()=>import('/generated/client.js')
+const leaderboardReady=import('/generated/client.js').then(module=>module.leaderboard)
 let submission,revision=0
+// Start the shared query without blocking game startup. Opening the board retries a failed read.
+leaderboardReady.then(leaderboard=>leaderboard.loadScores()).catch(()=>{})
 async function loadScores(){
  const id=++revision
- $('list').textContent='Loading…'
  $('note').textContent=''
+ let cached
  try{
-  const {leaderboard}=await loadLeaderboard()
+  const leaderboard=await leaderboardReady
+  if(id!==revision)return
+  cached=leaderboard.cachedScores()
+  if(cached)showRows(cached)
+  else $('list').textContent=''
   const rows=await leaderboard.loadScores()
-  if(id===revision)showRows(rows)
- }catch{if(id===revision)$('list').textContent='Leaderboard unavailable.'}
+  if(id===revision&&rows!==cached)showRows(rows)
+ }catch{
+  if(id!==revision)return
+  if(cached)$('note').textContent='Showing saved times. Could not refresh.'
+  else $('list').textContent='Leaderboard unavailable.'
+ }
 }
 function time(ms){return (ms/1000).toFixed(2)+' s'}
 function showRows(rows){
@@ -130,12 +140,12 @@ function showRows(rows){
  $('note').textContent=''
 }
 function board(finished){
- loadScores()
  $('result').textContent=finished?'Cleared in '+time(elapsed):''
  $('entry').hidden=!finished
  $('close').textContent=finished?'Play again':'Back to game'
  $('initials').value=''
  mine=null;submission=crypto.randomUUID()
+ loadScores()
  $('board').showModal()
  if(finished)$('initials').focus()
 }
@@ -148,7 +158,7 @@ $('entry').onsubmit=async e=>{
  button.textContent='Saving…'
  try{
   const score={name:$('initials').value.toUpperCase(),ms:elapsed,submission}
-  const {leaderboard}=await loadLeaderboard()
+  const leaderboard=await leaderboardReady
   const data=await leaderboard.submitScore(score)
   if(id!==revision)return
   mine=data.id
@@ -159,7 +169,7 @@ $('entry').onsubmit=async e=>{
   else $('note').textContent='Saved outside the top 100.'
   $('close').focus()
  }catch{
-  if(id===revision){$('note').textContent='Could not save. Please retry.';if($('list').textContent==='Loading…')$('list').textContent=''}
+  if(id===revision)$('note').textContent='Could not save. Please retry.'
  }finally{button.disabled=false;button.textContent='Post score'}
 }
 $('scores').onclick=()=>board(false)
