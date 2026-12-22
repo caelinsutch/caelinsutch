@@ -1,6 +1,6 @@
 .sheet:has(.portfolio) {
 	padding-bottom: 0;
-	background: var(--caelin-ink);
+	background: var(--background-dark);
 }
 main:has(.portfolio) {
 	width: 100%;
@@ -149,7 +149,7 @@ main:has(.portfolio) {
 .archive button:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.22em;
-	text-decoration-color: var(--caelin-orange);
+	text-decoration-color: var(--accent-brand);
 }
 .experiments {
 	padding-top: clamp(72px, 9vw, 150px);
@@ -167,13 +167,13 @@ main:has(.portfolio) {
 	place-items: center;
 	width: 100%;
 	height: clamp(260px, 37vw, 490px);
-	background: var(--caelin-orange);
+	background: var(--background-brand);
 	border-radius: var(--radius-16);
 }
 .study-board svg {
 	grid-area: 1/1;
 	width: clamp(132px, 20vw, 250px);
-	fill: var(--caelin-ink);
+	fill: var(--text-on-brand);
 	opacity: 0;
 	transform: scale(0.9);
 }
@@ -196,7 +196,7 @@ main:has(.portfolio) {
 	opacity: 1;
 }
 .study-picker [aria-pressed="true"] svg {
-	fill: var(--caelin-orange);
+	fill: var(--accent-brand);
 }
 .study-board svg[data-active="true"] {
 	opacity: 1;
@@ -208,16 +208,16 @@ main:has(.portfolio) {
 			opacity 0.28s,
 			transform 0.48s var(--ease-out-quint);
 	}
-	html:not([data-tab-direction]) .intro > * {
+	.intro > * {
 		animation: arrive 0.95s var(--ease-out-quint) backwards;
 	}
-	html:not([data-tab-direction]) .intro > p {
+	.intro > p {
 		animation-delay: 0.16s;
 	}
-	html:not([data-tab-direction]) .intro > .social {
+	.intro > .social {
 		animation-delay: 0.3s;
 	}
-	html:not([data-tab-direction]) .work {
+	.work {
 		animation: arrive 1.25s 0.42s var(--ease-out-quint) backwards;
 	}
 	@keyframes arrive {

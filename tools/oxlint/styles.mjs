@@ -21,6 +21,15 @@ for (const name of readdirSync(source, { recursive: true })) {
 	}
 	const text = readFileSync(file, "utf8");
 	if (/\.(astro|html)$/.test(name) && app) {
+		for (const image of text.matchAll(/<img\b[^>]*>/gi)) {
+			if (!/\salt\s*=/i.test(image[0])) {
+				report(
+					file,
+					text.slice(0, image.index).split("\n").length,
+					"Images need alt text or an empty alt for decoration.",
+				);
+			}
+		}
 		for (const match of text.matchAll(/<(button|input|select|textarea)\b/g)) {
 			report(file, text.slice(0, match.index).split("\n").length, "Use @caelinsutch/ui controls.");
 		}
@@ -33,6 +42,9 @@ for (const name of readdirSync(source, { recursive: true })) {
 		: Array.from(text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g), (match) => match[1]);
 	for (const css of sheets) {
 		postcss.parse(css, { from: file }).walkDecls(({ prop, value, source: location }) => {
+			if (app && /var\(--(?:caelin-(?:ink|orange|paper)|neutral-\d+|white|black)\b/.test(value)) {
+				report(file, location.start.line, "Use a semantic color token for " + prop);
+			}
 			if (literalColor.test(value.replaceAll(/url\([^)]*\)/g, ""))) {
 				report(file, location.start.line, "Use a shared color token for " + prop);
 			}

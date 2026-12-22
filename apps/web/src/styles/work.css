@@ -66,7 +66,7 @@
 	grid-column: 1/-1;
 	position: relative;
 	aspect-ratio: 1.4;
-	background: color-mix(in srgb, var(--neutral-50) 95%, var(--caelin-orange));
+	background: color-mix(in srgb, var(--surface-muted) 95%, var(--accent-brand));
 }
 .campaign > img {
 	position: absolute;

@@ -247,7 +247,12 @@ export function WorkDock() {
 						<div key={id} data-project={id} hidden>
 							<strong className="sr-only">{name}</strong>
 							<p>{description}</p>
-							<a href={url} target="_blank" rel="noreferrer">
+							<a
+								href={url}
+								target="_blank"
+								rel="noreferrer"
+								aria-label={`${linkLabel ?? "Explore"} ${name}`}
+							>
 								{linkLabel ?? "Explore"}
 								<ArrowUpRight ssr size={16} />
 							</a>

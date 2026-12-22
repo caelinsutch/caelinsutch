@@ -76,7 +76,11 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	<WorkDock />
 </Layout>
 <script>
-	document.addEventListener("astro:page-load", () => {
+	import { mountLoop } from "../components/photo-loop";
+	import { mountWork } from "../components/work-dock";
+	import { mountExperiments } from "../components/experiment-viewer";
+
+	function mountWritingAndStudies() {
 		const archive = document.querySelector<HTMLElement>("#older-essays");
 		const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="older-essays"]');
 		if (archive && toggle) {
@@ -94,7 +98,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 					stop();
 				}
 			});
-			document.addEventListener("astro:before-swap", stop, { once: true });
+
 			toggle.addEventListener("click", () => {
 				observer.observe(archive);
 				if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -117,36 +121,21 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 				buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
 			}),
 		);
-	});
-</script>
-<script>
-	import { mountLoop } from "../components/photo-loop";
-	document.addEventListener("astro:page-load", () => {
-		const rail = document.querySelector<HTMLElement>(".photographs");
-		if (rail) {
-			document.addEventListener("astro:before-swap", mountLoop(rail), { once: true });
-		}
-	});
-</script>
-
-<script>
-	import { mountWork } from "../components/work-dock";
-	document.addEventListener("astro:page-load", () => {
-		const work = document.querySelector<HTMLElement>(".work");
-		if (work) {
-			const cleanup = mountWork(work);
-			if (cleanup) {
-				document.addEventListener("astro:before-swap", cleanup, { once: true });
+	}
+	mountWritingAndStudies();
+	const rail = document.querySelector<HTMLElement>(".photographs");
+	const work = document.querySelector<HTMLElement>(".work");
+	const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
+	const cleanups = [
+		rail && mountLoop(rail),
+		work && mountWork(work),
+		gallery && mountExperiments(gallery),
+	];
+	window.addEventListener("pagehide", (event) => {
+		if (!event.persisted) {
+			for (const cleanup of cleanups) {
+				cleanup?.();
 			}
-		}
-	});
-</script>
-<script>
-	import { mountExperiments } from "../components/experiment-viewer";
-	document.addEventListener("astro:page-load", () => {
-		const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
-		if (gallery) {
-			document.addEventListener("astro:before-swap", mountExperiments(gallery), { once: true });
 		}
 	});
 </script>

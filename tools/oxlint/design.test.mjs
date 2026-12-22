@@ -12,7 +12,7 @@ await test("application lint rejects native controls and literal colors", () => 
 		mkdirSync(join(cwd, "src"), { recursive: true });
 		writeFileSync(
 			join(cwd, "src/Fixture.tsx"),
-			'export const fixture = <button style={{ color: "#ff0000" }}>Click</button>;',
+			'export const fixture = <button aria-fake="true" style={{ color: "#ff0000" }}><img src="/image.png" /></button>;',
 		);
 		const lint = spawnSync(
 			resolve("node_modules/.bin/oxlint"),
@@ -21,13 +21,20 @@ await test("application lint rejects native controls and literal colors", () => 
 		);
 		assert.match(lint.stdout, /shared-controls/);
 		assert.match(lint.stdout, /theme-values/);
-		writeFileSync(join(cwd, "src/style.css"), ".card { border: 1px solid #ccc; font-size: 12px; }");
-		writeFileSync(join(cwd, "src/page.astro"), "<input />");
+		assert.match(lint.stdout, /alt-text/);
+		assert.match(lint.stdout, /aria-props/);
+		writeFileSync(
+			join(cwd, "src/style.css"),
+			".card { border: 1px solid #ccc; color:var(--neutral-700); font-size: 12px; }",
+		);
+		writeFileSync(join(cwd, "src/page.astro"), '<input /><img src="/a.png" />');
 		const check = () =>
 			spawnSync(process.execPath, [resolve("tools/oxlint/styles.mjs")], { cwd, encoding: "utf8" });
 		writeFileSync(join(cwd, "src/view.html"), "<button>Menu</button>");
 		const errors = check();
 		assert.match(errors.stderr, /shared color token/);
+		assert.match(errors.stderr, /semantic color token/);
+		assert.match(errors.stderr, /Images need alt/);
 		assert.match(errors.stderr, /shared type ramp/);
 		assert.match(errors.stderr, /ui controls/);
 		assert.match(errors.stderr, /view.html/);

@@ -136,6 +136,8 @@ rebrand(index);
 cpSync("src/gallery-toolbar.css", "dist/gallery-toolbar.css");
 
 const shell = readFileSync(index, "utf8")
+	.replaceAll("<h3 data-orientation=", "<h2 data-orientation=")
+	.replaceAll("</button></h3>", "</button></h2>")
 	.replace("</head>", '<link rel="stylesheet" href="/gallery-toolbar.css"></head>')
 	.replaceAll("@america/site-experience/styles/site.css", name + " / Foundations")
 	.replace(/(component-export="ComponentGallery"[^>]* props=")([^"]+)"/, (_, prefix, encoded) => {
@@ -195,7 +197,7 @@ for (const asset of assets) {
 
 for (const asset of readdirSync("dist/_astro")) {
 	if (
-		!/^(component-gallery|color-specimen|foundations|product-entries|use-theme)\..*\.js$/.test(
+		!/^(component-gallery|color-specimen|foundations|product-entries|use-theme|switch)\..*\.js$/.test(
 			asset,
 		)
 	) {
@@ -205,6 +207,10 @@ for (const asset of readdirSync("dist/_astro")) {
 
 	let script = customize(readFileSync(file, "utf8")).replaceAll("america:theme", "caelin:theme");
 
+	// Match the sidebar accordion heading level when the exported shell hydrates.
+	if (asset.startsWith("switch.")) {
+		script = script.replace("F.Header,{children:", "F.Header,{render:(0,L.jsx)(`h2`,{}),children:");
+	}
 	if (asset.startsWith("color-specimen.")) {
 		script = script.replace(
 			"{title:`Text`,swatches:",
@@ -220,7 +226,7 @@ for (const asset of readdirSync("dist/_astro")) {
 			)
 			.replace(
 				"{className:`type-body-m`",
-				"{className:`type-body-l`,sample:`Tilt your laptop to stack a tower.`},{className:`type-body-m`",
+				"{className:`type-body-l`,sample:`Browse the collection by category.`},{className:`type-body-m`",
 			);
 	}
 
@@ -257,7 +263,12 @@ for (const folder of readdirSync("dist/dev/components", {
 	}
 	const file = "dist/dev/components/" + folder.name + "/index.html";
 	rebrand(file);
-	const html = readFileSync(file, "utf8");
+	// The local sample sets differ from the snapshot. Mount those specimens
+	// from their current data instead of hydrating obsolete rows.
+	const html = readFileSync(file, "utf8").replace(
+		/(<astro-island [^>]*component-export="(?:Colors|Typography)Entry"[^>]*?)client="load"([^>]*>)[\s\S]*?<\/astro-island>/,
+		'<script>window.Astro.only = window.Astro.load;</script>$1client="only"$2</astro-island>',
+	);
 
 	const page = html.replaceAll(
 		/<astro-island [^>]*component-export="(\w+Entry)"[^>]*>[\s\S]*?<\/astro-island>/g,
@@ -269,9 +280,13 @@ for (const folder of readdirSync("dist/dev/components", {
 				: original,
 	);
 
-	if (page !== html) {
-		writeFileSync(file, page);
-	}
+	const title = folder.name.replaceAll("-", " ");
+	writeFileSync(
+		file,
+		page.includes("<h1")
+			? page
+			: page.replace(/<main[^>]*>/, '$&<h1 class="specimen-heading">' + title + "</h1>"),
+	);
 }
 
 const template = readFileSync("dist/dev/components/button/index.html", "utf8");
@@ -281,7 +296,12 @@ for (const [slug, component] of marketing.values()) {
 	mkdirSync(directory, { recursive: true });
 	writeFileSync(
 		directory + "/index.html",
-		template.replace('data-stylex-entry="ButtonEntry"', 'data-stylex-entry="' + component + '"'),
+		template
+			.replace(
+				'<h1 class="specimen-heading">button</h1>',
+				'<h1 class="specimen-heading">' + slug.replaceAll("-", " ") + "</h1>",
+			)
+			.replace('data-stylex-entry="ButtonEntry"', 'data-stylex-entry="' + component + '"'),
 	);
 }
 

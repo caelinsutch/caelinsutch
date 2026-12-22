@@ -24,7 +24,6 @@
 		"react-dom": "catalog:react"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "catalog:tooling",
 		"@cloudflare/vite-plugin": "catalog:web",
 		"@stylexjs/unplugin": "catalog:ui",
 		"@tailwindcss/postcss": "catalog:web",

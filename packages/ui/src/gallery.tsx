@@ -152,14 +152,14 @@ function Specimen({
 				centered ? "site-desktop:grid-cols-12" : "mobile:grid-cols-12",
 			)}
 		>
-			<h3
+			<h2
 				className={cn(
 					"type-label-m-emphasis text-text-secondary",
 					centered ? "site-desktop:col-span-3" : "mobile:col-span-4",
 				)}
 			>
 				{label}
-			</h3>
+			</h2>
 			<div
 				className={cn(
 					"flex flex-wrap items-center gap-4",

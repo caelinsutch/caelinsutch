@@ -1,0 +1,31 @@
+{
+	"name": "@caelinsutch/tools",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro",
+		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",
+		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
+		"format": "oxfmt --write .",
+		"deploy": "bun run build && wrangler deploy",
+		"format:check": "oxfmt --check .",
+		"test": "tsc --noEmit && node --test test/*.test.mjs"
+	},
+	"dependencies": {
+		"@astrojs/react": "catalog:web",
+		"@caelinsutch/ui": "workspace:*",
+		"astro": "catalog:web",
+		"react": "catalog:react",
+		"react-dom": "catalog:react"
+	},
+	"devDependencies": {
+		"@stylexjs/unplugin": "catalog:ui",
+		"@types/react": "catalog:react",
+		"@types/react-dom": "catalog:react",
+		"typescript": "catalog:tooling",
+		"wrangler": "4.176.2"
+	}
+}

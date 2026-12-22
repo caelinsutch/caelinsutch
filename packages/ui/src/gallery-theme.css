@@ -61,3 +61,14 @@
 .type-body-l {
 	font: var(--text-body-l)/var(--leading-normal) var(--body-face);
 }
+
+.specimen-heading {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+main dl dt {
+	color: var(--text-secondary);
+}

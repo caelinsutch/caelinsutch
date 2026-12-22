@@ -124,6 +124,11 @@
 	/* Background */
 	--dialog-backdrop: rgb(0 0 0 / 45%);
 	--background-video: var(--black);
+	--background-dark: var(--caelin-ink);
+	--background-light: var(--caelin-paper);
+	--background-scene: var(--neutral-700);
+	--text-on-dark: var(--caelin-paper);
+	--accent-brand: var(--caelin-orange);
 	--background-brand: var(--caelin-orange);
 	--background-overlay: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--background-primary: var(--white);

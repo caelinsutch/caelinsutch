@@ -1,0 +1,13 @@
+{
+	"name": "tools-directory",
+	"compatibility_date": "2026-12-21",
+	"routes": [
+		{
+			"pattern": "tools.caelinsutch.com",
+			"custom_domain": true,
+		},
+	],
+	"assets": {
+		"directory": "./dist",
+	},
+}

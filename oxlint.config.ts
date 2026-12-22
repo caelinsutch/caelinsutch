@@ -25,7 +25,12 @@ export default defineConfig({
 		},
 	],
 	jsPlugins: [{ name: "design", specifier: "./tools/oxlint/design.ts" }],
+	plugins: [...new Set([...(cloudflare.plugins ?? []), "jsx-a11y" as const])],
 	rules: {
+		"jsx-a11y/alt-text": "error",
+		"jsx-a11y/aria-props": "error",
+		"jsx-a11y/aria-proptypes": "error",
+		"jsx-a11y/aria-role": "error",
 		"oxc/no-accumulating-spread": "error",
 		"design/shared-controls": "error",
 		"design/theme-values": "error",

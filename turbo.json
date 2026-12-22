@@ -1,6 +1,6 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
-	"globalDependencies": ["biome.json", "oxlint.config.ts", ".oxfmtrc.json", "tools/oxlint/**"],
+	"globalDependencies": ["oxlint.config.ts", ".oxfmtrc.json", "tools/oxlint/**"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],

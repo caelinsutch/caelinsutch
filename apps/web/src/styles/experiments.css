@@ -31,7 +31,7 @@
 	margin-top: var(--spacing-3);
 }
 .experiment-gallery button:is(:hover, :focus-visible) svg {
-	color: var(--caelin-orange);
+	color: var(--accent-brand);
 }
 html:has(#lightbox[open]) {
 	overflow: hidden;
@@ -55,12 +55,12 @@ html:has(#lightbox[open]) {
 	color: var(--text-primary);
 }
 #lightbox::backdrop {
-	background: color-mix(in srgb, var(--caelin-paper) 32%, transparent);
+	background: color-mix(in srgb, var(--background-light) 32%, transparent);
 	backdrop-filter: blur(20px);
 }
 @media (prefers-color-scheme: dark) {
 	#lightbox::backdrop {
-		background: color-mix(in srgb, var(--caelin-ink) 44%, transparent);
+		background: color-mix(in srgb, var(--background-dark) 44%, transparent);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -94,8 +94,8 @@ html:has(#lightbox[open]) {
 	position: absolute;
 	inset: 50% auto auto 50%;
 	translate: -50% -50%;
-	background: color-mix(in srgb, var(--caelin-ink) 72%, transparent);
-	color: var(--caelin-paper);
+	background: color-mix(in srgb, var(--background-dark) 72%, transparent);
+	color: var(--text-on-dark);
 	backdrop-filter: blur(12px);
 	padding: var(--spacing-3) var(--spacing-4);
 	font-size: var(--text-label-compact);
@@ -159,7 +159,7 @@ html:has(#lightbox[open]) {
 }
 #lightbox.media .campaign {
 	position: relative;
-	background: color-mix(in srgb, var(--neutral-50) 95%, var(--caelin-orange));
+	background: color-mix(in srgb, var(--surface-muted) 95%, var(--accent-brand));
 }
 #lightbox.media .campaign picture img {
 	width: 100%;
