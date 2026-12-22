@@ -84,8 +84,29 @@ footer canvas[data-ready] {
 }
 .email {
 	pointer-events: auto;
-	font: var(--weight-display) var(--text-heading-s)/1.1 var(--display-face);
+	/* The top lip casts a shadow into the cut and the lower lip catches light. */
+	color: color-mix(in srgb, var(--gilt-shadow) 40%, var(--text-on-brand));
+	text-shadow:
+		0 1px 0 var(--background-light),
+		0 -1px 1px var(--shadow-key);
+	font: var(--weight-display) clamp(1.25rem, 2.3vw, 2rem)/1.1 var(--display-face);
 	letter-spacing: var(--tracking-tight);
+}
+@supports (background-clip: text) {
+	@media (forced-colors: none) {
+		.email {
+			background: linear-gradient(
+				to bottom,
+				var(--text-on-brand),
+				color-mix(in srgb, var(--gilt-shadow) 65%, var(--text-on-brand))
+			);
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			text-shadow: 0 1.3px 1px color-mix(in srgb, var(--marble-face) 19%, transparent);
+			filter: drop-shadow(0 1px 0.35px var(--background-light))
+				drop-shadow(0 -1px 0.6px var(--shadow-key));
+		}
+	}
 }
 .social {
 	display: flex;

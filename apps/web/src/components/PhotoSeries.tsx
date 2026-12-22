@@ -86,6 +86,8 @@ export function PhotoSeries() {
 						>
 							<img
 								src={image.src}
+								loading="lazy"
+								decoding="async"
 								width={image.width}
 								height={image.height}
 								alt={alt}

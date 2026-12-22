@@ -268,7 +268,7 @@ main:has(.portfolio) {
 	height: 100%;
 	pointer-events: none;
 }
-.filmstrip.rendered img {
+.filmstrip.rendered img.textured {
 	opacity: 0;
 }
 .photographs {
@@ -288,6 +288,12 @@ main:has(.portfolio) {
 	min-width: 0;
 	overflow: hidden;
 	aspect-ratio: 2 / 3;
+}
+.slide > span {
+	background: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
+}
+.filmstrip.rendered .slide > span:has(.textured) {
+	background: none;
 }
 .slide > span,
 .slide img {

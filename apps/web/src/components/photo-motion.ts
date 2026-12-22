@@ -19,6 +19,7 @@ uniform vec2 size;
 uniform float left;
 uniform float speed;
 uniform float radius;
+uniform float opacity;
 in vec2 local;
 out vec4 color;
 
@@ -47,7 +48,7 @@ void main() {
   }
   rgb /= 9.;
  }
- color = vec4(rgb * alpha, alpha);
+ color = vec4(rgb * alpha, alpha) * opacity;
 }`;
 
 function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
@@ -83,19 +84,39 @@ function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
 		size = uniform("size"),
 		left = uniform("left"),
 		speed = uniform("speed"),
-		radius = uniform("radius");
-	const textures = images.map((image) => {
+		radius = uniform("radius"),
+		opacity = uniform("opacity");
+	// Upload only decoded, nearby photos. A slow image keeps its native slot.
+	const textures = new Map<HTMLImageElement, WebGLTexture>();
+	const arrivals = new WeakMap<HTMLImageElement, number>();
+	const upload = (image: HTMLImageElement) => {
+		const existing = textures.get(image);
+		if (existing) {
+			return existing;
+		}
+		if (!image.complete || !image.naturalWidth) {
+			if (image.loading === "lazy") {
+				image.loading = "eager";
+			}
+			arrivals.set(image, 0);
+			return;
+		}
 		const texture = gl.createTexture();
+		if (!texture) {
+			return;
+		}
 		gl.bindTexture(gl.TEXTURE_2D, texture);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 		gl.generateMipmap(gl.TEXTURE_2D);
+		textures.set(image, texture);
 		return texture;
-	});
+	};
 	return {
-		draw(bounds: DOMRect, cards: Array<DOMRect>, velocity: number, corner: number) {
+		draw(bounds: DOMRect, cards: Array<DOMRect>, velocity: number, corner: number, now: number) {
+			let fading = false;
 			const scale = Math.min(window.devicePixelRatio, 2);
 			const width = Math.round(bounds.width * scale),
 				height = Math.round(bounds.height * scale);
@@ -114,16 +135,51 @@ function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
 			gl.uniform1f(speed, velocity);
 			gl.uniform1f(radius, corner);
 			cards.forEach((card, index) => {
-				if (!card.width || card.right < bounds.left - 16 || card.left > bounds.right + 16) {
+				const image = images[index];
+				if (!card.width) {
+					const texture = textures.get(image);
+					if (texture) {
+						gl.deleteTexture(texture);
+						textures.delete(image);
+						image.classList.remove("textured");
+					}
 					return;
 				}
+				if (card.right < bounds.left - card.width || card.left > bounds.right + card.width) {
+					return;
+				}
+				const texture = upload(image);
+				if (!texture) {
+					return;
+				}
+				image.classList.add("textured");
+				if (card.right < bounds.left - 16 || card.left > bounds.right + 16) {
+					return;
+				}
+				const start = arrivals.get(image);
+				let alpha = 1;
+				if (start !== undefined) {
+					if (!start) {
+						arrivals.set(image, now);
+					}
+					const progress = Math.min(1, (now - (start || now)) / 220);
+					alpha = 1 - (1 - progress) ** 3;
+					if (progress < 1) {
+						fading = true;
+					} else {
+						arrivals.delete(image);
+					}
+				}
+				gl.uniform1f(opacity, alpha);
 				gl.uniform1f(left, card.left - bounds.left);
-				gl.bindTexture(gl.TEXTURE_2D, textures[index]);
+				gl.bindTexture(gl.TEXTURE_2D, texture);
 				gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			});
+			return fading;
 		},
 		destroy() {
-			for (const texture of textures) {
+			for (const [image, texture] of textures) {
+				image.classList.remove("textured");
 				gl.deleteTexture(texture);
 			}
 			gl.deleteProgram(program);
@@ -147,8 +203,7 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 		last = 0,
 		previous = 0,
 		velocity = 0;
-	let visible = false,
-		ready = false;
+	let visible = false;
 	const paint = (now: number) => {
 		tick = 0;
 		const bounds = frame.getBoundingClientRect();
@@ -180,7 +235,9 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 			const shifted = cards.map(
 				(card) => new DOMRect(card.x + change, card.y, card.width, card.height),
 			);
-			gpu.draw(bounds, shifted, velocity, corner);
+			if (gpu.draw(bounds, shifted, velocity, corner, now)) {
+				schedule();
+			}
 			frame.classList.add("rendered");
 		}
 		if (Math.abs(velocity) > 0.005 || Math.abs(goal - drift) > 0.1) {
@@ -206,12 +263,11 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 			reset();
 			return;
 		}
-		if (visible && ready && !gpu) {
+		if (visible && !gpu) {
 			gpu = renderer(canvas, images);
 			if (gpu) {
 				frame.append(canvas);
 			}
-			ready = false;
 		}
 		schedule();
 	};
@@ -220,32 +276,26 @@ export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>)
 			visible = entry.isIntersecting;
 			update();
 		},
-		{ rootMargin: "200px" },
+		{ rootMargin: "850px 0px" },
 	);
 	observer.observe(frame);
 	const resize = new ResizeObserver(schedule);
 	resize.observe(frame);
 	rail.addEventListener("scroll", schedule, { passive: true, signal });
 	window.addEventListener("scroll", schedule, { passive: true, signal });
-	motion.addEventListener(
-		"change",
-		() => {
-			ready = images.every((image) => image.naturalWidth > 0);
-			update();
+	motion.addEventListener("change", update, { signal });
+	canvas.addEventListener(
+		"webglcontextlost",
+		(event) => {
+			event.preventDefault();
+			reset();
 		},
 		{ signal },
 	);
-	canvas.addEventListener("webglcontextlost", reset, { signal });
-	void Promise.all(images.map((image) => image.decode()))
-		.then(() => {
-			if (!signal.aborted) {
-				ready = true;
-				update();
-			}
-		})
-		.catch(() => {
-			/* Keep the native photographs when decoding fails. */
-		});
+	canvas.addEventListener("webglcontextrestored", update, { signal });
+	for (const image of images) {
+		image.addEventListener("load", schedule, { signal });
+	}
 	return () => {
 		controller.abort();
 		observer.disconnect();
