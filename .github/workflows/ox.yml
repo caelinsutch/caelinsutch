@@ -1,13 +1,26 @@
 name: Ox
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      directory:
+        description: Opted-in package directory (blank for all)
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    outputs:
+      packages: ${{ steps.find.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -21,18 +34,33 @@ jobs:
       - run: bun run check:ox
       - run: bun run test
       - run: bun run --cwd apps/tools build
+      - name: Find affected Cloudflare packages
+        id: find
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET_PACKAGE: ${{ inputs.directory }}
+        run: |
+          packages=$(node tools/deploy-matrix.mjs)
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            node tools/deploy-matrix.mjs --check
+          fi
 
   deploy:
-    name: Deploy website to Cloudflare
+    name: Deploy ${{ matrix.dir }} to Cloudflare
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.check.outputs.packages != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.packages) }}
     environment:
       name: Production
-      url: https://caelinsutch.com
+      url: ${{ matrix.url }}
     concurrency:
-      group: production-website
+      group: production-${{ matrix.dir }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -40,14 +68,21 @@ jobs:
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
+        if: matrix.manager == 'bun'
         with:
           bun-version: 1.3.1
-      - run: bun install --frozen-lockfile
+      - if: matrix.manager == 'bun'
+        run: bun install --frozen-lockfile
         env:
           HUSKY: "0"
-      - run: bun run --cwd apps/web build
+      - if: matrix.manager == 'npm'
+        working-directory: ${{ matrix.dir }}
+        run: npm ci
+      - name: Build and check
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.manager }} run ${{ matrix.check }}
       - name: Publish current main
-        working-directory: apps/web
+        working-directory: ${{ matrix.dir }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -56,5 +91,6 @@ jobs:
             echo "A newer commit is on main. Skipping this deployment."
             exit 0
           fi
-          : "${CLOUDFLARE_API_TOKEN:?Add CLOUDFLARE_API_TOKEN to GitHub Actions secrets}"
-          node_modules/.bin/cf deploy --prebuilt
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Production account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Production API token}"
+          ${{ matrix.manager }} run deploy:publish

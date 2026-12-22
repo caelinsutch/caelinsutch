@@ -2,6 +2,7 @@
 	"useTabs": true,
 	"ignorePatterns": [
 		"**/gallery/**",
+		"paper-browser/**",
 		"apps/web/src/experiments/*.html",
 		"apps/dust-off/public/index.html",
 		"**/archive/**",

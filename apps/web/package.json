@@ -11,8 +11,9 @@
 		"lint": "oxlint -c ../../oxlint.config.ts . && node ../../tools/oxlint/styles.mjs",
 		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
 		"format": "oxfmt --write .",
-		"deploy": "bun run build && cf deploy --prebuilt",
-		"format:check": "oxfmt --check ."
+		"deploy": "bun run build && bun run deploy:publish",
+		"format:check": "oxfmt --check .",
+		"deploy:publish": "cf deploy --prebuilt"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "catalog:web",
@@ -35,5 +36,12 @@
 		"cf": "catalog:web",
 		"postcss": "catalog:web",
 		"tailwindcss": "catalog:web"
+	},
+	"autoDeploy": {
+		"url": "https://caelinsutch.com",
+		"paths": [
+			"packages/ui/",
+			"packages/arcade/"
+		]
 	}
 }

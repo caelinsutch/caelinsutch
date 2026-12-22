@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Paper Browser</title>
+  </head>
+  <body>
+    <a
+      class="credit"
+      href="https://caelinsutch.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <strong>caelinsutch.com</strong>
+      <span aria-hidden="true">/</span>
+      Experiments
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 12.5l9-9m-8 0h8v8" />
+      </svg>
+    </a>
+    <main>
+      <header>
+        <div class="lights"><i></i><i></i><i></i></div>
+        <button id="back" title="Back">
+          <svg><path d="M12 3 6 9l6 6" /></svg>
+        </button>
+        <button id="forward" title="Forward">
+          <svg><path d="m6 3 6 6-6 6" /></svg>
+        </button>
+        <button id="next" title="Next page">
+          <svg><path d="M9 3v12M3 9h12" /></svg>
+        </button>
+        <div id="address">
+          <svg aria-hidden="true" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r="7" />
+            <path d="M2 9h14M9 2C4 6 4 12 9 16C14 12 14 6 9 2" />
+          </svg>
+          <input
+            id="location"
+            aria-label="Address"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type an address or any text"
+          />
+          <button hidden id="mode">
+            <svg aria-hidden="true" viewBox="0 0 18 18">
+              <circle cx="9" cy="9" r="7" />
+              <path d="M2 9h14M9 2C4 6 4 12 9 16C14 12 14 6 9 2" />
+            </svg>
+          </button>
+          <button id="reload" title="Reload">
+            <svg><path d="M15 8a6 6 0 1 0 0 4M15 3v5h-5" /></svg>
+          </button>
+        </div>
+      </header>
+      <output role="status"></output>
+      <section></section>
+      <div class="tip left"></div>
+      <div class="tip right"></div>
+    </main>
+    <footer>
+      <button id="sound" title="Mute sound">
+        <svg>
+          <path d="M2 7h3l4-4v12l-4-4H2z" />
+          <path id="waves" d="M12 6q3 3 0 6M14 3q5 6 0 12" />
+        </svg></button
+      ><button id="reset" title="Reset desk (R)">
+        <svg><path d="M3 8a6.2 6.2 0 1 1 1 5M3 3v5h5" /></svg>
+      </button>
+    </footer>
+    <aside>Release, then press and hold to crumple · Flick to throw</aside>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
