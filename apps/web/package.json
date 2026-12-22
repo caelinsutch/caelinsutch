@@ -21,7 +21,8 @@
 		"@caelinsutch/ui": "workspace:*",
 		"astro": "catalog:web",
 		"react": "catalog:react",
-		"react-dom": "catalog:react"
+		"react-dom": "catalog:react",
+		"three": "0.188.0"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "catalog:web",
@@ -29,6 +30,7 @@
 		"@tailwindcss/postcss": "catalog:web",
 		"@types/react": "catalog:react",
 		"@types/react-dom": "catalog:react",
+		"@types/three": "^0.188.0",
 		"cf": "catalog:web",
 		"postcss": "catalog:web",
 		"tailwindcss": "catalog:web"

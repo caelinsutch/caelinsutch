@@ -93,3 +93,11 @@ pre {
 		padding-inline: var(--spacing-1) !important;
 	}
 }
+.flag-pin canvas {
+	background: url("/experiments/flag-pin-bg.png") center / 100% 100%;
+	image-rendering: pixelated;
+	cursor: grab;
+}
+.flag-pin canvas:active {
+	cursor: grabbing;
+}

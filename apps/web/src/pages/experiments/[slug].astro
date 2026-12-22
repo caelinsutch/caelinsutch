@@ -22,7 +22,17 @@ export function getStaticPaths() {
 	</head>
 	<body class={Astro.params.slug}>
 		<canvas id="c"></canvas>
-		<SceneControls leaves={Astro.params.slug === "leaves"} />
-		<Fragment set:html={Astro.params.slug === "leaves" ? leaves : microclimate} />
+		{Astro.params.slug === "flag-pin" ? (
+			<script>
+				if (document.body.classList.contains("flag-pin")) {
+					import("../../experiments/flag-pin");
+				}
+			</script>
+		) : (
+			<>
+				<SceneControls leaves={Astro.params.slug === "leaves"} />
+				<Fragment set:html={Astro.params.slug === "leaves" ? leaves : microclimate} />
+			</>
+		)}
 	</body>
 </html>
