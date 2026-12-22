@@ -19,7 +19,7 @@ body {
 		--grid-columns: 12;
 	}
 }
-main:has(> :is(.note, .missing)),
+main:has(> .note),
 .contact-panel {
 	display: grid;
 	grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
@@ -113,22 +113,26 @@ h1,
 	font-size: var(--text-body-l);
 	line-height: 1.65;
 }
-.note,
-.missing {
+.note {
 	grid-column: 1/-1;
 	width: 100%;
 	margin: clamp(20px, 4vw, 60px) auto;
 }
 @media (min-width: 1024px) {
-	.missing,
 	.note {
 		grid-column: 3/-3;
 	}
 }
-.note header,
-.missing h1 {
+.note header {
 	margin-bottom: 36px;
 }
+.missing {
+	align-self: center;
+}
+.missing .back {
+	margin-top: var(--spacing-6);
+}
+.missing p,
 time {
 	color: var(--text-secondary);
 	white-space: nowrap;

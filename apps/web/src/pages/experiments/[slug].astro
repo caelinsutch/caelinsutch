@@ -3,6 +3,7 @@ import "@caelinsutch/ui/theme.css";
 import { SceneControls } from "../../components/SceneControls";
 import "../../styles/scene.css";
 import { experiments } from "../../experiments/catalog";
+import relief from "../../experiments/relief.html?raw";
 import leaves from "../../experiments/leaves.html?raw";
 import microclimate from "../../experiments/microclimate.html?raw";
 
@@ -28,6 +29,8 @@ export function getStaticPaths() {
 					import("../../experiments/flag-pin");
 				}
 			</script>
+		) : Astro.params.slug === "relief" ? (
+			<Fragment set:html={relief} />
 		) : (
 			<>
 				<SceneControls leaves={Astro.params.slug === "leaves"} />
