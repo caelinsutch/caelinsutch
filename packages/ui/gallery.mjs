@@ -1,3 +1,4 @@
+import postcss from "postcss";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NotFound } from "./src/NotFound";
@@ -175,7 +176,7 @@ const landing = shell.replace(
 	'<meta name="robots" content="noindex, follow">',
 	'<meta name="description" content="Explore Caelin Sutch’s design system, color palette, typography, icons and interactive component examples.">',
 );
-writeFileSync("dist/index.html", landing);
+
 writeFileSync(index, shell);
 
 // Follow static imports and Astro island URLs instead of shipping the entire template.
@@ -353,3 +354,39 @@ for (const file of readdirSync("dist/fonts")) {
 	css = css.replaceAll("data:font/woff2;base64," + bytes, "/fonts/" + file);
 }
 writeFileSync(cssPath, css);
+
+// Inline the initial shell rules. The full export remains available for hydrated
+// controls and individual specimens without blocking the first paint.
+const initial = landing.replaceAll(
+	/<link rel="stylesheet" href="\/([^"]+\.css)">/g,
+	(link, path) => {
+		const source = readFileSync("dist/" + path, "utf8");
+		if (!path.startsWith("_astro/")) {
+			return "<style>" + source + "</style>";
+		}
+		let critical = "";
+		if (path.startsWith("_astro/base-html.")) {
+			const root = postcss.parse(source);
+			root.walkAtRules("layer", (layer) => {
+				if (layer.params !== "utilities") {
+					return;
+				}
+				layer.walkRules((rule) => {
+					const name = /^\.((?:\\.|[\w-])+)/.exec(rule.selector)?.[1];
+					if (name && !landing.includes(name.replaceAll("\\", ""))) {
+						rule.remove();
+					}
+				});
+			});
+			critical = "<style>" + root.toString() + "</style>";
+		}
+		return (
+			critical +
+			link.replace("rel=", `media="print" onload="this.media='all'" rel=`) +
+			"<noscript>" +
+			link +
+			"</noscript>"
+		);
+	},
+);
+writeFileSync("dist/index.html", initial);

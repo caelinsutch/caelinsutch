@@ -5,10 +5,15 @@ import mobile from "../assets/work/america-gov.webp";
 import small from "../assets/work/america-640.avif";
 import medium from "../assets/work/america-780.avif";
 import large from "../assets/work/america-1600.avif";
+import rxPreview from "../assets/work/trumprx-780.avif";
 import rx from "../assets/work/trumprx.webp";
+import tabletPreview from "../assets/work/tablet-780.avif";
 import tablet from "../assets/work/tablet.webp";
+import techPreview from "../assets/work/tech-force-780.avif";
 import tech from "../assets/work/tech-force.webp";
+import genesisPreview from "../assets/work/genesis-mission-780.avif";
 import genesis from "../assets/work/genesis-mission.webp";
+import foodPreview from "../assets/work/realfood-780.avif";
 import food from "../assets/work/realfood.webp";
 import yosemite from "../assets/work/yosemite.webp";
 import passport from "../assets/work/passport.webp";
@@ -33,6 +38,7 @@ type Project = {
 	linkLabel?: string;
 	media: Array<{
 		image: ImageMetadata;
+		preview?: ImageMetadata;
 		alt: string;
 		clip?: string;
 		wide?: boolean;
@@ -77,9 +83,10 @@ const projects: Array<Project> = [
 		url: "https://trumprx.gov/",
 		description: "Compare prescription prices at pharmacies in your ZIP code.",
 		media: [
-			{ image: rx, alt: "TrumpRx medication search", wide: true },
+			{ image: rx, preview: rxPreview, alt: "TrumpRx medication search", wide: true },
 			{
 				image: tablet,
+				preview: tabletPreview,
 				alt: "Browsing medications on a tablet beside a glass of water",
 				wide: true,
 			},
@@ -93,6 +100,7 @@ const projects: Array<Project> = [
 		media: [
 			{
 				image: tech,
+				preview: techPreview,
 				alt: "Tech Force recruitment site on a phone against a red background",
 				wide: true,
 			},
@@ -105,7 +113,12 @@ const projects: Array<Project> = [
 		description:
 			"A national effort to use AI to speed up research, from fusion power to new medicines.",
 		media: [
-			{ image: genesis, alt: "The Genesis Mission homepage on a desktop display", wide: true },
+			{
+				image: genesis,
+				preview: genesisPreview,
+				alt: "The Genesis Mission homepage on a desktop display",
+				wide: true,
+			},
 		],
 	},
 	{
@@ -116,6 +129,7 @@ const projects: Array<Project> = [
 		media: [
 			{
 				image: food,
+				preview: foodPreview,
 				alt: "Real Food’s guide to protein, dairy, and healthy fats on a phone",
 				wide: true,
 			},
@@ -160,7 +174,7 @@ export function Work() {
 					>
 						{linkLabel ?? "Explore"} {name} <ArrowUpRight ssr size={16} />
 					</a>
-					{media.map(({ image, alt, wide, clip, cutouts }) => (
+					{media.map(({ image, preview, alt, wide, clip, cutouts }) => (
 						<figure
 							key={alt}
 							className={cutouts ? "campaign" : clip ? "motion" : wide ? "wide" : "feature"}
@@ -194,8 +208,14 @@ export function Work() {
 									alt={alt}
 									width={image.width}
 									height={image.height}
-									srcSet={image === mobile ? coverSources : undefined}
-									sizes={image === mobile ? coverSizes : undefined}
+									srcSet={
+										image === mobile
+											? coverSources
+											: preview
+												? `${preview.src} ${preview.width}w, ${image.src} ${image.width}w`
+												: undefined
+									}
+									sizes={image === mobile || preview ? coverSizes : undefined}
 									fetchPriority={image === mobile ? "high" : "auto"}
 									loading={image === mobile ? "eager" : "lazy"}
 									decoding="async"

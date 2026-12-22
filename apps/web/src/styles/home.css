@@ -57,11 +57,33 @@ main:has(.portfolio) {
 	text-wrap: balance;
 }
 .intro p a {
+	position: relative;
+	display: inline-block;
 	color: var(--text-secondary);
 	text-decoration: none;
 }
-.intro p a:hover {
+.intro p a:is(:hover, :focus-visible) {
 	color: var(--text-primary);
+}
+.intro p a svg {
+	position: absolute;
+	left: calc(100% + 0.35em);
+	top: 50%;
+	width: 1em;
+	transform: translate(-0.24em, -50%) scale(0.86);
+	opacity: 0;
+	pointer-events: none;
+}
+.intro p a:is(:hover, :focus-visible) svg {
+	opacity: 1;
+	transform: translate(0, -50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.intro p a svg {
+		transition:
+			opacity 180ms,
+			transform 260ms var(--ease-out-quint);
+	}
 }
 .gilded-mark {
 	width: 56px;

@@ -37,6 +37,7 @@
 		"@stylexjs/unplugin": "catalog:ui",
 		"@types/react": "catalog:react",
 		"@types/react-dom": "catalog:react",
+		"postcss": "8.5.35",
 		"prettier": "catalog:tooling",
 		"react": "catalog:react",
 		"react-dom": "catalog:react",

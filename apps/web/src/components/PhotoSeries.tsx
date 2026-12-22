@@ -55,10 +55,22 @@ export function Introduction() {
 				<h1>Caelin Sutch</h1>
 			</div>
 			<p>
-				I build software at the{" "}
+				I build software at the
+				<br />
 				<a target="_blank" rel="noreferrer" href="https://ndstudio.gov/">
 					National Design Studio
-				</a>{" "}
+					<svg
+						aria-hidden="true"
+						fill="none"
+						viewBox="0 0 35 24"
+						xmlns="http://www.w3.org/2000/svg"
+					>
+						<path d="M34.9375 5.75488H16.4414V0H34.9375V5.75488Z" fill="currentColor"></path>
+						<path d="M34.9375 14.7969H0V9.04297H34.9375V14.7969Z" fill="currentColor"></path>
+						<path d="M34.9375 24H0V18.2461H34.9375V24Z" fill="currentColor"></path>
+					</svg>
+				</a>
+				<br />
 				in Washington, DC.
 			</p>
 			<SocialLinks />
