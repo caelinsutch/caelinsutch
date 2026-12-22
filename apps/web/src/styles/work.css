@@ -233,7 +233,7 @@
 	right: var(--spacing-3);
 	top: var(--spacing-3);
 }
-#work-details p {
+#work-details :is(p, a) {
 	font-size: var(--text-label-m);
 	line-height: 1.45;
 }
@@ -241,8 +241,6 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--spacing-2);
-	font-weight: 600;
-	font-size: var(--text-label-m);
 	margin-top: var(--spacing-4);
 }
 #work-details a:hover {

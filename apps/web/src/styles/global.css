@@ -90,7 +90,6 @@ footer canvas[data-ready] {
 }
 .contact-panel .social {
 	pointer-events: auto;
-	gap: 0;
 }
 .contact-panel .social a:is(:hover, :focus-visible) svg {
 	color: var(--interactive-accent);

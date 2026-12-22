@@ -300,6 +300,10 @@
 	--text-heading-m-compact: clamp(1.5rem, 3vw, 2rem);
 	--text-heading-s: clamp(1.0625rem, 2vw, 1.4375rem);
 	--text-heading-xs: 1.0625rem;
+	--weight-regular: 400;
+	--leading-heading-s: 1.25;
+	--font-heading-s: var(--weight-regular) var(--text-heading-s) / var(--leading-heading-s)
+		var(--font-sans-display);
 
 	--text-body-l: clamp(1rem, 1.6vw, 1.125rem);
 	--text-body-m: 1rem;
