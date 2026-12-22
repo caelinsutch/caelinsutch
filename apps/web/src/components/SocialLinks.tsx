@@ -16,10 +16,11 @@ export function SocialLinks() {
 					key={name}
 					nativeButton={false}
 					variant="tertiary"
+					iconOnly
 					size="md"
 					aria-label={name}
 					render={<a role="link" href={href} target="_blank" rel="noreferrer" />}
-					style={{ background: "transparent", padding: 0, width: 44 }}
+					style={{ background: "transparent" }}
 				>
 					{icon}
 				</Button>

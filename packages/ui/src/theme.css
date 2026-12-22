@@ -247,9 +247,20 @@
 	--text-primary-invert: var(--caelin-ink);
 }
 
+/* Resolve the glass tint in the local theme. */
+:root,
+[data-theme] {
+	--glass-background: color-mix(in srgb, var(--background-primary) 76%, transparent);
+	--glass-emphasis: color-mix(in srgb, var(--background-primary) 82%, transparent);
+}
 /* Shared type, spacing and elevation */
 
 :root {
+	--button-sm: 36px;
+	--button-compact: 40px;
+	--button-md: 44px;
+	--button-lg: 56px;
+	--button-xl: 64px;
 	--tracking-body: normal;
 	--radius-4: 4px;
 	--radius-8: 8px;
@@ -304,6 +315,7 @@
 	--spacing-6: 24px;
 	--spacing-12: 48px;
 	--spacing-24: 96px;
+	--glass-filter: blur(26px) saturate(150%);
 	--shadow-elevation-card: var(--shadow-elevation-1), 0 0 0 1px var(--shadow-edge);
 	--shadow-modal:
 		2px 11px 24px rgb(0 0 0 / 10%), 8px 42px 43px rgb(0 0 0 / 9%), 18px 95px 58px rgb(0 0 0 / 5%),
@@ -316,4 +328,11 @@
 	--body-face: "Helvetica Now Text", Arial, Helvetica, sans-serif;
 	--display-face: "Rhymes Display", "Times New Roman", serif;
 	--serif-face: "Rhymes Text", "Times New Roman", serif;
+}
+
+/* Extend compact touch targets without enlarging the visible circle. */
+[data-slot="button"][data-size="compact"][data-icon-only]::after {
+	content: "";
+	position: absolute;
+	inset: calc((var(--button-compact) - var(--button-md)) / 2);
 }

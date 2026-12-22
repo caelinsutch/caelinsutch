@@ -66,10 +66,12 @@ export function SquareStudies() {
 					<Button
 						key={name}
 						variant="tertiary"
+						iconOnly
 						title={name}
 						aria-label={name}
 						aria-pressed={name === "Solstice"}
-						style={{ background: "transparent", padding: 0, height: 44, width: 44, minWidth: 0 }}
+						size="md"
+						style={{ background: "transparent" }}
 					>
 						<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
 							<path d={path} />

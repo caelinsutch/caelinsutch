@@ -1,5 +1,5 @@
-import { Button } from "@caelinsutch/ui";
-import { ArrowUpRight, Plus } from "@caelinsutch/ui/icons";
+import { Button, CloseButton } from "@caelinsutch/ui";
+import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import { experiments } from "../experiments/catalog";
 
 export function ExperimentGallery() {
@@ -40,15 +40,12 @@ export function ExperimentGallery() {
 				<div className="experiment-stage" data-theme="dark" />
 				<canvas aria-hidden="true" />
 				<span className="scene-status" role="status" />
-				<Button
-					variant="secondary"
+				<CloseButton
+					style={{ position: "absolute" }}
 					className="lightbox-close"
-					aria-label="Close lightbox"
-					size="md"
-					style={{ padding: 0, width: 44, position: "absolute" }}
-				>
-					<Plus ssr size={22} style={{ transform: "rotate(45deg)" }} />
-				</Button>
+					label="Close lightbox"
+					frosted
+				/>
 			</dialog>
 		</div>
 	);

@@ -85,22 +85,10 @@ html:has(#lightbox[open]) {
 	color: var(--text-primary);
 }
 #lightbox .lightbox-close {
+	position: absolute;
 	top: var(--spacing-4);
 	right: var(--spacing-4);
 	z-index: 2;
-	color: var(--text-primary);
-	background: color-mix(in srgb, var(--background-tertiary) 76%, transparent);
-	backdrop-filter: blur(16px);
-}
-#lightbox .lightbox-close:hover {
-	background: var(--background-secondary);
-}
-@media (prefers-color-scheme: dark) {
-	#lightbox .lightbox-close {
-		--background-tertiary: var(--caelin-ink);
-		--background-secondary: var(--neutral-800);
-		color: var(--caelin-paper);
-	}
 }
 .scene-status:not(:empty) {
 	position: absolute;

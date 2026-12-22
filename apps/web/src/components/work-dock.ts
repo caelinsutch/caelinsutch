@@ -22,6 +22,24 @@ export function mountWork(work: HTMLElement) {
 	const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 	let current = -1;
 	let frame = 0;
+	let displayed = -1;
+	let flip: Animation | undefined;
+	const resting = { opacity: 1, filter: "blur(0)", transform: "translateY(0) rotateX(0deg)" };
+	// The outgoing label owns the only visible slot until it has finished.
+	const reveal = (direction = 0) => {
+		flip?.cancel();
+		flip = undefined;
+		projects[displayed]?.label?.classList.remove("current");
+		displayed = current;
+		const label = projects[displayed]?.label;
+		label?.classList.add("current");
+		if (label && direction && motion.matches) {
+			flip = label.animate([edge(direction), resting], {
+				duration: 280,
+				easing: "cubic-bezier(.18,.8,.22,1)",
+			});
+		}
+	};
 	const close = () => {
 		const restore = content.contains(document.activeElement);
 		toggle.setAttribute("aria-expanded", "false");
@@ -42,6 +60,7 @@ export function mountWork(work: HTMLElement) {
 		dock.style.setProperty("--detail-height", content.scrollHeight + "px");
 	};
 	const expand = () => {
+		reveal();
 		measure();
 		if (!content.inert) {
 			close();
@@ -56,28 +75,32 @@ export function mountWork(work: HTMLElement) {
 		if (current === index) {
 			return;
 		}
-		const last = projects[current];
 		const project = projects[index];
 		close();
 		if (!project) {
 			dock.inert = true;
 			current = -1;
+			flip?.cancel();
 			return;
 		}
-		const direction = index > current ? 1 : -1;
-		if (last?.label && motion.matches) {
-			const resting = { opacity: 1, filter: "blur(0)", transform: "translateY(0) rotateX(0deg)" };
-			last.label.animate([resting, edge(-direction)], { duration: 210, easing: "ease-in" });
-			project.label?.animate([edge(direction), resting], {
-				duration: 380,
-				delay: 90,
-				fill: "backwards",
-				easing: "cubic-bezier(.18,.8,.22,1)",
-			});
-		}
+		const last = projects[displayed]?.label;
+		const entering = current === -1;
 		current = index;
+		if (entering || !last || !motion.matches || displayed === index) {
+			reveal();
+		} else if (!flip?.onfinish) {
+			// If scrolling interrupts an entrance, exit from its exact position.
+			const { opacity, transform, filter } = getComputedStyle(last);
+			flip?.cancel();
+			const direction = index > displayed ? 1 : -1;
+			flip = last.animate([{ opacity, transform, filter }, edge(-direction)], {
+				duration: 155,
+				easing: "ease-in",
+				fill: "forwards",
+			});
+			flip.onfinish = () => reveal(current > displayed ? 1 : -1);
+		}
 		projects.forEach(({ label, details }, i) => {
-			label?.classList.toggle("current", i === index);
 			label?.setAttribute("aria-hidden", String(i !== index));
 			if (details) {
 				details.hidden = i !== index;
@@ -159,6 +182,7 @@ export function mountWork(work: HTMLElement) {
 		cancelAnimationFrame(frame);
 		resize.disconnect();
 		videos.disconnect();
+		flip?.cancel();
 		controller.abort();
 	};
 }

@@ -154,11 +154,11 @@
 	--panel-width: min(320px, 100vw - 40px);
 	--spring: cubic-bezier(0.22, 0.9, 0.25, 1.04);
 	width: var(--pill-width, 150px);
-	height: 48px;
+	height: var(--button-compact);
 	overflow: clip;
-	border-radius: 24px;
-	background: color-mix(in srgb, var(--background-primary) 76%, transparent);
-	backdrop-filter: blur(26px) saturate(150%);
+	border-radius: var(--radius-24);
+	background: var(--glass-background);
+	backdrop-filter: var(--glass-filter);
 	box-shadow: var(--shadow-elevation-2);
 	transition:
 		width var(--duration) var(--spring),
@@ -168,7 +168,7 @@
 .work-panel:has([aria-expanded="true"]) {
 	width: var(--panel-width);
 	height: min(var(--detail-height), 80svh);
-	background: color-mix(in srgb, var(--background-primary) 82%, transparent);
+	background: var(--glass-emphasis);
 }
 .work-toggle {
 	top: 0;
@@ -176,7 +176,7 @@
 	z-index: 1;
 }
 .work-toggle[aria-expanded="true"] > span {
-	translate: 3px 8px;
+	translate: 3px 12px;
 }
 .work-toggle > span {
 	transition: translate var(--duration) var(--spring);
@@ -222,6 +222,11 @@
 }
 #work-details > div {
 	padding: 60px var(--spacing-6) var(--spacing-6);
+}
+#work-details .work-close {
+	position: absolute;
+	right: var(--spacing-3);
+	top: var(--spacing-3);
 }
 #work-details p {
 	font-size: var(--text-label-m);

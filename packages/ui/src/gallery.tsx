@@ -13,6 +13,7 @@ import type {
 } from "../gallery-source/component-gallery/gallery-controls";
 import {
 	Button,
+	CloseButton,
 	Switch,
 	Checkbox,
 	Select,
@@ -51,7 +52,7 @@ export const BUTTON_VARIANT: GalleryOptionsControl<ButtonVariantChoice> = {
 	],
 };
 
-export type ButtonSizeChoice = "xl" | "lg" | "md" | "sm";
+export type ButtonSizeChoice = "xl" | "lg" | "md" | "compact" | "sm";
 
 export const BUTTON_SIZE: GalleryOptionsControl<ButtonSizeChoice> = {
 	kind: "options",
@@ -63,6 +64,7 @@ export const BUTTON_SIZE: GalleryOptionsControl<ButtonSizeChoice> = {
 		{ value: "xl", label: "Extra large" },
 		{ value: "lg", label: "Large" },
 		{ value: "md", label: "Medium" },
+		{ value: "compact", label: "Compact" },
 		{ value: "sm", label: "Small" },
 	],
 };
@@ -231,6 +233,10 @@ function ButtonPlayground(): ReactElement {
 export function ButtonEntry(): ReactElement {
 	return (
 		<Specimens playground={<ButtonPlayground />}>
+			<Specimen label="Close">
+				<CloseButton label="Close" />
+				<CloseButton label="Close overlay" frosted />
+			</Specimen>
 			<Specimen label="Trailing icon">
 				<Button size="md" endIcon={<ArrowUpRight size={18} />}>
 					Get in touch

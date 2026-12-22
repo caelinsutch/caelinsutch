@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
-import { Button } from "@caelinsutch/ui";
-import { ArrowUpRight, Plus } from "@caelinsutch/ui/icons";
+import { Button, CloseButton } from "@caelinsutch/ui";
+import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import mobile from "../assets/work/america-gov.webp";
 import rx from "../assets/work/trumprx.webp";
 import tablet from "../assets/work/tablet.webp";
@@ -39,8 +39,7 @@ const projects: Array<Project> = [
 		id: "america",
 		name: "America.gov",
 		url: "https://america.gov/",
-		description:
-			"America.gov helps people find answers from federal agencies, apply for a passport, and save a summary of their next steps.",
+		description: "Ask a question without having to know which federal agency handles it.",
 		media: [
 			{ image: mobile, alt: "America.gov on a phone" },
 			{
@@ -69,7 +68,7 @@ const projects: Array<Project> = [
 		id: "rx",
 		name: "TrumpRx",
 		url: "https://trumprx.gov/",
-		description: "Search for a prescription by name and enter a ZIP code to compare local prices.",
+		description: "Compare prescription prices at pharmacies in your ZIP code.",
 		media: [
 			{ image: rx, alt: "TrumpRx medication search", wide: true },
 			{
@@ -83,8 +82,7 @@ const projects: Array<Project> = [
 		id: "tech-force",
 		name: "Tech Force",
 		url: "https://techforce.gov/",
-		description:
-			"A two-year program that brings engineers into federal agencies to work on public technology.",
+		description: "A two-year tour of public service for engineers building federal software.",
 		media: [
 			{
 				image: tech,
@@ -98,7 +96,7 @@ const projects: Array<Project> = [
 		name: "Genesis Mission",
 		url: "https://genesis.energy.gov/",
 		description:
-			"The Department of Energy connects national laboratories, scientific datasets, and computing resources to accelerate research with AI.",
+			"A national effort to use AI to speed up research, from fusion power to new medicines.",
 		media: [
 			{ image: genesis, alt: "The Genesis Mission homepage on a desktop display", wide: true },
 		],
@@ -107,8 +105,7 @@ const projects: Array<Project> = [
 		id: "real-food",
 		name: "Real Food",
 		url: "https://realfood.gov/",
-		description:
-			"A visual guide to the Dietary Guidelines for Americans, organized around food groups and everyday meals.",
+		description: "The new food pyramid, explained one food group at a time.",
 		media: [
 			{
 				image: food,
@@ -120,8 +117,7 @@ const projects: Array<Project> = [
 	{
 		id: "lookbk",
 		name: "Lookbk",
-		description:
-			"We built personal shopping agents for fashion creators. Fans could text a photo of an outfit and get links to the pieces or similar finds.",
+		description: "Text a photo of an outfit. Get links to the pieces in it.",
 		url: "https://web.archive.org/web/20250714121428/https://www.lookbk.com/",
 		linkLabel: "View archive",
 		media: [
@@ -222,6 +218,7 @@ export function WorkDock() {
 			<div className="work-panel">
 				<Button
 					className="work-toggle"
+					size="compact"
 					variant="tertiary"
 					aria-controls="work-details"
 					aria-expanded="false"
@@ -229,7 +226,6 @@ export function WorkDock() {
 						background: "transparent",
 						width: "var(--pill-width)",
 						padding: 0,
-						height: 48,
 						position: "absolute",
 					}}
 				>
@@ -242,23 +238,11 @@ export function WorkDock() {
 					</span>
 				</Button>
 				<div id="work-details" inert>
-					<Button
-						variant="tertiary"
+					<CloseButton
+						style={{ position: "absolute" }}
 						className="work-close"
-						aria-label="Close project details"
-						style={{
-							position: "absolute",
-							right: 12,
-							top: 12,
-							padding: 0,
-							width: 40,
-							minWidth: 0,
-							height: 40,
-							borderRadius: "var(--radius-full)",
-						}}
-					>
-						<Plus ssr size={15} style={{ transform: "rotate(45deg)" }} />
-					</Button>
+						label="Close project details"
+					/>
 					{projects.map(({ id, description, name, url, linkLabel }) => (
 						<div key={id} data-project={id} hidden>
 							<strong className="sr-only">{name}</strong>

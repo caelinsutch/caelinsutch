@@ -114,9 +114,9 @@ const styles = stylex.create({
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: 36,
-		height: 36,
-		borderRadius: 40,
+		width: "var(--button-sm)",
+		height: "var(--button-sm)",
+		borderRadius: "var(--radius-full)",
 		cursor: "pointer",
 		backgroundColor: {
 			default: "transparent",

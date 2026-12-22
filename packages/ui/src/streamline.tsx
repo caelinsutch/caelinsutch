@@ -6,6 +6,7 @@ import { Icon } from "@iconify/react";
 import type { IconifyIcon } from "@iconify/react";
 import type { ComponentProps } from "react";
 import check from "@iconify-icons/streamline/check";
+import close from "@iconify-icons/ri/close-line";
 import plus from "@iconify-icons/streamline/add-1";
 import down from "@iconify-icons/streamline/interface-arrows-button-down-arrow-down-keyboard";
 import left from "@iconify-icons/streamline/interface-arrows-button-left-arrow-keyboard-left";
@@ -25,6 +26,7 @@ function glyph(icon: IconifyIcon) {
 }
 
 export const Check = glyph(check);
+export const Close = glyph(close);
 export const Plus = glyph(plus);
 export const ChevronDown = glyph(down);
 export const ChevronLeft = glyph(left);

@@ -10,7 +10,7 @@ import { Input } from "@base-ui/react/input";
 import { clsx } from "clsx";
 import { useId, useState } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert } from "./streamline";
+import { Check, ChevronDown, CircleAlert, Close } from "./streamline";
 
 export * from "./feedback";
 
@@ -46,10 +46,18 @@ const styles = stylex.create({
 		fontWeight: 500,
 		transform: { default: "none", ":active": "scale(.97)" },
 	},
-	xl: { height: 64, paddingInline: 32 },
-	lg: { height: 56, paddingInline: 24 },
-	md: { height: 44, paddingInline: 20 },
-	sm: { height: 36, paddingInline: 12 },
+	xl: { height: "var(--button-xl)", paddingInline: 32 },
+	lg: { height: "var(--button-lg)", paddingInline: 24 },
+	md: { height: "var(--button-md)", paddingInline: 20 },
+	sm: { height: "var(--button-sm)", paddingInline: 12 },
+	compact: { height: "var(--button-compact)", paddingInline: 16 },
+	iconOnly: { aspectRatio: "1", paddingInline: 0 },
+	glass: {
+		backgroundColor: { default: "var(--glass-background)", ":hover": "var(--glass-emphasis)" },
+		backdropFilter: "var(--glass-filter)",
+		boxShadow: "var(--shadow-elevation-2)",
+		color: "var(--text-primary)",
+	},
 	primary: {
 		backgroundColor: {
 			default: "var(--interactive-primary)",
@@ -160,7 +168,7 @@ const styles = stylex.create({
 		boxShadow: "inset 0 0 0 1px var(--status-error-primary)",
 	},
 	small: { minHeight: 44, borderRadius: 12, paddingInline: 12 },
-	compact: {
+	compactSelect: {
 		width: "auto",
 		gap: 8,
 		minHeight: 44,
@@ -245,7 +253,9 @@ const styles = stylex.create({
 
 type ButtonProps = Omit<ComponentProps<typeof Press>, "className"> & {
 	variant?: "primary" | "primary-elevated" | "secondary" | "tertiary" | "quaternary";
-	size?: "xl" | "lg" | "md" | "sm";
+	size?: "xl" | "lg" | "md" | "compact" | "sm";
+	iconOnly?: boolean;
+	frosted?: boolean;
 	loading?: boolean;
 	endIcon?: ReactElement;
 	className?: string;
@@ -254,6 +264,8 @@ type ButtonProps = Omit<ComponentProps<typeof Press>, "className"> & {
 export function Button({
 	variant = "primary",
 	size = "lg",
+	iconOnly,
+	frosted,
 	endIcon,
 	loading,
 	disabled,
@@ -265,6 +277,8 @@ export function Button({
 		<Press
 			{...props}
 			data-slot="button"
+			data-size={size}
+			data-icon-only={iconOnly || undefined}
 			disabled={disabled || loading}
 			aria-busy={loading}
 			className={clsx(
@@ -275,6 +289,8 @@ export function Button({
 					styles[size],
 					styles[variant === "quaternary" ? "secondary" : variant],
 					variant === "quaternary" && styles.frost,
+					iconOnly && styles.iconOnly,
+					frosted && styles.glass,
 					disabled && styles.disabled,
 				).className,
 				className,
@@ -290,6 +306,23 @@ export function Button({
 				</span>
 			)}
 		</Press>
+	);
+}
+
+export function CloseButton({
+	label,
+	...props
+}: Pick<ButtonProps, "className" | "onClick" | "frosted" | "style"> & { label: string }) {
+	return (
+		<Button
+			{...props}
+			aria-label={label}
+			size="compact"
+			variant={props.frosted ? "secondary" : "tertiary"}
+			iconOnly
+		>
+			<Close ssr size={22} />
+		</Button>
 	);
 }
 
@@ -473,7 +506,7 @@ export function Select<Value extends string>({
 						styles.field,
 						!!className && styles.auto,
 						size === "sm" && styles.small,
-						size === "compact" && styles.compact,
+						size === "compact" && styles.compactSelect,
 						props["aria-invalid"] && styles.invalid,
 						disabled && styles.disabled,
 					).className,
