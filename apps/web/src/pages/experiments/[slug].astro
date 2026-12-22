@@ -36,7 +36,7 @@ export function getStaticPaths() {
 						"aria-label",
 						"Marble relief. Move the pointer or drag to illuminate the gilded edges.",
 					);
-					import("../../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, false));
+					import("../../experiments/relief").then(({ mountRelief }) => mountRelief(canvas));
 				}
 			</script>
 		) : (

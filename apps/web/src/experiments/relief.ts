@@ -1,5 +1,6 @@
 import fragment from "./relief.glsl?raw";
-export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
+export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
+	const mural = Boolean(revealStart);
 	const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
 	const map = new Image();
 	if (!gl) {
@@ -70,7 +71,7 @@ export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
 		const draw = (now: number) => {
 			const dt = Math.max(1, Math.min(50, now - last));
 			last = now;
-			const follow = reduced.matches ? 1 : 1 - Math.exp(-dt / 90);
+			const follow = reduced.matches ? 1 : 1 - Math.exp(-dt / (mural ? 155 : 90));
 			const fade = reduced.matches ? 1 : 1 - Math.exp(-dt / (target ? 125 : 220));
 			x += (tx - x) * follow;
 			y += (ty - y) * follow;
@@ -90,6 +91,28 @@ export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
 			frame = requestAnimationFrame(draw);
 		}
 
+		let offsetX = 0,
+			offsetY = 0;
+		// The canvas sticks to the viewport. Measure its preceding flow marker instead.
+		const sweep = () => {
+			if (!revealStart) {
+				return;
+			}
+			const visible = innerHeight - revealStart.getBoundingClientRect().top;
+			const progress = Math.max(0, Math.min(1, visible / canvas.clientHeight));
+			if (!progress && !target) {
+				return;
+			}
+			tx =
+				(progress - 0.5) * 1.55 * Math.min(1.7, canvas.clientWidth / canvas.clientHeight) + offsetX;
+			ty = 0.48 - 0.66 * progress + offsetY;
+			target = reduced.matches || !progress ? 0 : 0.09 + 0.15 * Math.sin(Math.PI * progress);
+			schedule();
+		};
+		if (mural) {
+			window.addEventListener("scroll", sweep, { passive: true });
+			reduced.addEventListener("change", sweep);
+		}
 		const resize = () => {
 			const w = canvas.clientWidth,
 				h = canvas.clientHeight;
@@ -100,6 +123,7 @@ export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
 			canvas.height = Math.round(h * scale);
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.uniform2f(resolution, canvas.width, canvas.height);
+			sweep();
 			schedule();
 		};
 		const observer = new ResizeObserver(resize);
@@ -110,13 +134,24 @@ export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
 				return;
 			}
 			const rect = canvas.getBoundingClientRect();
-			const width = mural ? rect.height : Math.min(0.88 * rect.width, 0.454 * rect.height);
+			if (mural) {
+				offsetX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.22;
+				offsetY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.16;
+				sweep();
+				return;
+			}
+			const width = Math.min(0.88 * rect.width, 0.454 * rect.height);
 			tx = Math.max(-1.15, Math.min(1.15, (event.clientX - rect.left - rect.width / 2) / width));
 			ty = (event.clientY - rect.top - rect.height / 2) / width;
-			target = mural ? 0.76 : 1;
+			target = 1;
 			schedule();
 		};
 		const leave = () => {
+			if (mural) {
+				offsetX = offsetY = 0;
+				sweep();
+				return;
+			}
 			target = 0;
 			schedule();
 		};
@@ -135,6 +170,8 @@ export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
 				event.preventDefault();
 				cancelAnimationFrame(frame);
 				observer.disconnect();
+				window.removeEventListener("scroll", sweep);
+				reduced.removeEventListener("change", sweep);
 				window.removeEventListener("blur", leave);
 				delete canvas.dataset.ready;
 			},

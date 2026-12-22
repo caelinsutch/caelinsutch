@@ -16,7 +16,7 @@
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) {
 					observer.disconnect();
-					import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, true));
+					import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, start));
 				}
 			},
 			{ rootMargin: "400px" },
