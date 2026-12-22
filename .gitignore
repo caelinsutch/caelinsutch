@@ -28,7 +28,7 @@ pnpm-debug.log*
 .wrangler/
 .cloudflare/
 
-# Unused fonts from the gallery template. The site uses packages/brand fonts.
+# Keep the original gallery webfont binaries local to the build.
 packages/ui/gallery/fonts/
 packages/ui/gallery/_astro/*.woff*
 packages/ui/gallery/_astro/*.ttf

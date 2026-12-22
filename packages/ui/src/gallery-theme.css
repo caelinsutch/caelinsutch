@@ -6,7 +6,7 @@
 	--font-sans: var(--body-face);
 	--font-inter: var(--body-face);
 	--font-display: var(--display-face);
-	--font-serif: var(--display-face);
+	--font-serif: var(--serif-face);
 	--color-primary: var(--text-primary);
 	--color-secondary: var(--text-secondary);
 	--color-disabled: var(--text-disabled);

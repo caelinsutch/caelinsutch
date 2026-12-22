@@ -17,7 +17,7 @@ Open [the gallery](http://localhost:4477/dev/components). If port 4477 is busy, 
 
 - `bun run test` checks the UI package with TypeScript.
 - `bun run build` builds the gallery and the Astro app through Turborepo.
-- `bun run lint` runs Cloudflare’s Oxlint preset, custom component rules and CSS checks across all workspaces. Use shared controls from `@caelinsutch/ui` in apps. Define raw color and type values in the brand or UI theme, then reference their CSS variables in components.
+- `bun run lint` runs Cloudflare’s Oxlint preset, custom component rules and CSS checks across all workspaces. Use shared controls from `@caelinsutch/ui` in apps. Define raw color and type values in the UI theme, then reference their CSS variables in components.
 - `bun run format:check` checks Oxfmt formatting. Run `bun run format` to apply it.
 
 ## Using components
@@ -39,7 +39,7 @@ export function EmailForm() {
 }
 ```
 
-The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme imports local fonts and colors from `@caelinsutch/brand`. Use upright Fraunces 900 for display headings (32–49px and 36–58px), Space Grotesk for copy (16–18px) and labels (13–15px), and ink on orange for primary actions. Links use `--caelin-orange` in both themes. On white, the 2.97:1 contrast falls below WCAG AA for text.
+The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Rhymes Display for large headings, Rhymes Text for serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on orange for primary actions. Links use `--caelin-orange` in both themes. On white, the 2.97:1 contrast falls below WCAG AA for text.
 
 ## Dependency versions
 

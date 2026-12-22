@@ -71,7 +71,7 @@ main:has(.portfolio) {
 	padding-block: clamp(88px, 11vw, 168px);
 }
 .portfolio h2 {
-	font: 600 var(--text-heading-s)/1.25 var(--body-face);
+	font: 500 var(--text-heading-s)/1.25 var(--font-sans-display);
 	letter-spacing: var(--tracking-tight);
 }
 .essay {

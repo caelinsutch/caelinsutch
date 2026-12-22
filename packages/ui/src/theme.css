@@ -1,9 +1,98 @@
-@import "@caelinsutch/brand/brand.css";
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-300.BTt8F-7F.woff2) format("woff2");
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-400.DgICZbSh.woff2) format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-400i.Di4uEtI8.woff2) format("woff2");
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-500.2BZWIaro.woff2) format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-700.Z5Fq7_0x.woff2) format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Text;
+	src: url(../gallery/_astro/helvetica-now-text-800.Cd9ozJF3.woff2) format("woff2");
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Display;
+	src: url(../gallery/_astro/helvetica-now-display-400.CWJqSIYL.woff2) format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Display;
+	src: url(../gallery/_astro/helvetica-now-display-500.CYcMHrwX.woff2) format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Helvetica Now Display;
+	src: url(../gallery/_astro/helvetica-now-display-700.DgUZe_qw.woff2) format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Rhymes Text;
+	src: url(../gallery/_astro/rhymes-text-regular.DRsO9i-l.woff2) format("woff2");
+	font-feature-settings:
+		"liga" on,
+		"clig" on,
+		"dlig" off,
+		"hlig" off;
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: Rhymes Display;
+	src: url(../gallery/_astro/rhymes-display-regular.C9G6ykf7.woff2) format("woff2");
+	font-feature-settings:
+		"liga" on,
+		"clig" on,
+		"dlig" off,
+		"hlig" off;
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
 
 :root,
 [data-theme="light"] {
 	color-scheme: light;
 	/* ---- Primitives. Alias targets only; never reference in a component. ---- */
+	--caelin-orange: #fc6703;
+	--caelin-ink: #151515;
+	--caelin-paper: #fff;
 	--black: #000000;
 	--blue-300: #66aef5;
 	--blue-500: #0066c5;
@@ -176,13 +265,13 @@
 	--shadow-elevation-1: 0 10px 40px 0 rgba(21, 21, 21, 0.08);
 	--breakpoint-mobile: 768px;
 	--breakpoint-site-desktop: 1145px;
-	--font-sans-display: var(--caelin-sans);
+	--font-sans-display: "Helvetica Now Display", Arial, Helvetica, sans-serif;
 	--text-cover-mark: clamp(2.75rem, 6.8vw, 6rem);
 	--text-cover-nav: clamp(2.35rem, 6.3vw, 5.75rem);
 	--text-footer-display: min(7.1vw, 5.875rem);
 	--text-wordmark: clamp(2rem, 5vw, 2.75rem);
 	--text-loading: 1.5rem;
-	--weight-display: 900;
+	--weight-display: 400;
 	--leading-display: 1.06;
 	--text-heading-l: clamp(2.25rem, 4.7vw, 3.625rem);
 	--text-heading-m: clamp(2rem, 4vw, 3.0625rem);
@@ -224,6 +313,7 @@
 		0 114px 23px rgba(0, 0, 0, 0.02);
 	--shadow-elevation-2: 0 4px 24px 0 rgba(21, 21, 21, 0.16);
 	--shadow-slider-thumb: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
-	--body-face: var(--caelin-sans);
-	--display-face: var(--caelin-display);
+	--body-face: "Helvetica Now Text", Arial, Helvetica, sans-serif;
+	--display-face: "Rhymes Display", "Times New Roman", serif;
+	--serif-face: "Rhymes Text", "Times New Roman", serif;
 }

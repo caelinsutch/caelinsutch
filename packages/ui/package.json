@@ -21,7 +21,6 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "catalog:ui",
-		"@caelinsutch/brand": "workspace:*",
 		"@iconify-icons/ri": "2.0.0",
 		"@iconify-icons/streamline": "catalog:ui",
 		"@iconify-icons/streamline-flex": "catalog:ui",

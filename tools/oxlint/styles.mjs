@@ -5,7 +5,7 @@ import postcss from "postcss";
 // Oxlint handles scripts and JSX. Check the Astro markup and styles it skips.
 const root = process.cwd();
 const app = root.includes("/apps/");
-const source = root.endsWith("/brand") ? "site" : "src";
+const source = "src";
 const literalColor =
 	/#[a-f\d]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab)\(|\b(?:black|white|red|blue|gray|grey)\b/i;
 
@@ -26,8 +26,7 @@ for (const name of readdirSync(source, { recursive: true })) {
 		}
 	}
 	if (
-		(root.endsWith("/ui") && name === "theme.css") ||
-		(root.endsWith("/brand") && name === "brand.css")
+		(root.endsWith("/ui") && name === "theme.css")
 	) {
 		continue;
 	}

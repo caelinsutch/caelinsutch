@@ -18,7 +18,6 @@
 		"@astrojs/cloudflare": "catalog:web",
 		"@astrojs/mdx": "catalog:web",
 		"@astrojs/react": "catalog:web",
-		"@caelinsutch/brand": "workspace:*",
 		"@caelinsutch/ui": "workspace:*",
 		"astro": "catalog:web",
 		"react": "catalog:react",
