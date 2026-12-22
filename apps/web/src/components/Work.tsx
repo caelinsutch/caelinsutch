@@ -47,7 +47,7 @@ type Project = {
 };
 
 // IDs, labels, artwork and detail links all come from the same ordered list.
-const projects: Array<Project> = [
+export const projects: Array<Project> = [
 	{
 		id: "america",
 		name: "America.gov",

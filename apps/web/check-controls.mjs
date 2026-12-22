@@ -45,3 +45,14 @@ for (const [, slug] of home.matchAll(/data-experiment="([\w-]+)"/g)) {
 		throw new Error("Missing recorded alternative for " + slug);
 	}
 }
+
+const index = read("llms.txt");
+for (const [, path] of home.matchAll(/href="(\/blog\/[^"]+|\/experiments\/[\w-]+)"/g)) {
+	if (
+		!index.includes(
+			"](https://caelinsutch.com" + path + (path.startsWith("/experiments/") ? "/" : "") + ")",
+		)
+	) {
+		throw new Error("Missing page in llms.txt: " + path);
+	}
+}
