@@ -275,6 +275,9 @@ function paint(p: Person, time: number, hands: Map<number, Point>) {
 const heart = new Path2D("M0 10C23 -6 7 -16 0 -6C-7 -16 -23 -6 0 10");
 function draw(ms: number) {
 	frame = 0;
+	if (!canvas.hasAttribute("data-ready")) {
+		canvas.dataset.ready = "";
+	}
 	const time = reduced.matches ? 1 : ms / 1000;
 	if (!playing && !reduced.matches) {
 		for (const p of people) {

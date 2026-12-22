@@ -170,6 +170,12 @@ for (const id of removed) {
 	}
 }
 
+// The public gallery opens directly. Keep standalone development previews out of search.
+const landing = shell.replace(
+	'<meta name="robots" content="noindex, follow">',
+	'<meta name="description" content="Explore Caelin Sutch’s design system, color palette, typography, icons and interactive component examples.">',
+);
+writeFileSync("dist/index.html", landing);
 writeFileSync(index, shell);
 
 // Follow static imports and Astro island URLs instead of shipping the entire template.
@@ -209,6 +215,17 @@ for (const asset of readdirSync("dist/_astro")) {
 	const file = "dist/_astro/" + asset;
 
 	let script = customize(readFileSync(file, "utf8")).replaceAll("america:theme", "caelin:theme");
+
+	// The exported gallery otherwise boots every iframe, including offscreen demos.
+	// Keep the selected entry and explicit hover preloads.
+	if (asset.startsWith("component-gallery.")) {
+		const preload =
+			",(0,L.useEffect)(()=>{if(!J.every(e=>Y.has(e)))return;let t=e.find(e=>!J.includes(e.id));t&&Z(t.id)},[e,J,Y,Z])";
+		if (!script.includes(preload)) {
+			throw new Error("Check the gallery preload effect after updating the export");
+		}
+		script = script.replace(preload, "");
+	}
 
 	// Match the sidebar accordion heading level when the exported shell hydrates.
 	if (asset.startsWith("switch.")) {
@@ -326,3 +343,13 @@ for (const row of readFileSync("fonts.sha256", "utf8").trim().split("\n")) {
 	const [, source] = row.split(/\s+/);
 	cpSync(source, "dist/fonts/" + source.split("/").pop());
 }
+
+// Library builds inline every font. Reuse the existing public files so each
+// specimen downloads just the faces it actually uses.
+const cssPath = "dist/controls.css";
+let css = readFileSync(cssPath, "utf8");
+for (const file of readdirSync("dist/fonts")) {
+	const bytes = readFileSync("dist/fonts/" + file).toString("base64");
+	css = css.replaceAll("data:font/woff2;base64," + bytes, "/fonts/" + file);
+}
+writeFileSync(cssPath, css);

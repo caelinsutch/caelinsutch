@@ -125,15 +125,25 @@ html:has(#lightbox[open]) {
 	object-fit: cover;
 	pointer-events: none;
 }
+#lightbox:not(.media, .ready, .closing) canvas {
+	filter: blur(12px);
+	transform: scale(1.08);
+}
 #lightbox.ready canvas {
 	opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
 	#lightbox canvas {
-		transition: opacity 180ms;
+		transition:
+			opacity 180ms,
+			filter 300ms,
+			transform 300ms;
 	}
 	#lightbox.ready canvas {
-		transition: opacity 320ms;
+		transition:
+			opacity 360ms,
+			filter 360ms,
+			transform 360ms;
 	}
 }
 

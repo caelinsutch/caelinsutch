@@ -82,9 +82,23 @@ footer canvas[data-ready] {
 .contact-panel {
 	position: absolute;
 	inset: 89% 0 0;
-	display: grid;
-	place-items: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(4px, 2vw, 24px);
 	pointer-events: none;
+}
+.contact-panel .social {
+	pointer-events: auto;
+	gap: 0;
+}
+.contact-panel .social a:is(:hover, :focus-visible) svg {
+	color: var(--interactive-accent);
+}
+@media (max-width: 360px) {
+	.contact-panel .email {
+		font-size: var(--text-body-m);
+	}
 }
 .email {
 	pointer-events: auto;

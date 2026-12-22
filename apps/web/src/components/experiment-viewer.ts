@@ -54,7 +54,7 @@ export function mountExperiments(gallery: HTMLElement) {
 	const posters = new IntersectionObserver(
 		(entries) => {
 			for (const { target, isIntersecting } of entries) {
-				const video = previews.find((item) => item === target);
+				const video = target.closest("video");
 				if (isIntersecting && video?.dataset.poster) {
 					video.poster = video.dataset.poster;
 					posters.unobserve(target);
@@ -63,7 +63,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		},
 		{ rootMargin: "950px" },
 	);
-	for (const preview of previews) {
+	for (const preview of document.querySelectorAll("video[data-poster]")) {
 		posters.observe(preview);
 	}
 	motion.addEventListener("change", playback);
@@ -119,7 +119,11 @@ export function mountExperiments(gallery: HTMLElement) {
 			context?.drawImage(video, 0, 0);
 		} else {
 			const poster = new Image();
-			poster.onload = () => context?.drawImage(poster, 0, 0, still.width, still.height);
+			poster.onload = () => {
+				if (source === video && dialog.open && !closing) {
+					context?.drawImage(poster, 0, 0, still.width, still.height);
+				}
+			};
 			poster.src = video.poster || video.dataset.poster || "";
 		}
 		transition = morph(false);
@@ -139,27 +143,30 @@ export function mountExperiments(gallery: HTMLElement) {
 						close();
 					}
 				});
-				// Scenes draw on the first animation frame. Wait for it to be painted.
-				scene.requestAnimationFrame(() =>
-					scene.requestAnimationFrame(() => {
-						if (closing || !frame.isConnected) {
-							return;
-						}
+				const check = () => {
+					if (closing || !frame.isConnected) {
+						return;
+					}
+					const doc = frame.contentDocument;
+					const fallback = doc?.querySelector("img");
+					if (
+						doc?.querySelector("canvas[data-ready]") ||
+						(!doc?.querySelector("canvas") && fallback?.naturalWidth)
+					) {
 						clearTimeout(timeout);
-						const canvas = frame.contentDocument?.querySelector("canvas");
-						if (canvas?.dataset.renderer !== "2d" && !canvas?.getContext("webgl2")) {
-							status.textContent = "This experiment needs WebGL 2.";
-							return;
-						}
 						status.textContent = "";
 						frame.inert = false;
 						dialog.classList.add("ready");
-					}),
-				);
+					} else {
+						scene.requestAnimationFrame(check);
+					}
+				};
+				scene.requestAnimationFrame(check);
 			};
 			timeout = window.setTimeout(() => {
-				status.textContent = "Still loading…";
-			}, 8000);
+				status.textContent = "Unable to start the experiment. Check WebGL support and try again.";
+				frame.remove();
+			}, 30_000);
 			frame.inert = true;
 			stage.append(frame);
 		};

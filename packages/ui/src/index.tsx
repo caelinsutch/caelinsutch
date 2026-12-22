@@ -13,6 +13,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Check, ChevronDown, CircleAlert, Close } from "./streamline";
 
 export * from "./feedback";
+export { Collapsible } from "@base-ui/react/collapsible";
 
 const pulse = stylex.keyframes({ from: { opacity: 0.3 }, to: { opacity: 1 } });
 

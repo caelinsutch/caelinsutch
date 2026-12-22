@@ -246,7 +246,20 @@ onkeydown=e=>{
  if(e.key==='h')nav.classList.toggle('hide')
  if(e.key==='p')paused=!paused
 }
-let pointer=null,travel=0,strokeX=0,strokeY=0,energy=0,bendX=0,bendY=0,extraTime=0
+let pointer=null,travel=0,strokeX=0,strokeY=0,extraTime=0
+// A critically damped branch keeps its velocity through sudden changes of direction.
+function branch(){
+ let offset=0,speed=0
+ return (target,dt)=>{
+  const rate=4.2,decay=Math.exp(-rate*dt)
+  const delta=offset-target,drift=(speed+rate*delta)*dt
+  speed=(speed-rate*drift)*decay
+  offset=target+(delta+drift)*decay
+  return offset
+ }
+}
+const bendX=branch(),bendY=branch(),energy=branch()
+let swayX=0,swayY=0,strength=0
 function stir(e){
  if(paused||e.isPrimary===false)return
  const x=(2*e.clientX/innerWidth-1)*X,y=(1-2*e.clientY/innerHeight)*Y
@@ -256,7 +269,7 @@ function stir(e){
  const mx=prev?x-prev.x:0,my=prev?y-prev.y:0
  const distance=Math.hypot(mx,my)
  if(!down&&!distance)return
- travel+=down?.33:distance
+ travel+=distance
  strokeX+=mx;strokeY+=my
  const impulse=down?4:Math.min(2.4,distance*13)
  for(let o of leaves){
@@ -274,12 +287,11 @@ function frame(now){
  // Integrate distance per frame so high-rate mice do not amplify the wind.
  if(dt>0){
   const power=1-Math.exp(-travel/(dt*4.8))
-  const response=1-Math.exp(-dt*(power>energy?12:2.3))
-  energy+=(power-energy)*response
-  const lag=1-Math.exp(-dt*(travel?8:3.4))
-  const gain=power/Math.max(travel,.00001)
-  bendX+=(strokeX*gain-bendX)*lag;bendY+=(strokeY*gain-bendY)*lag
-  extraTime+=dt*energy*2.25
+  const gain=.45*power/Math.max(travel,.00001)
+  swayX=bendX(strokeX*gain,dt)
+  swayY=bendY(strokeY*gain,dt)
+  strength=energy(.42*power,dt)
+  extraTime+=dt*strength*1.4
   travel=strokeX=strokeY=0
  }
  weights=weights.map((w,i)=>w+((i===season?1:0)-w)*(1-Math.exp(-dt*3)))
@@ -341,9 +353,10 @@ function frame(now){
  g.bindFramebuffer(g.FRAMEBUFFER,shadow?fb:null);g.viewport(0,0,shadow?size:c.width,shadow?size:c.height)
  g.clearColor(.042,.032,.024,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
  g.useProgram(prog);g.uniform1f(u('layerStep'),2/leaves.length);g.uniform2f(u('view'),X,Y);g.uniform1f(u('t'),time);g.uniform1i(u('depthPass'),+shadow)
- if(!shadow){g.uniform4f(u('breeze'),extraTime,energy,bendX,bendY);g.uniform1fv(u('fronts[0]'),fronts);g.uniform1f(u('twitch'),twist);g.uniform1i(u('shadows'),1);g.uniform4fv(u('seasons'),weights)}
+ if(!shadow){g.uniform4f(u('breeze'),extraTime,strength,swayX,swayY);g.uniform1fv(u('fronts[0]'),fronts);g.uniform1f(u('twitch'),twist);g.uniform1i(u('shadows'),1);g.uniform4fv(u('seasons'),weights)}
  g.drawElementsInstanced(g.TRIANGLES,indices.length,g.UNSIGNED_SHORT,0,leaves.length)
  }
+ if(!c.hasAttribute("data-ready")) c.dataset.ready=""
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

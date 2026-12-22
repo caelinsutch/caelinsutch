@@ -20,6 +20,10 @@ import topLeft from "../assets/work/lookbk/topLeft.webp";
 import topRight from "../assets/work/lookbk/topRight.webp";
 import bottomLeft from "../assets/work/lookbk/bottomLeft.webp";
 import bottomRight from "../assets/work/lookbk/bottomRight.webp";
+export const coverSources = [small, medium, large]
+	.map((asset) => asset.src + " " + asset.width + "w")
+	.join(", ");
+export const coverSizes = "(max-width: 767px) 90vw, min(1180px, 94vw)";
 
 type Project = {
 	id: string;
@@ -164,7 +168,7 @@ export function Work() {
 							{clip ? (
 								<video
 									src={`/work/${clip}.mp4`}
-									poster={image.src}
+									data-poster={image.src}
 									aria-label={alt}
 									width="1920"
 									height="1280"
@@ -190,16 +194,8 @@ export function Work() {
 									alt={alt}
 									width={image.width}
 									height={image.height}
-									srcSet={
-										image === mobile
-											? [small, medium, large]
-													.map((asset) => asset.src + " " + asset.width + "w")
-													.join(", ")
-											: undefined
-									}
-									sizes={
-										image === mobile ? "(max-width: 767px) 90vw, min(1180px, 94vw)" : undefined
-									}
+									srcSet={image === mobile ? coverSources : undefined}
+									sizes={image === mobile ? coverSizes : undefined}
 									fetchPriority={image === mobile ? "high" : "auto"}
 									loading={image === mobile ? "eager" : "lazy"}
 									decoding="async"

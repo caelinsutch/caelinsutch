@@ -124,6 +124,7 @@ new GLTFLoader().load(
 	({ scene: model }) => {
 		pin.add(model);
 		draw();
+		canvas.dataset.ready = "";
 		play(spinning);
 	},
 	undefined,

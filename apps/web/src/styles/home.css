@@ -95,16 +95,15 @@ main:has(.portfolio) {
 .archive {
 	overflow-anchor: none;
 }
-#older-essays {
-	display: grid;
-	grid-template-rows: 1fr;
-}
-#older-essays[inert] {
-	grid-template-rows: 0fr;
-}
-#older-essays > div {
-	min-height: 0;
+.archive-list {
+	height: var(--collapsible-panel-height);
 	overflow: hidden;
+}
+.archive-list:is([data-starting-style], [data-ending-style]) {
+	height: 0;
+}
+.archive-list:focus-within {
+	height: auto;
 }
 .archive button {
 	display: flex;
@@ -117,24 +116,26 @@ main:has(.portfolio) {
 	grid-area: 1/1;
 }
 .archive [aria-expanded="false"] span span:last-child {
+	visibility: hidden;
 	opacity: 0;
 	translate: 0 35%;
 }
 .archive [aria-expanded="true"] span span:first-child {
+	visibility: hidden;
 	opacity: 0;
 	translate: 0 -35%;
 }
 @media (prefers-reduced-motion: no-preference) {
-	#older-essays {
-		transition: grid-template-rows 680ms cubic-bezier(0.33, 0, 0.15, 1);
+	.archive-list {
+		transition: height 680ms cubic-bezier(0.33, 0, 0.15, 1);
 	}
-	#older-essays .essay {
+	.archive-list .essay {
 		transition:
 			opacity 340ms,
 			translate 440ms var(--ease-out-quint);
 		transition-delay: calc(60ms + var(--row) * 45ms);
 	}
-	#older-essays[inert] .essay {
+	.archive-list:is([data-starting-style], [data-ending-style]) .essay {
 		opacity: 0;
 		translate: 0 -12px;
 		transition-delay: 0ms;
@@ -338,7 +339,7 @@ main:has(.portfolio) {
 .archive .essay:focus-visible {
 	outline-offset: -3px;
 }
-#older-essays:focus-within,
-#older-essays:focus-within .essay {
+.archive-list:focus-within,
+.archive-list:focus-within .essay {
 	transition: none;
 }

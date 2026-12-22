@@ -1,3 +1,7 @@
+---
+import { SocialLinks } from "./SocialLinks";
+---
+
 <div id="relief-start" aria-hidden="true"></div>
 <footer id="contact">
 	<canvas aria-hidden="true"></canvas>
@@ -5,6 +9,7 @@
 		<a target="_self" class="email" href="mailto:hello@caelinsutch.com">
 			hello@caelinsutch.com
 		</a>
+		<SocialLinks />
 	</div>
 </footer>
 
@@ -13,7 +18,7 @@
 	const start = document.querySelector("#relief-start");
 	if (canvas && start) {
 		// Sticky positioning can leave the focused email behind the sheet.
-		document.querySelector(".email")?.addEventListener("focus", () => {
+		document.querySelector(".contact-panel")?.addEventListener("focusin", () => {
 			if (start.getBoundingClientRect().top > innerHeight * 0.15) {
 				window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
 			}
