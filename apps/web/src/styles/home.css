@@ -249,14 +249,16 @@ main:has(.portfolio) {
 	.work {
 		animation: arrive 1.25s 0.42s var(--ease-out-quint) backwards;
 	}
+	/* Reveal focused content without restarting the entrance when focus leaves. */
 	.intro:focus-within > *,
 	.work:focus-within {
-		animation: none;
+		--arrival-opacity: 1;
+		--arrival-offset: 0px;
 	}
 	@keyframes arrive {
 		from {
-			opacity: 0.35;
-			transform: translateY(18px);
+			opacity: var(--arrival-opacity, 0);
+			transform: translateY(var(--arrival-offset, 18px));
 		}
 	}
 	@supports (animation-timeline: view()) {
