@@ -30,7 +30,7 @@ export function ExperimentGallery() {
 								}
 							: {
 									nativeButton: false,
-									render: <a role="link" href={`/experiments/${slug}`} target="_self" />,
+									render: <a role="link" href={`/experiments/${slug}/`} target="_self" />,
 									"data-experiment": slug,
 								})}
 						style={{

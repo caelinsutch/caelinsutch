@@ -201,7 +201,7 @@ function resize(){
  data=new Float32Array(leaves.length*8)
 }
 onresize=resize;resize()
-const buttons=document.querySelectorAll('button'),nav=document.querySelector('nav')
+const buttons=document.querySelectorAll('nav button'),nav=document.querySelector('nav')
 // Each input launches a traveling front and kicks the flexible branches.
 const gusts=[],fronts=new Float32Array(64)
 let polarity=-1,twist=0,twistSpeed=0

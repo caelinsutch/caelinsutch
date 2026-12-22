@@ -18,7 +18,12 @@ const formatDate = (date: Date): string =>
 export const BlogPost: FC<BlogPostProps> = ({ title, date, children }) => (
 	<article className="note">
 		<header>
-			<time dateTime={date.toISOString()}>{formatDate(date)}</time>
+			<div className="byline">
+				<a href="/" target="_self">
+					Caelin Sutch
+				</a>{" "}
+				· <time dateTime={date.toISOString()}>{formatDate(date)}</time>
+			</div>
 			<h1>{title}</h1>
 		</header>
 		<div className="prose">{children}</div>

@@ -1,3 +1,4 @@
+import { mountDetailsDock } from "./details-dock";
 const edge = (sign: number) => ({
 	opacity: 0,
 	filter: "blur(5px)",
@@ -5,13 +6,6 @@ const edge = (sign: number) => ({
 });
 
 export function mountWork(work: HTMLElement) {
-	const dock = document.querySelector<HTMLElement>(".work-dock");
-	const toggle = document.querySelector<HTMLButtonElement>(".work-toggle");
-	const content = document.querySelector<HTMLElement>("#work-details");
-	const dismiss = document.querySelector<HTMLButtonElement>(".work-close");
-	if (!dock || !toggle || !content || !dismiss) {
-		return;
-	}
 	const projects = [...work.querySelectorAll<HTMLElement>("article.project")].map((section) => ({
 		section,
 		label: document.querySelector<HTMLElement>(`.work-labels [data-project="${section.id}"]`),
@@ -19,7 +13,7 @@ export function mountWork(work: HTMLElement) {
 	}));
 	const controller = new AbortController();
 	const { signal } = controller;
-	const canAnimate = typeof toggle.animate === "function";
+	const canAnimate = typeof work.animate === "function";
 	const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 	let current = -1;
 	let frame = 0;
@@ -41,39 +35,11 @@ export function mountWork(work: HTMLElement) {
 			});
 		}
 	};
-	const close = () => {
-		const restore = content.contains(document.activeElement);
-		dock.classList.remove("expanded");
-		toggle.setAttribute("aria-expanded", "false");
-		toggle.inert = false;
-		content.inert = true;
-		if (restore) {
-			toggle.focus({ preventScroll: true });
-		}
-	};
-	const measure = () => {
-		const project = projects[current];
-		if (!project?.label || !project.details) {
-			return;
-		}
-		const width = project.label.offsetWidth;
-		dock.style.setProperty("--label-width", width + "px");
-		dock.style.setProperty("--pill-width", width + 42 + "px");
-		dock.style.setProperty("--detail-height", content.scrollHeight + "px");
-	};
-	const expand = () => {
-		reveal();
-		measure();
-		if (!content.inert) {
-			close();
-			return;
-		}
-		dock.classList.add("expanded");
-		toggle.setAttribute("aria-expanded", "true");
-		toggle.inert = true;
-		content.inert = false;
-		dismiss.focus({ preventScroll: true });
-	};
+	const controls = mountDetailsDock(signal, reveal);
+	if (!controls) {
+		return;
+	}
+	const { dock, close, measure } = controls;
 	const show = (index: number) => {
 		if (current === index) {
 			return;
@@ -138,28 +104,6 @@ export function mountWork(work: HTMLElement) {
 	resize.observe(work);
 	window.addEventListener("scroll", schedule, { passive: true, signal });
 	window.addEventListener("resize", schedule, { signal });
-	void document.fonts?.ready.then(measure);
-	toggle.addEventListener("click", expand, { signal });
-	dismiss.addEventListener("click", close, { signal });
-	document.addEventListener(
-		"click",
-		(event) => {
-			if (!event.composedPath().includes(dock)) {
-				close();
-			}
-		},
-		{ signal },
-	);
-	document.addEventListener(
-		"keydown",
-		(event) => {
-			if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-				close();
-				toggle.focus({ preventScroll: true });
-			}
-		},
-		{ signal },
-	);
 	const clips = [...work.querySelectorAll("video")];
 	const videos = new IntersectionObserver(
 		(entries) => {

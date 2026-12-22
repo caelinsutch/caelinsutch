@@ -1,5 +1,6 @@
+import { DetailsDock } from "./DetailsDock";
 import type { ImageMetadata } from "astro";
-import { Button, OverlayCloseButton } from "@caelinsutch/ui";
+import { Button } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import mobile from "../assets/work/america-gov.webp";
 import small from "../assets/work/america-640.avif";
@@ -35,6 +36,7 @@ type Project = {
 	name: string;
 	url: string;
 	description: string;
+	contribution?: string;
 	linkLabel?: string;
 	media: Array<{
 		image: ImageMetadata;
@@ -52,7 +54,9 @@ export const projects: Array<Project> = [
 		id: "america",
 		name: "America.gov",
 		url: "https://america.gov/",
-		description: "One place to get anything you need from the federal government",
+		description: "One place to get anything you need from the federal government.",
+		contribution:
+			"I owned the America.gov frontend and led implementation of the passport application flow, from the first question through the photo step.",
 		media: [
 			{ image: mobile, alt: "America.gov on a phone" },
 			{
@@ -138,6 +142,7 @@ export const projects: Array<Project> = [
 	{
 		id: "lookbk",
 		name: "Lookbk",
+		contribution: "I was the co-founder and CEO of Lookbk.",
 		description: "Text a photo of an outfit. Get links to the pieces in it.",
 		url: "https://web.archive.org/web/20250714121428/https://www.lookbk.com/",
 		linkLabel: "View archive",
@@ -157,13 +162,13 @@ export function Work() {
 			<h2 id="work-title" tabIndex={-1}>
 				Latest work
 			</h2>
-			{projects.map(({ id, name, media, description, url, linkLabel }) => (
+			{projects.map(({ id, name, media, description, contribution, url, linkLabel }) => (
 				<article key={id} id={id} className="project" aria-labelledby={id + "-title"}>
 					<h3 id={id + "-title"} className="sr-only">
 						{name}
 					</h3>
 					<p className="sr-only" id={id + "-description"}>
-						{description}
+						{description} {contribution}
 					</p>
 					<a
 						className="project-link"
@@ -260,49 +265,5 @@ export function Work() {
 	);
 }
 export function WorkDock() {
-	return (
-		<div className="work-dock" inert>
-			<div className="work-panel">
-				<Button
-					className="work-toggle"
-					size="compact"
-					variant="tertiary"
-					aria-controls="work-details"
-					aria-expanded="false"
-					style={{
-						background: "transparent",
-						width: "var(--pill-width)",
-						padding: 0,
-						position: "absolute",
-					}}
-				>
-					<span className="work-labels">
-						{projects.map(({ name, id }) => (
-							<span key={id} data-project={id}>
-								{name}
-							</span>
-						))}
-					</span>
-				</Button>
-				<div id="work-details" inert>
-					<OverlayCloseButton className="work-close" label="Close project details" />
-					{projects.map(({ id, description, name, url, linkLabel }) => (
-						<div key={id} data-project={id} hidden>
-							<strong className="sr-only">{name}</strong>
-							<p>{description}</p>
-							<a
-								href={url}
-								target="_blank"
-								rel="noreferrer"
-								aria-label={`${linkLabel ?? "Explore"} ${name}`}
-							>
-								{linkLabel ?? "Explore"}
-								<ArrowUpRight ssr size={16} />
-							</a>
-						</div>
-					))}
-				</div>
-			</div>
-		</div>
-	);
+	return <DetailsDock items={projects} />;
 }

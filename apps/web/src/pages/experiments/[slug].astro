@@ -1,9 +1,11 @@
 ---
+import { DetailsDock } from "../../components/DetailsDock";
+import Metadata from "../../components/Metadata.astro";
 import SceneFallback from "../../components/SceneFallback.astro";
 import "@caelinsutch/ui/theme.css";
 import { SceneControls } from "../../components/SceneControls";
 import "../../styles/scene.css";
-import { webGLExperiments } from "../../experiments/catalog";
+import { webGLExperiments } from "../../experiments/scenes";
 import leaves from "../../experiments/leaves.html?raw";
 import microclimate from "../../experiments/microclimate.html?raw";
 
@@ -11,9 +13,10 @@ import microclimate from "../../experiments/microclimate.html?raw";
 const embedded = (Astro.params.slug === "leaves" ? leaves : microclimate)
 	.replace("<script>", '<script>if(document.getElementById("scene-fallback").hidden){')
 	.replace("</script>", "}</script>");
+const scene = Astro.props;
 export const prerender = true;
 export function getStaticPaths() {
-	return webGLExperiments.map(({ slug, title }) => ({ params: { slug }, props: { title } }));
+	return webGLExperiments.map((scene) => ({ params: { slug: scene.slug }, props: scene }));
 }
 ---
 
@@ -22,17 +25,33 @@ export function getStaticPaths() {
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta
-			name="description"
-			content={Astro.props.title + " — an interactive experiment by Caelin Sutch."}
+		<Metadata
+			title={scene.title + " — Caelin Sutch"}
+			description={scene.description}
+			scene={scene.slug}
 		/>
-		<title>{Astro.props.title} — Caelin Sutch</title>
 		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 	</head>
 	<body class={Astro.params.slug}>
-		<SceneFallback slug={Astro.params.slug!} title={Astro.props.title} />
+		<SceneFallback {...scene} />
 		<main>
-			<h1 class="scene-title">{Astro.props.title}</h1>
+			<h1 class="sr-only">{scene.title}</h1>
+			<DetailsDock
+				scene
+				items={[
+					{
+						id: scene.slug,
+						name: scene.title,
+						description: scene.description,
+						url: "/",
+						linkLabel: "Caelin Sutch",
+					},
+				]}
+			/>
+			<script>
+				import { mountSceneDock } from "../../components/details-dock";
+				mountSceneDock();
+			</script>
 			<canvas id="c"></canvas>
 		</main>
 		<script is:inline>

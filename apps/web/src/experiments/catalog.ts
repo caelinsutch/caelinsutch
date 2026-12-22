@@ -1,14 +1,7 @@
 import { dustOff, shortStack } from "@caelinsutch/arcade/config";
-export const webGLExperiments = [
-	{ slug: "leaves", title: "Leaf Drift" },
-	{ slug: "microclimate", title: "Microclimate" },
-	{ slug: "flag-pin", title: "American Flag Pin" },
-	{ slug: "relief", title: "Gilded Relief" },
-];
-
+import { scenes } from "./scenes";
 export const experiments = [
-	...webGLExperiments,
-	{ slug: "finger-people", title: "Finger People" },
+	...scenes,
 	{ slug: dustOff.slug, title: dustOff.title, href: `https://${dustOff.domain}` },
 	{
 		slug: shortStack.slug,

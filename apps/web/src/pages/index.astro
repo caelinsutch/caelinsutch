@@ -18,7 +18,10 @@ const posts = (await getCollection("blog")).sort(
 const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
-<Layout title={profile.name}>
+<Layout
+	title={profile.name + " — Engineer and Product Designer"}
+	description={`${profile.name} builds software at the ${profile.organization} ${profile.location} Explore his work on America.gov, interactive experiments and essays on design and AI.`}
+>
 	<link
 		slot="head"
 		rel="preload"

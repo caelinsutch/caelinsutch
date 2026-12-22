@@ -162,7 +162,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			const frame = document.createElement("iframe");
 			frame.title = title;
 			frame.allowFullscreen = true;
-			frame.src = "/experiments/" + slug;
+			frame.src = "/experiments/" + slug + "/";
 			frame.onload = () => {
 				const scene = frame.contentWindow;
 				if (!scene || closing) {

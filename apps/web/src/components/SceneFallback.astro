@@ -2,14 +2,17 @@
 interface Props {
 	slug: string;
 	title: string;
+	description: string;
 }
-const { slug, title } = Astro.props;
+const { slug, title, description } = Astro.props;
 const recording = "/experiments/" + slug + ".mp4";
 ---
 
 <div id="scene-fallback" role="main">
-	<h1>{title}</h1>
-	<p>The interactive scene couldn’t start. You can watch a recording of {title} instead.</p>
+	<strong role="heading" aria-level="1">
+		{title}
+	</strong>
+	<p>{description} Watch the recording below.</p>
 	<video
 		controls
 		playsinline
@@ -58,11 +61,11 @@ const recording = "/experiments/" + slug + ".mp4";
 		color: var(--text-primary);
 		background: var(--background-primary);
 	}
-	h1,
+	strong,
 	p {
 		margin: 0;
 	}
-	h1 {
+	strong {
 		font: var(--font-heading-s);
 	}
 	video {

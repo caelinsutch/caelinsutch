@@ -1,0 +1,74 @@
+---
+import { profile } from "../profile";
+interface Props {
+	title: string;
+	description: string;
+	article?: { headline: string; date: Date };
+	scene?: string;
+}
+const { title, description, article, scene } = Astro.props;
+const home = Astro.site;
+if (!home) {
+	throw new Error("Set site in astro.config.mjs for absolute metadata URLs");
+}
+const url = new URL(Astro.url.pathname, home).href;
+const image = new URL(scene ? "/experiments/" + scene + ".jpg" : "/og.png?v=rhymes", home).href;
+const alt = scene ? title : profile.name;
+const author = {
+	"@type": "Person",
+	"@id": home.href + "#person",
+	name: profile.name,
+	url: home.href,
+};
+const data = article
+	? {
+			"@type": "BlogPosting",
+			headline: article.headline,
+			datePublished: article.date.toISOString(),
+			mainEntityOfPage: url,
+			author,
+		}
+	: scene
+		? {
+				"@type": "CreativeWork",
+				name: title,
+				creator: author,
+			}
+		: {
+				...author,
+				jobTitle: "Engineer and Product Designer",
+				worksFor: {
+					"@type": "Organization",
+					name: profile.organization,
+					url: profile.organizationUrl,
+				},
+				sameAs: ["https://www.linkedin.com/in/caelinsutch", "https://x.com/caelin_sutch"],
+			};
+const schema = { "@context": "https://schema.org", ...data, url, image, description };
+---
+
+<title>{title}</title>
+<link rel="canonical" href={url} />
+<meta name="author" content={profile.name} />
+<meta name="description" content={description} />
+<meta property="og:title" content={title} />
+<meta property="og:type" content={article ? "article" : "website"} />
+{article && <meta property="article:published_time" content={article.date.toISOString()} />}
+<meta property="og:url" content={url} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+{!scene && (
+	<>
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	</>
+)}
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={alt} />
+<script
+	type="application/ld+json"
+	is:inline
+	set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
+/>

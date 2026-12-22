@@ -40,7 +40,7 @@ for (const [, slug] of home.matchAll(/data-experiment="([\w-]+)"/g)) {
 		!existsSync(join(assets, path)) ||
 		!page.includes('id="scene-fallback"') ||
 		!page.includes('src="/' + path + '"') ||
-		!home.includes('href="/experiments/' + slug + '"')
+		!home.includes('href="/experiments/' + slug + '/"')
 	) {
 		throw new Error("Missing recorded alternative for " + slug);
 	}

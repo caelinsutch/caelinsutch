@@ -15,7 +15,11 @@ if (!post) {
 const { Content } = await render(post);
 ---
 
-<Layout title={`${post.data.title} — Caelin Sutch`}>
+<Layout
+	description={post.data.description}
+	article={{ headline: post.data.title, date: post.data.date }}
+	title={`${post.data.title} — Caelin Sutch`}
+>
 	<BlogPost title={post.data.title} date={post.data.date}>
 		<Content />
 	</BlogPost>
