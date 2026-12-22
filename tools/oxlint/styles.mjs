@@ -25,9 +25,7 @@ for (const name of readdirSync(source, { recursive: true })) {
 			report(file, text.slice(0, match.index).split("\n").length, "Use @caelinsutch/ui controls.");
 		}
 	}
-	if (
-		(root.endsWith("/ui") && name === "theme.css")
-	) {
+	if (root.endsWith("/ui") && name === "theme.css") {
 		continue;
 	}
 	const sheets = name.endsWith(".css")
