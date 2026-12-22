@@ -4,7 +4,7 @@ export function ActionLink({ href, label }: { href: string; label: string }) {
 	return (
 		<Button
 			nativeButton={false}
-			render={<a href={href} />}
+			render={<a target="_blank" rel="noreferrer" href={href} />}
 			size="md"
 			endIcon={<ArrowUpRight ssr size={18} />}
 		>

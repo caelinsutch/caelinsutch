@@ -24,7 +24,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 			<section id="writing" class="writing" aria-labelledby="writing-title">
 				<h2 id="writing-title">Writing</h2>
 				{posts.slice(0, 5).map(({ id, data }) => (
-					<a href={`/blog/${id}`} class="essay">
+					<a target="_blank" rel="noreferrer" href={`/blog/${id}`} class="essay">
 						<span>{data.title}</span>
 						<time datetime={data.date.toISOString()}>{date.format(data.date)}</time>
 					</a>
@@ -34,7 +34,13 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 						<div id="older-essays" inert>
 							<div>
 								{posts.slice(5).map(({ id, data }, index) => (
-									<a href={`/blog/${id}`} class="essay" style={`--row: ${index}`}>
+									<a
+										target="_blank"
+										rel="noreferrer"
+										href={`/blog/${id}`}
+										class="essay"
+										style={`--row: ${index}`}
+									>
 										<span>{data.title}</span>
 										<time datetime={data.date.toISOString()}>{date.format(data.date)}</time>
 									</a>

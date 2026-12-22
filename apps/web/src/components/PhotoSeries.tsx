@@ -48,8 +48,11 @@ export function Introduction() {
 				<h1>Caelin Sutch</h1>
 			</div>
 			<p>
-				I build software at the <a href="https://ndstudio.gov/">National Design Studio</a> in
-				Washington, DC.
+				I build software at the{" "}
+				<a target="_blank" rel="noreferrer" href="https://ndstudio.gov/">
+					National Design Studio
+				</a>{" "}
+				in Washington, DC.
 			</p>
 			<SocialLinks />
 		</section>
