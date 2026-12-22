@@ -1,3 +1,4 @@
+import { profiles } from "../profile";
 import { Button } from "@caelinsutch/ui";
 import { LinkedIn, XLogo } from "@caelinsutch/ui/icons";
 
@@ -7,10 +8,10 @@ export function SocialLinks({ plain = false }: { plain?: boolean } = {}) {
 			{[
 				{
 					name: "LinkedIn",
-					href: "https://www.linkedin.com/in/caelinsutch",
+					href: profiles.LinkedIn,
 					icon: <LinkedIn ssr size={24} />,
 				},
-				{ name: "X", href: "https://x.com/caelin_sutch", icon: <XLogo ssr size={20} /> },
+				{ name: "X", href: profiles.X, icon: <XLogo ssr size={20} /> },
 			].map(({ name, href, icon }) => (
 				<Button
 					key={name}

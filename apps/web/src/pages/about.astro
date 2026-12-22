@@ -1,0 +1,121 @@
+---
+import { ArrowLeft } from "@caelinsutch/ui/icons";
+import Layout from "../layouts/Layout.astro";
+import { profile, profiles } from "../profile";
+
+export const prerender = true;
+---
+
+<Layout
+	title={"About " + profile.name}
+	description={`${profile.name} is a software engineer at the ${profile.organization} in Washington, DC, and a co-founder of Lookbk.`}
+	profilePage
+>
+	<article class="profile">
+		<img src={profile.portrait} alt={profile.name} width="900" height="900" />
+		<div class="bio">
+			<h1>{profile.name}</h1>
+			<p>
+				I’m a software engineer at the <a href={profile.organizationUrl}>{profile.organization}</a>{" "}
+				in Washington, DC. I’ve worked on <a href="https://america.gov/">America.gov</a> and{" "}
+				<a href="https://trumprx.gov/">TrumpRx</a>.
+			</p>
+			<p>
+				Before that, I co-founded Lookbk. You could text us a photo of an outfit and we’d send back
+				links to the pieces in it.
+			</p>
+			<p>
+				I take{" "}
+				<a href="/#photographs" target="_self">
+					photographs
+				</a>
+				, build{" "}
+				<a href="/#experiments" target="_self">
+					experiments
+				</a>{" "}
+				and write essays. For the story of how I ended up in DC, read{" "}
+				<a href="/blog/a-new-chapter" target="_self">
+					A New Chapter
+				</a>
+				.
+			</p>
+			<nav aria-label="Contact and profiles">
+				<a href="mailto:hello@caelinsutch.com">Email</a>
+				{Object.entries(profiles).map(([name, href]) => (
+					<a href={href} rel="me noreferrer">
+						{name}
+					</a>
+				))}
+			</nav>
+			<a class="back" href="/" target="_self">
+				<ArrowLeft ssr size={18} /> Back to home
+			</a>
+		</div>
+	</article>
+</Layout>
+<style>
+	.profile {
+		grid-column: 1/-1;
+		display: grid;
+		grid-template-columns: 34% 1fr;
+		align-items: start;
+		column-gap: clamp(36px, 6vw, 80px);
+		width: min(100%, 900px);
+		margin: auto;
+		padding-top: clamp(28px, 6vh, 70px);
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		color: var(--text-secondary);
+		font-size: var(--text-label-compact);
+		flex-wrap: wrap;
+		gap: var(--spacing-4);
+		margin-top: 32px;
+	}
+	img {
+		width: 100%;
+		aspect-ratio: 4/5;
+		object-fit: cover;
+		border-radius: var(--radius-16);
+	}
+	h1 {
+		margin-bottom: var(--spacing-6);
+	}
+	p {
+		font-size: var(--text-body-l);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+	p + p {
+		margin-top: 1em;
+	}
+	p a {
+		text-decoration: underline;
+		text-decoration-color: var(--accent-brand);
+		text-underline-offset: 0.18em;
+	}
+	nav a:hover,
+	p a:hover {
+		color: var(--text-link-hover);
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+	@media (max-width: 700px) {
+		.profile {
+			grid-template-columns: 1fr;
+			max-width: 480px;
+			row-gap: var(--spacing-6);
+		}
+		img {
+			width: 132px;
+			aspect-ratio: 1;
+		}
+		h1 {
+			margin-bottom: var(--spacing-4);
+		}
+		nav {
+			gap: 12px;
+		}
+	}
+</style>

@@ -53,7 +53,11 @@ export function Introduction() {
 		<section className="intro" aria-label="Introduction">
 			<div className="identity">
 				<canvas className="gilded-mark" width="192" height="192" aria-hidden="true" />
-				<h1>{profile.name}</h1>
+				<h1>
+					<a href="/about/" target="_self" rel="author">
+						{profile.name}
+					</a>
+				</h1>
 			</div>
 			<p>
 				{profile.intro}

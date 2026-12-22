@@ -9,9 +9,6 @@ export function redirectTarget(url: URL) {
 	if (url.hostname === "caelinsutch.com") {
 		url.protocol = "https:";
 	}
-	if (/^\/about\/?$/.test(url.pathname)) {
-		url.pathname = "/";
-	}
 	if (/^\/blog\/?$/.test(url.pathname)) {
 		url.pathname = "/";
 		url.hash = "writing";

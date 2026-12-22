@@ -7,6 +7,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const posts = await getCollection("blog");
 	const paths = [
 		"/",
+		"/about/",
 		...posts.map(({ id }) => "/blog/" + encodeURIComponent(id)),
 		...scenes.map(({ slug }) => "/experiments/" + slug + "/"),
 	];

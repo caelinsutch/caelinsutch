@@ -1,12 +1,13 @@
 ---
-import { profile } from "../profile";
+import { profile, profiles } from "../profile";
 interface Props {
 	title: string;
 	description: string;
 	article?: { headline: string; date: Date };
 	scene?: string;
+	profilePage?: boolean;
 }
-const { title, description, article, scene } = Astro.props;
+const { title, description, article, scene, profilePage } = Astro.props;
 const home = Astro.site;
 if (!home) {
 	throw new Error("Set site in astro.config.mjs for absolute metadata URLs");
@@ -19,6 +20,13 @@ const author = {
 	"@id": home.href + "#person",
 	name: profile.name,
 	url: home.href,
+};
+const person = {
+	...author,
+	image: new URL(profile.portrait, home).href,
+	jobTitle: "Engineer and Product Designer",
+	worksFor: { "@type": "Organization", name: profile.organization, url: profile.organizationUrl },
+	sameAs: Object.values(profiles),
 };
 const data = article
 	? {
@@ -34,17 +42,16 @@ const data = article
 				name: title,
 				creator: author,
 			}
-		: {
-				...author,
-				jobTitle: "Engineer and Product Designer",
-				worksFor: {
-					"@type": "Organization",
-					name: profile.organization,
-					url: profile.organizationUrl,
-				},
-				sameAs: ["https://www.linkedin.com/in/caelinsutch", "https://x.com/caelin_sutch"],
-			};
-const schema = { "@context": "https://schema.org", ...data, url, image, description };
+		: profilePage
+			? { "@type": "ProfilePage", name: title, mainEntity: person }
+			: person;
+const schema = {
+	"@context": "https://schema.org",
+	image: profilePage ? person.image : image,
+	...data,
+	url,
+	description,
+};
 ---
 
 <title>{title}</title>
