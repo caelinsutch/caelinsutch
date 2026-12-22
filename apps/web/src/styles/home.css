@@ -53,6 +53,8 @@ main:has(.portfolio) {
 	font-size: var(--text-heading-m);
 }
 .intro p {
+	font: var(--font-body-xl);
+	letter-spacing: var(--tracking-body);
 	color: var(--text-secondary);
 	max-width: 38ch;
 	text-wrap: balance;
@@ -96,7 +98,6 @@ main:has(.portfolio) {
 .writing {
 	padding-block: clamp(88px, 11vw, 168px);
 }
-.intro p,
 .portfolio h2 {
 	font: var(--font-heading-s);
 	letter-spacing: var(--tracking-tight);

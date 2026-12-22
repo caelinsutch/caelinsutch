@@ -1,7 +1,7 @@
 import { Button } from "@caelinsutch/ui";
 import { LinkedIn, XLogo } from "@caelinsutch/ui/icons";
 
-export function SocialLinks() {
+export function SocialLinks({ plain = false }: { plain?: boolean } = {}) {
 	return (
 		<div className="social">
 			{[
@@ -15,7 +15,8 @@ export function SocialLinks() {
 				<Button
 					key={name}
 					nativeButton={false}
-					variant="secondary"
+					variant={plain ? "tertiary" : "secondary"}
+					style={plain ? { background: "transparent" } : undefined}
 					iconOnly
 					size="md"
 					aria-label={name}

@@ -305,6 +305,7 @@
 	--font-heading-s: var(--weight-regular) var(--text-heading-s) / var(--leading-heading-s)
 		var(--font-sans-display);
 
+	--font-body-xl: var(--weight-regular) var(--text-heading-s) / 1.42 var(--body-face);
 	--text-body-l: clamp(1rem, 1.6vw, 1.125rem);
 	--text-body-m: 1rem;
 	--text-body-s: 0.875rem;
