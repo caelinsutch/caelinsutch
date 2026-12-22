@@ -17,5 +17,6 @@ jobs:
       - run: bun install --frozen-lockfile
         env:
           HUSKY: "0"
+      - run: bun run astro sync
       - run: bun run check:ox
       - run: bun run test
