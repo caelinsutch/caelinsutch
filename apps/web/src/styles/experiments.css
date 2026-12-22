@@ -2,12 +2,17 @@
 	width: var(--page-width);
 	margin: var(--spacing-12) auto 0;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--spacing-6) var(--grid-gap);
 }
-@media (max-width: 700px) {
+@media (min-width: 768px) {
 	.experiment-gallery {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (min-width: 1024px) {
+	.experiment-gallery {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 .experiment-card > span {
