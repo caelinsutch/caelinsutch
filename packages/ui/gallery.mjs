@@ -389,4 +389,8 @@ const initial = landing.replaceAll(
 		);
 	},
 );
-writeFileSync("dist/index.html", initial);
+// Discover the gallery and its renderer before the Astro island reaches hydration.
+const modules = [...initial.matchAll(/(?:component|renderer)-url="([^"]+)"/g)]
+	.map(([, path]) => '<link rel="modulepreload" href="' + path + '">')
+	.join("");
+writeFileSync("dist/index.html", initial.replace("</title>", "</title>" + modules));
