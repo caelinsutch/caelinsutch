@@ -16,11 +16,11 @@ function report(file, line, message) {
 
 for (const name of readdirSync(source, { recursive: true })) {
 	const file = join(root, source, name);
-	if (!/\.(css|astro)$/.test(file)) {
+	if (!/\.(css|astro|html)$/.test(file)) {
 		continue;
 	}
 	const text = readFileSync(file, "utf8");
-	if (name.endsWith(".astro") && app) {
+	if (/\.(astro|html)$/.test(name) && app) {
 		for (const match of text.matchAll(/<(button|input|select|textarea)\b/g)) {
 			report(file, text.slice(0, match.index).split("\n").length, "Use @caelinsutch/ui controls.");
 		}

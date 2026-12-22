@@ -1,8 +1,5 @@
-<style>
-body{margin:0;background:var(--background-primary);color:var(--text-primary);overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none}nav{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;padding:4px;background:color-mix(in srgb,var(--background-primary) 78%,transparent);backdrop-filter:blur(18px);border:1px solid var(--border-tertiary);border-radius:40px;transition:opacity .4s}button{border:0;color:var(--text-primary);background:none;padding:11px clamp(8px,2vw,18px);font:var(--text-label-s) var(--body-face);border-radius:30px;cursor:pointer}button:hover{background:var(--interactive-hover)}button[aria-pressed=true]{background:var(--text-primary);color:var(--background-primary)}nav.hide{opacity:0;pointer-events:none}pre{position:absolute;top:0;white-space:pre-wrap}
-@media(max-width:380px){button{padding-inline:5px}}</style>
-<canvas id=c></canvas><nav><button>Spring</button><button>Summer</button><button>Autumn</button><button>Winter</button><button title="Gust (Space)" aria-label="Gust"><svg width="21" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h9a2.5 2.5 0 1 0-2.5-2.5M1 10h19a3 3 0 1 0-3-3M5 14h8a2 2 0 1 1-2 2"/></svg></button></nav><pre></pre>
 <script>
+const c=document.querySelector('canvas');
 onerror=m=>document.querySelector('pre').textContent=m
 const g=c.getContext('webgl2',{alpha:false,antialias:true})
 if(!g)throw Error('This scene needs WebGL 2. Enable hardware acceleration in your browser.')
@@ -244,7 +241,7 @@ function select(i){
 }
 buttons.forEach((b,i)=>b.onclick=()=>select(i));select(2)
 onkeydown=e=>{
- if(e.code==='Space'){e.preventDefault();select(4)}
+ if(e.code==='Space' && e.target.tagName !== 'BUTTON'){e.preventDefault();select(4)}
  if('1234'.includes(e.key))select(+e.key-1)
  if(e.key==='h')nav.classList.toggle('hide')
  if(e.key==='p')paused=!paused

@@ -1,5 +1,7 @@
 ---
 import "@caelinsutch/ui/theme.css";
+import { SceneControls } from "../../components/SceneControls";
+import "../../styles/scene.css";
 import { experiments } from "../../experiments/catalog";
 import leaves from "../../experiments/leaves.html?raw";
 import microclimate from "../../experiments/microclimate.html?raw";
@@ -16,8 +18,11 @@ export function getStaticPaths() {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{Astro.props.title}</title>
+		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 	</head>
-	<body>
+	<body class={Astro.params.slug}>
+		<canvas id="c"></canvas>
+		<SceneControls leaves={Astro.params.slug === "leaves"} />
 		<Fragment set:html={Astro.params.slug === "leaves" ? leaves : microclimate} />
 	</body>
 </html>

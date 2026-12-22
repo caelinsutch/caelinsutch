@@ -10,7 +10,7 @@ interface Props {
 
 const { title } = Astro.props;
 const url = new URL(Astro.url.pathname, "https://caelinsutch.com");
-const image = new URL("/og.png", url);
+const image = new URL("/og.png?v=rhymes", url);
 const description = "Caelin Sutch — engineer and product designer.";
 ---
 

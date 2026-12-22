@@ -25,10 +25,13 @@ await test("application lint rejects native controls and literal colors", () => 
 		writeFileSync(join(cwd, "src/page.astro"), "<input />");
 		const check = () =>
 			spawnSync(process.execPath, [resolve("tools/oxlint/styles.mjs")], { cwd, encoding: "utf8" });
+		writeFileSync(join(cwd, "src/view.html"), "<button>Menu</button>");
 		const errors = check();
 		assert.match(errors.stderr, /shared color token/);
 		assert.match(errors.stderr, /shared type ramp/);
 		assert.match(errors.stderr, /ui controls/);
+		assert.match(errors.stderr, /view.html/);
+		writeFileSync(join(cwd, "src/view.html"), "<canvas></canvas>");
 		writeFileSync(
 			join(cwd, "src/style.css"),
 			".card { border: 1px solid var(--border-primary); font-size: var(--text-body-m); }",

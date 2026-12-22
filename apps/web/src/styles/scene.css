@@ -1,0 +1,95 @@
+body {
+	margin: 0;
+	overflow: hidden;
+	height: 100dvh;
+	color: var(--text-primary);
+	background: var(--background-primary);
+	font: 500 var(--text-label-m) var(--body-face);
+}
+.microclimate {
+	background: radial-gradient(
+		ellipse at 50% 46%,
+		var(--neutral-700),
+		var(--background-secondary) 65%,
+		var(--background-tertiary)
+	);
+}
+canvas {
+	position: absolute;
+	inset: 0;
+	width: 100vw;
+	height: 100dvh;
+	touch-action: none;
+}
+.microclimate canvas {
+	cursor: grab;
+}
+.microclimate canvas:active {
+	cursor: grabbing;
+}
+header,
+aside,
+nav,
+button > span {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2);
+}
+header {
+	position: fixed;
+	top: var(--spacing-4);
+	left: var(--spacing-4);
+}
+aside,
+.leaves nav {
+	position: fixed;
+	bottom: max(var(--spacing-6), env(safe-area-inset-bottom));
+	left: 50%;
+	transform: translateX(-50%);
+}
+nav {
+	padding: var(--spacing-1);
+	gap: 0;
+	background: var(--glass-background);
+	backdrop-filter: var(--glass-filter);
+	box-shadow: var(--shadow-elevation-2);
+	border-radius: var(--radius-full);
+	transition: opacity 0.4s;
+}
+nav.hide {
+	opacity: 0;
+	pointer-events: none;
+}
+nav button[aria-pressed="true"] {
+	background: var(--text-primary) !important;
+	color: var(--background-primary) !important;
+}
+#cycle[aria-pressed="true"] svg,
+button:hover svg {
+	color: var(--caelin-orange);
+}
+#play[data-paused="true"] svg:last-child,
+#play:not([data-paused="true"]) svg:first-child,
+button[hidden] {
+	display: none !important;
+}
+pre {
+	position: absolute;
+	top: 0;
+	white-space: pre-wrap;
+}
+@media (max-width: 540px) {
+	.microclimate nav button:not([aria-pressed="true"]) span span {
+		display: none;
+	}
+	body nav button[data-slot] {
+		padding-inline: var(--spacing-2) !important;
+		min-width: var(--button-compact);
+		font-size: var(--text-label-s) !important;
+	}
+}
+@media (max-width: 360px) {
+	body nav button[data-slot] {
+		padding-inline: var(--spacing-1) !important;
+	}
+}
