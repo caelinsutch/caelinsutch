@@ -1,0 +1,51 @@
+body:has(> .not-found) {
+	margin: 0;
+	background: var(--background-primary);
+}
+.not-found {
+	box-sizing: border-box;
+	min-height: 100vh;
+	min-height: 100dvh;
+	padding: min(var(--spacing-12), 5svh) 6vw;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	color: var(--text-primary);
+	text-align: center;
+}
+.not-found > svg {
+	width: min(84vw, 43rem, 126svh);
+	overflow: visible;
+}
+.not-found .sunrise {
+	color: var(--accent-brand);
+}
+.not-found h1 {
+	margin: clamp(36px, 6vh, 72px) 0 var(--spacing-3);
+	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
+}
+.not-found a {
+	display: inline-flex;
+	gap: var(--spacing-2);
+	align-items: center;
+	min-height: var(--button-md);
+	color: var(--text-secondary);
+	font: 500 var(--text-body-m)/var(--leading-normal) var(--body-face);
+	text-decoration: none;
+}
+.not-found a:hover {
+	color: var(--text-primary);
+}
+.not-found a:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: var(--spacing-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.not-found a svg {
+		transition: translate 0.2s ease-out;
+	}
+	.not-found a:is(:hover, :focus-visible) svg {
+		translate: -4px;
+	}
+}

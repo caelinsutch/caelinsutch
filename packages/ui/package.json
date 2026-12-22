@@ -6,10 +6,12 @@
 	"exports": {
 		".": "./src/index.tsx",
 		"./theme.css": "./src/theme.css",
-		"./icons": "./src/streamline.tsx"
+		"./icons": "./src/streamline.tsx",
+		"./not-found": "./src/NotFound.tsx",
+		"./not-found.css": "./src/not-found.css"
 	},
 	"scripts": {
-		"build": "vite build && bun gallery.mjs",
+		"build": "sh restore-fonts.sh && vite build && bun gallery.mjs",
 		"dev": "bun run build && vite preview",
 		"preview": "vite preview",
 		"test": "tsc --noEmit",

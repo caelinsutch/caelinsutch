@@ -1,3 +1,4 @@
+import "./not-found.css";
 import "./gallery-theme.css";
 import * as marketing from "./marcom";
 import { lazy, useState } from "react";

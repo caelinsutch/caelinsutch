@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NotFound } from "./src/NotFound";
 import { mkdirSync, cpSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { catalog } from "./src/catalog.ts";
 
@@ -310,3 +313,16 @@ cpSync("gallery/doi-samples/doi_resources-doi-resources-10806-1.webp", "dist/riv
 cpSync("gallery/doi-samples/doi_resources-doi-resources-10842-1.webp", "dist/rapids.webp");
 
 cpSync("media/field-notes.mp4", "dist/field-notes.mp4");
+
+const missing = renderToStaticMarkup(createElement(NotFound, { label: "Back to the gallery" }));
+writeFileSync(
+	"dist/404.html",
+	`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — Page not found — Caelin Design System</title><link rel="stylesheet" href="/controls.css"></head><body>${missing}</body></html>`,
+);
+
+// Make the same fonts available to clean production builds without committing binaries.
+mkdirSync("dist/fonts", { recursive: true });
+for (const row of readFileSync("fonts.sha256", "utf8").trim().split("\n")) {
+	const [, source] = row.split(/\s+/);
+	cpSync(source, "dist/fonts/" + source.split("/").pop());
+}
