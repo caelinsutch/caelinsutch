@@ -17,7 +17,18 @@ import tower from "../assets/photos/tower.webp";
 import fountain from "../assets/photos/fountain.webp";
 import spire from "../assets/photos/spire.webp";
 import crane from "../assets/photos/crane.webp";
+import eiffel from "../assets/photos/eiffel.webp";
+import arcades from "../assets/photos/arcades.webp";
+import skywalk from "../assets/photos/skywalk.webp";
+import mirrors from "../assets/photos/mirrors.webp";
+import platforms from "../assets/photos/platforms.webp";
+
 const photos = [
+	{ image: eiffel, alt: "The Eiffel Tower framed by sunlit leaves and a lattice fence" },
+	{ image: arcades, alt: "Ornate arches and glowing lamps beneath a patterned glass roof" },
+	{ image: skywalk, alt: "Glass walkways crossing a sunlit atrium beneath white steel ribs" },
+	{ image: mirrors, alt: "Polished silver sculptures reflected in mirrored walls above moss" },
+	{ image: platforms, alt: "Trains at covered platforms beneath a steel footbridge" },
 	{ image: light, alt: "A pedestrian crossing a shaft of sunlight in front of a slatted facade" },
 	{ image: courtyard, alt: "A sunlit path between cobalt blue courtyard walls" },
 	{ image: tower, alt: "A skyscraper rising into a gray sky" },
