@@ -66,7 +66,7 @@ export const shortStack = {
 	slug: "short-stack",
 	title: "Short Stack",
 	domain: "caelinsutch.com",
-	maxPlates: 12,
+	scoreType: "plates",
 	worker: "short-stack-arcade",
 	bucket: "caelinsutch-short-stack-releases",
 	allowDownloads: true,

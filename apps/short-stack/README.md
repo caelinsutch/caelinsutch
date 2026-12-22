@@ -72,6 +72,7 @@ Only a live sensor controls the tray. Loss of motion pauses play.
 
 The board shows the top 100 stacks by plate count. Equal counts share a rank.
 Runs with one or more plates can be submitted, including failed runs.
-The two-second hold decides a win. Only plate counts are sent as scores.
+The camera follows the stack from mid-screen. Play continues until a plate falls.
+Only the highest supported plate count is sent as the score.
 File-origin support lets the bundled WebKit client submit scores. The API
 cannot independently verify the hardware or gameplay.

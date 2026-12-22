@@ -64,7 +64,8 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                     }
                     let status = try await view.evaluateJavaScript("JSON.stringify([sensor,raw,forceG,typeof planck,document.querySelector('#start').disabled])")
                     print(status ?? "no status")
-                    _ = try await view.evaluateJavaScript("toggle(); 'started'")
+                    // Other apps can take focus during the unattended sensor test.
+                    _ = try await view.evaluateJavaScript("window.onblur = null; toggle(); 'started'")
                     for _ in 0..<30 {
                         try await Task.sleep(for: .milliseconds(500))
                         let advanced = try await view.evaluateJavaScript("elapsed >= 2 || !sensor")

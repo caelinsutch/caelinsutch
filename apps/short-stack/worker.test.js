@@ -17,7 +17,9 @@ await test("scores are validated, deduplicated and ranked in local D1", async (t
 	t.after(dispose);
 	const schema =
 		readFileSync("migrations/0001_scores.sql", "utf8") +
-		readFileSync("migrations/0002_plate_scores.sql", "utf8");
+		readFileSync("migrations/0002_plate_scores.sql", "utf8") +
+		"INSERT INTO scores(submission,name,plates) VALUES('legacy','OLD',12); " +
+		readFileSync("migrations/0003_endless.sql", "utf8");
 	await env.DB.exec(schema.replaceAll("\n", " ").replaceAll("; ", ";\n").trim());
 	const origin = "https://" + shortStack.domain;
 	const endpoint = origin + "/short-stack/api/scores";
@@ -36,22 +38,23 @@ await test("scores are validated, deduplicated and ranked in local D1", async (t
 			env,
 		);
 	};
-	assert.equal((await submit(13)).status, 400);
+	assert.equal((await submit(Number.MAX_SAFE_INTEGER + 1)).status, 400);
 	assert.equal((await submit(0)).status, 400);
 	assert.equal((await submit(1.5)).status, 400);
 	const key = crypto.randomUUID();
 	assert.equal((await submit(7, key, "https://example.org")).status, 403);
 	const saved = await (await submit(7, key)).json();
 	assert.equal((await (await submit(8, key)).json()).id, saved.id);
-	assert.equal((await submit(12)).status, 200);
-	assert.equal((await submit(12)).status, 200);
+	assert.equal((await submit(34)).status, 200);
+	assert.equal((await submit(34)).status, 200);
 	const result = await (await worker.fetch(new Request(endpoint), env)).json();
 	assert.deepEqual(
 		result.rows.map((row) => [row.plates, row.rank]),
 		[
-			[12, 1],
-			[12, 1],
-			[7, 3],
+			[34, 1],
+			[34, 1],
+			[12, 3],
+			[7, 4],
 		],
 	);
 });

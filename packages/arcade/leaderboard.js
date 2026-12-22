@@ -1,5 +1,5 @@
-export function createLeaderboard({ minimumMs, maxPlates, allowDownloads = false }) {
-	const byPlates = maxPlates !== undefined;
+export function createLeaderboard({ minimumMs, scoreType, allowDownloads = false }) {
+	const byPlates = scoreType === "plates";
 	const select = byPlates
 		? "SELECT id,name,plates,RANK() OVER (ORDER BY plates DESC) AS rank FROM scores ORDER BY plates DESC,id LIMIT 100"
 		: "SELECT id,name,ms FROM scores ORDER BY ms,id LIMIT 100";
@@ -47,7 +47,7 @@ export function createLeaderboard({ minimumMs, maxPlates, allowDownloads = false
 				typeof name !== "string" ||
 				!/^[A-Z]{3}$/.test(name) ||
 				!Number.isSafeInteger(score) ||
-				(byPlates ? score < 1 || score > maxPlates : score < minimumMs) ||
+				(byPlates ? score < 1 : score < minimumMs) ||
 				typeof submission !== "string" ||
 				!/^[a-f0-9-]{36}$/.test(submission)
 			) {
