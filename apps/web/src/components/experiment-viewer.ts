@@ -1,9 +1,3 @@
-const box = (x: number, y: number, size: DOMRect) => ({
-	left: x + "px",
-	top: y + "px",
-	width: size.width + "px",
-	height: size.height + "px",
-});
 export function mountExperiments(gallery: HTMLElement) {
 	const dialog = gallery.querySelector("dialog");
 	const stage = dialog?.querySelector<HTMLElement>(".experiment-stage");
@@ -69,15 +63,32 @@ export function mountExperiments(gallery: HTMLElement) {
 	motion.addEventListener("change", playback);
 	document.addEventListener("visibilitychange", playback);
 
-	// Animate the captured frame. The WebGL canvas only needs to render at its final size.
+	// Keep media and WebGL at their final layout size. Scale uniformly and
+	// reveal the crop independently so a change of aspect ratio never stretches the image.
 	const morph = (reverse: boolean) => {
-		const from = source.getBoundingClientRect();
-		const to = dialog.getBoundingClientRect();
-		const small = box(from.left, from.top, from);
-		const large = box(to.left, to.top, to);
-		return dialog.animate(reverse ? [large, small] : [small, large], {
-			duration: motion.matches ? (reverse ? 430 : 610) : 0,
-			easing: "cubic-bezier(.22,.75,.12,1)",
+		const thumb = source.getBoundingClientRect();
+		const full = dialog.getBoundingClientRect();
+		const dx = thumb.left + thumb.width / 2 - full.left - full.width / 2;
+		const dy = thumb.top + thumb.height / 2 - full.top - full.height / 2;
+		const scale = Math.max(thumb.width / full.width, thumb.height / full.height);
+		const radius = Number.parseFloat(getComputedStyle(dialog).borderTopLeftRadius);
+		// Sample the inverse scale so the visible edges travel in a straight line,
+		// even when a wide thumbnail opens into a tall viewport.
+		const steps = 30;
+		const frames = Array.from({ length: steps + 1 }, (_, i) => {
+			const remaining = reverse ? i / steps : 1 - i / steps;
+			const zoom = 1 + (scale - 1) * remaining;
+			const cropX = (Math.max(0, full.width * scale - thumb.width) * remaining) / (2 * zoom);
+			const cropY = (Math.max(0, full.height * scale - thumb.height) * remaining) / (2 * zoom);
+			return {
+				transform: `translate3d(${dx * remaining}px,${dy * remaining}px,0) scale(${zoom})`,
+				clipPath: `inset(${cropY}px ${cropX}px round ${radius / zoom}px)`,
+			};
+		});
+		return dialog.animate(frames, {
+			duration: motion.matches ? (reverse ? 420 : 540) : 0,
+			easing: "cubic-bezier(.32,0,.12,1)",
+			fill: reverse ? "both" : "backwards",
 		});
 	};
 	const close = () => {
@@ -90,12 +101,16 @@ export function mountExperiments(gallery: HTMLElement) {
 		dialog.classList.add("closing");
 		dialog.classList.remove("ready");
 		if (transition?.playState === "running") {
+			transition.effect?.updateTiming({ fill: "both" });
 			transition.reverse();
 		} else {
 			transition = morph(true);
 		}
 		transition.onfinish = () => {
 			dialog.close();
+			transition?.cancel();
+			transition = undefined;
+			source.removeAttribute("data-lightbox-source");
 			const opener = source.closest("button") ?? source.querySelector("button");
 			opener?.focus({ preventScroll: true });
 			media?.remove();
@@ -111,6 +126,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		source = video;
 		label.textContent = title;
 		dialog.showModal();
+		source.setAttribute("data-lightbox-source", "");
 		playback();
 		still.width = video.videoWidth || 800;
 		still.height = video.videoHeight || 600;
@@ -128,6 +144,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		}
 		transition = morph(false);
 		transition.onfinish = () => {
+			transition = undefined;
 			status.textContent = "Loading…";
 			const frame = document.createElement("iframe");
 			frame.title = title;
@@ -217,7 +234,21 @@ export function mountExperiments(gallery: HTMLElement) {
 			}
 		} else if (image) {
 			const photo = new Image();
-			photo.src = image.src;
+			photo.src = image.currentSrc || image.src;
+			if (image.currentSrc && image.currentSrc !== image.src) {
+				const original = new Image();
+				original.src = image.src;
+				void original.decode().then(
+					() => {
+						if (media === photo) {
+							photo.src = original.src;
+						}
+					},
+					() => {
+						/* Keep the decoded preview. */
+					},
+				);
+			}
 			photo.alt = image.alt;
 			media = photo;
 			ratio = image.naturalWidth / image.naturalHeight || ratio;
@@ -230,6 +261,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		label.textContent = image?.alt || clip?.getAttribute("aria-label") || "Photo";
 		dialog.append(media);
 		dialog.showModal();
+		source.setAttribute("data-lightbox-source", "");
 		playback();
 		transition = morph(false);
 	};
@@ -253,7 +285,8 @@ export function mountExperiments(gallery: HTMLElement) {
 		clearTimeout(timeout);
 		transition?.cancel();
 		dialog.close();
-		if (source.isConnected) {
+		source?.removeAttribute("data-lightbox-source");
+		if (source?.isConnected) {
 			source.focus({ preventScroll: true });
 		}
 		stage.querySelector("iframe")?.remove();
