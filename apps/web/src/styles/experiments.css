@@ -52,15 +52,19 @@
 [data-lightbox-source] {
 	opacity: 0;
 }
-html:has(#lightbox[open]) {
+html.lightbox-open {
 	overflow: hidden;
 }
+#lightbox:not([open]) {
+	display: none;
+}
 #lightbox {
+	--viewport-height: 100vh;
 	--inset: clamp(8px, 2vw, 36px);
 	--w: calc(100vw - 2 * var(--inset));
-	--h: calc(100dvh - 2 * var(--inset));
+	--h: calc(var(--viewport-height) - 2 * var(--inset));
 	position: fixed;
-	inset: calc((100dvh - var(--h)) / 2) auto auto calc((100vw - var(--w)) / 2);
+	inset: calc((var(--viewport-height) - var(--h)) / 2) auto auto calc((100vw - var(--w)) / 2);
 	width: var(--w);
 	height: var(--h);
 	max-width: none;
@@ -74,6 +78,7 @@ html:has(#lightbox[open]) {
 	color: var(--text-primary);
 }
 #lightbox::backdrop {
+	background: var(--background-overlay);
 	background: color-mix(in srgb, var(--background-light) 32%, transparent);
 	backdrop-filter: blur(20px);
 }
@@ -113,6 +118,7 @@ html:has(#lightbox[open]) {
 	position: absolute;
 	inset: 50% auto auto 50%;
 	translate: -50% -50%;
+	background: var(--background-dark);
 	background: color-mix(in srgb, var(--background-dark) 72%, transparent);
 	color: var(--text-on-dark);
 	backdrop-filter: blur(12px);
@@ -176,7 +182,10 @@ html:has(#lightbox[open]) {
 }
 
 #lightbox.media {
-	--w: min(calc(100vw - 2 * var(--inset)), calc((100dvh - 2 * var(--inset)) * var(--ratio)));
+	--w: min(
+		calc(100vw - 2 * var(--inset)),
+		calc((var(--viewport-height) - 2 * var(--inset)) * var(--ratio))
+	);
 	--h: calc(var(--w) / var(--ratio));
 }
 #lightbox.media .experiment-stage,
@@ -198,4 +207,10 @@ html:has(#lightbox[open]) {
 }
 #lightbox.media .campaign > img {
 	object-fit: contain;
+}
+
+@supports (height: 1dvh) {
+	#lightbox {
+		--viewport-height: 100dvh;
+	}
 }

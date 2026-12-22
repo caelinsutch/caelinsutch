@@ -1,4 +1,4 @@
-// Render only the visible cards. Native buttons still own scrolling, focus and hit testing.
+// Render only the visible cards. Native links still own scrolling, focus and hit testing.
 const vertex = `#version 300 es
 uniform vec2 viewport;
 uniform vec2 size;
@@ -187,7 +187,7 @@ function renderer(canvas: HTMLCanvasElement, images: Array<HTMLImageElement>) {
 	};
 }
 
-export function photoMotion(rail: HTMLElement, slides: Array<HTMLButtonElement>) {
+export function photoMotion(rail: HTMLElement, slides: Array<HTMLAnchorElement>) {
 	const frame = rail.parentElement;
 	if (!frame || !slides.length) {
 		return () => {};

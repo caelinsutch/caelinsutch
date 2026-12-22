@@ -81,7 +81,7 @@ export function PhotoSeries() {
 	return (
 		<section id="photographs" aria-label="Photographs" aria-roledescription="carousel">
 			<span className="sr-only" id="photo-keys">
-				Use left and right arrows to change photos. Press Enter to enlarge.
+				Press Enter to open the photograph.
 			</span>
 			<div className="filmstrip">
 				<div className="photographs">
@@ -92,9 +92,8 @@ export function PhotoSeries() {
 							className="slide"
 							aria-label={alt + ", " + (index + 1) + " of " + photos.length}
 							aria-describedby="photo-keys"
-							aria-keyshortcuts="ArrowLeft ArrowRight"
-							aria-haspopup="dialog"
-							aria-controls="lightbox"
+							nativeButton={false}
+							render={<a role="link" href={image.src} target="_self" />}
 							style={{
 								padding: 0,
 								height: "calc(var(--slide-width) * 1.5)",

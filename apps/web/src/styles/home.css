@@ -1,12 +1,13 @@
-.sheet:has(.portfolio) {
+.home .sheet {
 	padding-bottom: 0;
 	background: var(--background-dark);
 }
-main:has(.portfolio) {
+.home main {
 	width: 100%;
 }
 .portfolio {
 	timeline-scope: --experiments;
+	overflow: hidden;
 	overflow: clip;
 }
 .paper {
@@ -28,6 +29,8 @@ main:has(.portfolio) {
 	margin-inline: auto;
 }
 .intro {
+	min-height: 70vh;
+	padding-block: clamp(36px, 8vh, 112px);
 	/* Leave the section title and the first 30% of the photo in view. */
 	--photo-width: min(1180px, 100cqi - 2 * var(--page-margin));
 	--preview-height: calc(var(--photo-width) * 0.3 / var(--feature-ratio));
@@ -113,6 +116,13 @@ main:has(.portfolio) {
 .experiments h2 {
 	text-align: center;
 }
+.archive summary {
+	cursor: pointer;
+	text-align: center;
+	color: var(--text-secondary);
+	padding: var(--spacing-4);
+	font: var(--font-label-m);
+}
 .archive {
 	overflow-anchor: none;
 }
@@ -185,6 +195,9 @@ main:has(.portfolio) {
 	padding-top: clamp(72px, 9vw, 150px);
 	color: var(--text-primary-invert);
 	view-timeline-name: --experiments;
+}
+.studies[hidden] {
+	display: none;
 }
 .studies {
 	margin-top: var(--spacing-12);
@@ -289,6 +302,7 @@ main:has(.portfolio) {
 }
 .filmstrip {
 	position: relative;
+	overflow: hidden;
 	overflow: clip;
 }
 .filmstrip canvas {
@@ -367,4 +381,18 @@ main:has(.portfolio) {
 .archive-list:focus-within,
 .archive-list:focus-within .essay {
 	transition: none;
+}
+
+@supports not (height: 1svh) {
+	.photographs {
+		--slide-width: min(56vw, clamp(210px, 25vw, 350px));
+	}
+}
+@supports not (aspect-ratio: 1) {
+	.study-board {
+		height: 60vw;
+	}
+	.experiment-card :is(video, img) {
+		height: 60vw;
+	}
 }

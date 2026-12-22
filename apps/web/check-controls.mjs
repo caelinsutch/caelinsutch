@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Exercise the rendered assets, since lint cannot detect missing StyleX output.
@@ -16,5 +16,32 @@ for (const scene of ["finger-people", "leaves", "microclimate"]) {
 		!css.includes("height:var(--button-compact)")
 	) {
 		throw new Error("Missing shared button styles on " + scene);
+	}
+}
+
+// These affordances must survive a blocked or unsupported JavaScript bundle.
+const home = read("index.html");
+if (!/<details\b[^>]*class="archive"[^>]*>\s*<summary>/.test(home)) {
+	throw new Error("The writing archive needs a native disclosure before hydration");
+}
+const controls = home.match(/<(?:a|button)\b[^>]*>/g) ?? [];
+for (const name of ["zoom", "slide", "experiment-card"]) {
+	const links = controls.filter((tag) =>
+		/class="([^"]*)"/.exec(tag)?.[1].split(" ").includes(name),
+	);
+	if (!links.length || links.some((tag) => !tag.startsWith("<a ") || !tag.includes('href="'))) {
+		throw new Error("Missing native media link for " + name);
+	}
+}
+for (const [, slug] of home.matchAll(/data-experiment="([\w-]+)"/g)) {
+	const page = read("experiments/" + slug + "/index.html");
+	const path = "experiments/" + slug + ".mp4";
+	if (
+		!existsSync(join(assets, path)) ||
+		!page.includes('id="scene-fallback"') ||
+		!page.includes('src="/' + path + '"') ||
+		!home.includes('href="/experiments/' + slug + '"')
+	) {
+		throw new Error("Missing recorded alternative for " + slug);
 	}
 }

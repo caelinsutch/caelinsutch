@@ -1,3 +1,10 @@
+const plainClick = (event: MouseEvent) =>
+	!event.defaultPrevented &&
+	event.button === 0 &&
+	!event.metaKey &&
+	!event.ctrlKey &&
+	!event.altKey &&
+	!event.shiftKey;
 export function mountExperiments(gallery: HTMLElement) {
 	const dialog = gallery.querySelector("dialog");
 	const stage = dialog?.querySelector<HTMLElement>(".experiment-stage");
@@ -5,7 +12,7 @@ export function mountExperiments(gallery: HTMLElement) {
 	const still = dialog?.querySelector("canvas");
 	const status = dialog?.querySelector(".scene-status");
 	const dismiss = dialog?.querySelector("button");
-	if (!dialog || !label || !stage || !still || !status || !dismiss) {
+	if (!dialog || !label || !stage || !still || !status || !dismiss || !still.getContext("2d")) {
 		return () => {};
 	}
 	const motion = matchMedia("(prefers-reduced-motion: no-preference)");
@@ -58,21 +65,6 @@ export function mountExperiments(gallery: HTMLElement) {
 		},
 		{ threshold: 0.1 },
 	);
-	const posters = new IntersectionObserver(
-		(entries) => {
-			for (const { target, isIntersecting } of entries) {
-				const video = target.closest("video");
-				if (isIntersecting && video?.dataset.poster) {
-					video.poster = video.dataset.poster;
-					posters.unobserve(target);
-				}
-			}
-		},
-		{ rootMargin: "950px" },
-	);
-	for (const preview of document.querySelectorAll("video[data-poster]")) {
-		posters.observe(preview);
-	}
 	motion.addEventListener("change", playback);
 	document.addEventListener("visibilitychange", playback);
 
@@ -125,11 +117,13 @@ export function mountExperiments(gallery: HTMLElement) {
 		}
 		transition.onfinish = () => {
 			dialog.close();
+			document.documentElement.classList.remove("lightbox-open");
 			buttonFade?.cancel();
 			transition?.cancel();
 			transition = undefined;
 			source.removeAttribute("data-lightbox-source");
-			const opener = source.closest("button") ?? source.querySelector("button");
+			const opener =
+				source.closest<HTMLElement>("a,button") ?? source.querySelector<HTMLElement>(".zoom");
 			opener?.focus({ preventScroll: true });
 			media?.remove();
 			media = undefined;
@@ -144,6 +138,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		source = video;
 		label.textContent = title;
 		dialog.showModal();
+		document.documentElement.classList.add("lightbox-open");
 		source.setAttribute("data-lightbox-source", "");
 		playback();
 		still.width = video.videoWidth || 800;
@@ -158,7 +153,7 @@ export function mountExperiments(gallery: HTMLElement) {
 					context?.drawImage(poster, 0, 0, still.width, still.height);
 				}
 			};
-			poster.src = video.poster || video.dataset.poster || "";
+			poster.src = video.poster;
 		}
 		transition = morph(false);
 		transition.onfinish = () => {
@@ -185,7 +180,7 @@ export function mountExperiments(gallery: HTMLElement) {
 					const doc = frame.contentDocument;
 					const fallback = doc?.querySelector("img");
 					if (
-						doc?.querySelector("canvas[data-ready]") ||
+						doc?.querySelector("[data-ready]") ||
 						(!doc?.querySelector("canvas") && fallback?.naturalWidth)
 					) {
 						clearTimeout(timeout);
@@ -199,7 +194,10 @@ export function mountExperiments(gallery: HTMLElement) {
 				scene.requestAnimationFrame(check);
 			};
 			timeout = window.setTimeout(() => {
-				status.textContent = "Unable to start the experiment. Check WebGL support and try again.";
+				const recording = document.createElement("a");
+				recording.href = video.src;
+				recording.textContent = "Watch the recording";
+				status.replaceChildren("The scene couldn’t start. ", recording);
 				frame.remove();
 			}, 30_000);
 			frame.inert = true;
@@ -209,19 +207,29 @@ export function mountExperiments(gallery: HTMLElement) {
 	for (const video of previews) {
 		observer.observe(video);
 	}
-	for (const button of gallery.querySelectorAll<HTMLButtonElement>("[data-experiment]")) {
+	for (const link of document.querySelectorAll(".zoom, .slide, [data-experiment]")) {
+		link.setAttribute("aria-haspopup", "dialog");
+		link.setAttribute("aria-controls", "lightbox");
+	}
+	for (const button of gallery.querySelectorAll<HTMLAnchorElement>("[data-experiment]")) {
 		const video = button.querySelector("video");
 		const slug = button.dataset.experiment;
 		if (!video || !slug) {
 			continue;
 		}
-		button.onclick = () => open(video, slug, button.getAttribute("aria-label") || slug);
+		button.onclick = (event) => {
+			if (!plainClick(event)) {
+				return;
+			}
+			event.preventDefault();
+			open(video, slug, button.getAttribute("aria-label") || slug);
+		};
 	}
 	const zoom = (event: MouseEvent) => {
 		const trigger = [
 			...document.querySelectorAll<HTMLElement>(".work .zoom, .photographs .slide"),
 		].find((item) => event.composedPath().includes(item));
-		if (!trigger || dialog.open) {
+		if (!trigger || dialog.open || !plainClick(event)) {
 			return;
 		}
 		const target = trigger.closest<HTMLElement>("figure") ?? trigger;
@@ -231,6 +239,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		if (!image && !clip) {
 			return;
 		}
+		event.preventDefault();
 		source = target;
 		let ratio = target.clientWidth / target.clientHeight;
 		if (clip) {
@@ -255,7 +264,11 @@ export function mountExperiments(gallery: HTMLElement) {
 		} else if (image) {
 			const photo = new Image();
 			photo.src = image.currentSrc || image.src;
-			if (image.currentSrc && image.currentSrc !== image.src) {
+			if (
+				image.currentSrc &&
+				image.currentSrc !== image.src &&
+				typeof photo.decode === "function"
+			) {
 				const original = new Image();
 				original.src = image.src;
 				void original.decode().then(
@@ -281,6 +294,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		label.textContent = image?.alt || clip?.getAttribute("aria-label") || "Photo";
 		dialog.append(media);
 		dialog.showModal();
+		document.documentElement.classList.add("lightbox-open");
 		source.setAttribute("data-lightbox-source", "");
 		playback();
 		transition = morph(false);
@@ -299,12 +313,13 @@ export function mountExperiments(gallery: HTMLElement) {
 	return () => {
 		document.removeEventListener("click", zoom);
 		observer.disconnect();
-		posters.disconnect();
+
 		motion.removeEventListener("change", playback);
 		document.removeEventListener("visibilitychange", playback);
 		clearTimeout(timeout);
 		transition?.cancel();
 		dialog.close();
+		document.documentElement.classList.remove("lightbox-open");
 		buttonFade?.cancel();
 		source?.removeAttribute("data-lightbox-source");
 		if (source?.isConnected) {

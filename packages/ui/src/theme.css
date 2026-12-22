@@ -264,6 +264,20 @@
 	--glass-background: color-mix(in srgb, var(--background-primary) 76%, transparent);
 	--glass-emphasis: color-mix(in srgb, var(--background-primary) 82%, transparent);
 }
+/* Keep text and surfaces opaque when the browser cannot mix theme colors. */
+@supports not (color: color-mix(in srgb, black, white)) {
+	:root,
+	[data-theme] {
+		--glass-background: var(--background-primary);
+		--glass-emphasis: var(--background-primary);
+		--text-secondary: var(--text-primary);
+		--text-secondary-invert: var(--text-primary-invert);
+		--text-tertiary: var(--text-primary);
+		--background-overlay: rgba(0, 0, 0, 0.38);
+		--interactive-hover: var(--background-tertiary);
+		--gold-hover: var(--caelin-gold);
+	}
+}
 /* Shared type, spacing and elevation */
 
 :root {

@@ -17,6 +17,7 @@
 .project figure {
 	position: relative;
 	border-radius: var(--radius-16);
+	overflow: hidden;
 	overflow: clip;
 	background: var(--surface-muted);
 	aspect-ratio: 1;
@@ -45,7 +46,7 @@
 	aspect-ratio: 3/2;
 }
 .project figure:only-of-type,
-.project figure.wide:last-child:has(img) {
+.project figure.wide:last-child {
 	aspect-ratio: 1.25;
 }
 @media (max-width: 700px) {
@@ -53,7 +54,7 @@
 		gap: var(--spacing-2);
 	}
 	.project figure:only-of-type,
-	.project figure.wide:last-child:has(img) {
+	.project figure.wide:last-child {
 		aspect-ratio: 1;
 	}
 	.project figure:not(.wide) {
@@ -129,6 +130,7 @@
 .work-dock {
 	position: fixed;
 	left: 50%;
+	bottom: var(--spacing-6);
 	bottom: calc(clamp(28px, 5svh, 60px) + env(safe-area-inset-bottom));
 	z-index: 8;
 	transform: translate(-50%, 18px) scale(0.92);
@@ -155,6 +157,7 @@
 	--spring: cubic-bezier(0.22, 0.9, 0.25, 1.04);
 	width: var(--pill-width, 150px);
 	height: var(--button-compact);
+	overflow: hidden;
 	overflow: clip;
 	border-radius: var(--radius-24);
 	background: var(--glass-background);
@@ -165,8 +168,9 @@
 		height var(--duration) var(--spring),
 		background 0.3s;
 }
-.work-panel:has([aria-expanded="true"]) {
+.work-dock.expanded .work-panel {
 	width: var(--panel-width);
+	height: min(var(--detail-height), 80vh);
 	height: min(var(--detail-height), 80svh);
 	background: var(--glass-emphasis);
 }
@@ -217,6 +221,7 @@
 }
 #work-details {
 	width: var(--panel-width);
+	max-height: 80vh;
 	max-height: 80svh;
 	overflow: auto;
 	visibility: hidden;
@@ -310,7 +315,7 @@
 	align-items: center;
 	gap: var(--spacing-2);
 }
-.project-link:not(:focus) {
+.has-dock .project-link:not(:focus) {
 	clip-path: inset(50%);
 	width: 1px;
 	height: 1px;
@@ -320,4 +325,18 @@
 .work .zoom:focus-visible {
 	outline: 3px solid var(--background-light);
 	box-shadow: inset 0 0 0 6px var(--background-dark);
+}
+
+.project figure:not(.campaign) > picture {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+@supports not (aspect-ratio: 1) {
+	.project figure {
+		height: 45vw;
+	}
+	.project .campaign picture {
+		width: 18%;
+	}
 }

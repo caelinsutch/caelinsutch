@@ -181,8 +181,9 @@ export function Work() {
 						>
 							{clip ? (
 								<video
+									{...{ loading: "lazy" }}
 									src={`/work/${clip}.mp4`}
-									data-poster={image.src}
+									poster={image.src}
 									aria-label={alt}
 									width="1920"
 									height="1280"
@@ -203,23 +204,23 @@ export function Work() {
 									/>
 								</picture>
 							) : (
-								<img
-									src={image.src}
-									alt={alt}
-									width={image.width}
-									height={image.height}
-									srcSet={
-										image === mobile
-											? coverSources
-											: preview
-												? `${preview.src} ${preview.width}w, ${image.src} ${image.width}w`
-												: undefined
-									}
-									sizes={image === mobile || preview ? coverSizes : undefined}
-									fetchPriority={image === mobile ? "high" : "auto"}
-									loading={image === mobile ? "eager" : "lazy"}
-									decoding="async"
-								/>
+								<picture>
+									<source
+										type="image/avif"
+										srcSet={image === mobile ? coverSources : preview?.src}
+										media={image === mobile ? undefined : "(max-width: 767px)"}
+										sizes={coverSizes}
+									/>
+									<img
+										src={image.src}
+										alt={alt}
+										width={image.width}
+										height={image.height}
+										fetchPriority={image === mobile ? "high" : "auto"}
+										loading={image === mobile ? "eager" : "lazy"}
+										decoding="async"
+									/>
+								</picture>
 							)}
 							{cutouts?.map((art) => (
 								<img
@@ -236,8 +237,10 @@ export function Work() {
 								variant="tertiary"
 								className="zoom"
 								aria-label={`Enlarge ${alt}`}
-								aria-haspopup="dialog"
-								aria-controls="lightbox"
+								nativeButton={false}
+								render={
+									<a role="link" href={clip ? `/work/${clip}.mp4` : image.src} target="_self" />
+								}
 								style={{
 									position: "absolute",
 									inset: 0,

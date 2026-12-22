@@ -19,7 +19,7 @@ body {
 		--grid-columns: 12;
 	}
 }
-main:has(> .note) {
+.article-page main {
 	display: grid;
 	grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
 	column-gap: var(--grid-gap);
@@ -28,6 +28,7 @@ main:has(> .note) {
 	position: relative;
 	z-index: 1;
 	background: var(--background-primary);
+	min-height: 100vh;
 	min-height: 100svh;
 	padding-bottom: clamp(72px, 10vw, 156px);
 	display: flex;
@@ -102,6 +103,7 @@ footer canvas[data-ready] {
 .email {
 	pointer-events: auto;
 	/* The top lip casts a shadow into the cut and the lower lip catches light. */
+	color: var(--text-on-brand);
 	color: color-mix(in srgb, var(--gilt-shadow) 40%, var(--text-on-brand));
 	text-shadow:
 		0 1px 0 var(--background-light),
@@ -109,7 +111,7 @@ footer canvas[data-ready] {
 	font: var(--weight-display) clamp(1.25rem, 2.3vw, 2rem)/1.1 var(--display-face);
 	letter-spacing: var(--tracking-tight);
 }
-@supports (background-clip: text) {
+@supports (background-clip: text) and (color: color-mix(in srgb, black, white)) {
 	@media (forced-colors: none) {
 		.email {
 			background: linear-gradient(
@@ -243,4 +245,16 @@ time {
 }
 :focus-visible {
 	scroll-margin-block: var(--spacing-6);
+}
+
+@supports not selector(:focus-visible) {
+	:focus {
+		outline: 2px solid var(--focus-ring) !important;
+		outline-offset: 2px;
+	}
+}
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 2px solid Highlight !important;
+	}
 }

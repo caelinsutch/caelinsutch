@@ -53,7 +53,7 @@ const studies = [
 ] as const;
 export function SquareStudies() {
 	return (
-		<div className="studies">
+		<div className="studies" hidden>
 			<div className="study-board">
 				{studies.map(([name, path]) => (
 					<canvas

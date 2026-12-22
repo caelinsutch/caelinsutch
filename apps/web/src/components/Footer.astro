@@ -23,19 +23,23 @@ import { SocialLinks } from "./SocialLinks";
 				window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
 			}
 		});
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					observer.disconnect();
-					canvas.parentElement?.classList.add("revealed");
-					if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-						return;
+		if (typeof IntersectionObserver === "function" && typeof matchMedia === "function") {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) {
+						observer.disconnect();
+						canvas.parentElement?.classList.add("revealed");
+						if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+							return;
+						}
+						import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, start));
 					}
-					import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, start));
-				}
-			},
-			{ rootMargin: "800px" },
-		);
-		observer.observe(start);
+				},
+				{ rootMargin: "800px" },
+			);
+			observer.observe(start);
+		} else {
+			canvas.parentElement?.classList.add("revealed");
+		}
 	}
 </script>

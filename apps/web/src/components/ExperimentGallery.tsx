@@ -29,8 +29,8 @@ export function ExperimentGallery() {
 									),
 								}
 							: {
-									"aria-haspopup": "dialog" as const,
-									"aria-controls": "lightbox",
+									nativeButton: false,
+									render: <a role="link" href={`/experiments/${slug}`} target="_self" />,
 									"data-experiment": slug,
 								})}
 						style={{
@@ -45,12 +45,13 @@ export function ExperimentGallery() {
 							<img alt="" loading="lazy" src={`/experiments/${slug}.jpg`} />
 						) : (
 							<video
+								{...{ loading: "lazy" }}
 								muted
 								playsInline
 								loop
 								preload="none"
 								aria-hidden="true"
-								data-poster={`/experiments/${slug}.jpg`}
+								poster={`/experiments/${slug}.jpg`}
 								src={`/experiments/${slug}.mp4`}
 							/>
 						)}

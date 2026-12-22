@@ -1,12 +1,32 @@
 import { Button, Collapsible } from "@caelinsutch/ui";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 export function WritingArchive({ children }: { children: ReactNode }) {
 	const panel = useRef<HTMLDivElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const observer = useRef<ResizeObserver | null>(null);
-	useEffect(() => () => observer.current?.disconnect(), []);
+	const fallback = useRef<HTMLDetailsElement>(null);
+	const [enhanced, setEnhanced] = useState(false);
+	useEffect(() => {
+		// Keep a disclosure that was already used before hydration.
+		if (
+			typeof ResizeObserver === "function" &&
+			!fallback.current?.open &&
+			!fallback.current?.contains(document.activeElement)
+		) {
+			setEnhanced(true);
+		}
+		return () => observer.current?.disconnect();
+	}, []);
+	if (!enhanced) {
+		return (
+			<details className="archive" ref={fallback}>
+				<summary>See more writing</summary>
+				{children}
+			</details>
+		);
+	}
 	return (
 		<Collapsible.Root
 			className="archive"

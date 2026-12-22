@@ -1,12 +1,19 @@
 import { photoMotion } from "./photo-motion";
 
 export function mountLoop(rail: HTMLElement) {
-	const slides = [...rail.querySelectorAll<HTMLButtonElement>(".slide")];
+	const slides = [...rail.querySelectorAll<HTMLAnchorElement>(".slide")];
+	const keys = document.querySelector("#photo-keys");
+	if (keys) {
+		keys.textContent = "Use left and right arrows to change photos. Press Enter to enlarge.";
+	}
+	for (const slide of slides) {
+		slide.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight");
+	}
 	const count = slides.length;
 	const wrap = (index: number) => ((index % count) + count) % count;
 	const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 	const cleanup = photoMotion(rail, slides);
-	// Grow the scrollable space ahead of the viewport. Only nearby buttons stay mounted.
+	// Grow the scrollable space ahead of the viewport. Only nearby links stay mounted.
 	const radius = 6;
 	let current = count * 50;
 	let step = 0;

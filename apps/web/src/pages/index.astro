@@ -22,6 +22,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		slot="head"
 		rel="preload"
 		as="image"
+		type="image/avif"
 		imagesrcset={coverSources}
 		imagesizes={coverSizes}
 		fetchpriority="high"
@@ -89,6 +90,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 			{ rootMargin: "500px" },
 		);
 		observer.observe(studies);
+		studies.removeAttribute("hidden");
 		const buttons = studies.querySelectorAll("button");
 		buttons.forEach((button, index) =>
 			button.addEventListener("click", () => {
@@ -110,17 +112,59 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	const rail = document.querySelector<HTMLElement>(".photographs");
 	const work = document.querySelector<HTMLElement>(".work");
 	const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
-	const cleanups = [
-		mountStudies(),
-		mark && mountMarble(mark),
-		rail && mountLoop(rail),
-		work && mountWork(work),
-		gallery && mountExperiments(gallery),
-	];
+	// Each enhancement starts from usable HTML. Leave native links and scrolling
+	// in place when the browser cannot provide the full interaction.
+	const observe = typeof IntersectionObserver === "function";
+	const resize = typeof ResizeObserver === "function";
+	const animate =
+		typeof Element.prototype.animate === "function" &&
+		typeof Animation !== "undefined" &&
+		typeof Animation.prototype.reverse === "function" &&
+		typeof KeyframeEffect !== "undefined" &&
+		typeof KeyframeEffect.prototype.updateTiming === "function";
+	const canListen =
+		typeof matchMedia === "function" &&
+		typeof matchMedia("all").addEventListener === "function" &&
+		typeof AbortController === "function";
+	const cleanups: Array<() => void> = [];
+	function enhance(mount: () => void | (() => void)) {
+		try {
+			const cleanup = mount();
+			if (cleanup) {
+				cleanups.push(cleanup);
+			}
+		} catch (error) {
+			window.reportError?.(error);
+		}
+	}
+	if (canListen) {
+		if (
+			gallery &&
+			observe &&
+			animate &&
+			typeof HTMLDialogElement !== "undefined" &&
+			typeof HTMLDialogElement.prototype.showModal === "function" &&
+			"inert" in HTMLElement.prototype
+		) {
+			enhance(() => mountExperiments(gallery));
+		}
+		if (work && observe && resize && "inert" in HTMLElement.prototype) {
+			enhance(() => mountWork(work));
+		}
+		if (rail && observe && resize && typeof rail.scrollTo === "function") {
+			enhance(() => mountLoop(rail));
+		}
+		if (mark) {
+			enhance(() => mountMarble(mark));
+		}
+		if (observe && typeof Path2D === "function") {
+			enhance(mountStudies);
+		}
+	}
 	window.addEventListener("pagehide", (event) => {
 		if (!event.persisted) {
 			for (const cleanup of cleanups) {
-				cleanup?.();
+				cleanup();
 			}
 		}
 	});

@@ -19,6 +19,7 @@ export function mountWork(work: HTMLElement) {
 	}));
 	const controller = new AbortController();
 	const { signal } = controller;
+	const canAnimate = typeof toggle.animate === "function";
 	const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 	let current = -1;
 	let frame = 0;
@@ -33,7 +34,7 @@ export function mountWork(work: HTMLElement) {
 		displayed = current;
 		const label = projects[displayed]?.label;
 		label?.classList.add("current");
-		if (label && direction && motion.matches) {
+		if (label && direction && canAnimate && motion.matches) {
 			flip = label.animate([edge(direction), resting], {
 				duration: 280,
 				easing: "cubic-bezier(.18,.8,.22,1)",
@@ -42,6 +43,7 @@ export function mountWork(work: HTMLElement) {
 	};
 	const close = () => {
 		const restore = content.contains(document.activeElement);
+		dock.classList.remove("expanded");
 		toggle.setAttribute("aria-expanded", "false");
 		toggle.inert = false;
 		content.inert = true;
@@ -66,6 +68,7 @@ export function mountWork(work: HTMLElement) {
 			close();
 			return;
 		}
+		dock.classList.add("expanded");
 		toggle.setAttribute("aria-expanded", "true");
 		toggle.inert = true;
 		content.inert = false;
@@ -86,7 +89,7 @@ export function mountWork(work: HTMLElement) {
 		const last = projects[displayed]?.label;
 		const entering = current === -1;
 		current = index;
-		if (entering || !last || !motion.matches || displayed === index) {
+		if (entering || !last || !canAnimate || !motion.matches || displayed === index) {
 			reveal();
 		} else if (!flip?.onfinish) {
 			// If scrolling interrupts an entrance, exit from its exact position.
@@ -117,10 +120,11 @@ export function mountWork(work: HTMLElement) {
 			show(-1);
 			return;
 		}
-		const index = projects.findLastIndex(
-			({ section }) => section.getBoundingClientRect().top <= marker,
-		);
-		show(Math.max(0, index));
+		let index = projects.length - 1;
+		while (index > 0 && projects[index].section.getBoundingClientRect().top > marker) {
+			index--;
+		}
+		show(index);
 	};
 	const schedule = () => {
 		if (!frame) {
@@ -134,7 +138,7 @@ export function mountWork(work: HTMLElement) {
 	resize.observe(work);
 	window.addEventListener("scroll", schedule, { passive: true, signal });
 	window.addEventListener("resize", schedule, { signal });
-	void document.fonts.ready.then(measure);
+	void document.fonts?.ready.then(measure);
 	toggle.addEventListener("click", expand, { signal });
 	dismiss.addEventListener("click", close, { signal });
 	document.addEventListener(
@@ -178,7 +182,9 @@ export function mountWork(work: HTMLElement) {
 		videos.observe(video);
 	}
 	track();
+	work.classList.add("has-dock");
 	return () => {
+		work.classList.remove("has-dock");
 		cancelAnimationFrame(frame);
 		resize.disconnect();
 		videos.disconnect();
