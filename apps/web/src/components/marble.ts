@@ -63,33 +63,35 @@ export function mountMarble(mark: HTMLCanvasElement) {
 				0.18 * Math.sin(y * 0.41) +
 				0.08 * Math.sin(x * 1.7 + y);
 			const grain =
-				6 * Math.sin(vein * 2) +
-				4 * Math.cos(vein * 6) -
-				44 * Math.exp(-Math.abs(Math.sin(vein)) * 12);
+				2 * Math.sin(vein * 2) +
+				1 * Math.cos(vein * 6) -
+				12 * Math.exp(-Math.abs(Math.sin(vein)) * 12);
 			relief.push({
 				index: i * 4,
 				nx: nx / length,
 				ny: ny / length,
-				edge: Math.min(1, Math.max(0, 5.2 - distance)),
+				edge: Math.min(1, Math.max(0, 4.1 - distance)),
 				grain,
 				x,
 				y,
 			});
 		}
-		let x = -0.65,
-			y = -0.75,
+		const keyX = -0.32,
+			keyY = -0.52;
+		let x = keyX,
+			y = keyY,
 			tx = x,
 			ty = y;
 		function paint() {
 			frame = 0;
-			x += (tx - x) * 0.2;
-			y += (ty - y) * 0.2;
+			x += (tx - x) * 0.1;
+			y += (ty - y) * 0.1;
 			for (const p of relief) {
 				const light = p.nx * x + p.ny * y;
-				const shine = Math.max(0, Math.min(2.999, 1.18 + light * 1.7));
+				const shine = Math.max(0, Math.min(2.999, 1.48 + light * 1.45));
 				const level = Math.floor(shine),
 					mix = shine - level;
-				const shade = p.grain + ((p.x / size - 0.5) * x + (p.y / size - 0.5) * y) * 34;
+				const shade = p.grain + ((p.x / size - 0.5) * x + (p.y / size - 0.5) * y) * 10;
 				for (let c = 0; c < 3; c++) {
 					const rim = gold[level][c] * (1 - mix) + gold[level + 1][c] * mix;
 					pixels[p.index + c] = rim * p.edge + (stone[c] + shade) * (1 - p.edge);
@@ -111,9 +113,9 @@ export function mountMarble(mark: HTMLCanvasElement) {
 			}
 			const dx = event.clientX - rect.left - rect.width / 2,
 				dy = event.clientY - rect.top - rect.height / 2;
-			const length = Math.hypot(dx, dy, 68);
-			tx = dx / length;
-			ty = dy / length;
+			const length = Math.hypot(dx, dy, 240);
+			tx = keyX + (0.22 * dx) / length;
+			ty = keyY + (0.22 * dy) / length;
 			if (!frame) {
 				frame = requestAnimationFrame(paint);
 			}

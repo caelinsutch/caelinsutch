@@ -152,7 +152,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			continue;
 		}
 		observer.observe(video);
-		button.onclick = () => open(video, slug, button.innerText.trim());
+		button.onclick = () => open(video, slug, button.getAttribute("aria-label") || slug);
 	}
 	const zoom = (event: MouseEvent) => {
 		const trigger = [

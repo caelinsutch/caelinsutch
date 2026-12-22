@@ -1,5 +1,4 @@
 import { Button, OverlayCloseButton } from "@caelinsutch/ui";
-import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import { experiments } from "../experiments/catalog";
 
 export function ExperimentGallery() {
@@ -11,6 +10,7 @@ export function ExperimentGallery() {
 				return (
 					<Button
 						key={slug}
+						aria-label={title}
 						variant="tertiary"
 						className="experiment-card"
 						{...(href
@@ -44,10 +44,6 @@ export function ExperimentGallery() {
 								src={`/experiments/${slug}.mp4`}
 							/>
 						)}
-						<span className="experiment-title">
-							{title}
-							<ArrowUpRight ssr size={20} />
-						</span>
 					</Button>
 				);
 			})}

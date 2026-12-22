@@ -19,24 +19,12 @@
 	width: 100%;
 }
 .experiment-card :is(video, img) {
+	display: block;
 	width: 100%;
 	aspect-ratio: 4 / 3;
 	border-radius: var(--radius-16);
 	background: var(--surface-muted);
 	object-fit: cover;
-}
-.experiment-title {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	font-size: var(--text-body-l);
-	font-weight: 500;
-}
-.experiment-title {
-	margin-top: var(--spacing-3);
-}
-.experiment-card:is(:hover, :focus-visible) svg {
-	color: var(--accent-brand);
 }
 html:has(#lightbox[open]) {
 	overflow: hidden;
