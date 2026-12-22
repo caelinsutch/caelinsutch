@@ -8,7 +8,7 @@ export function mountMarble(mark: HTMLCanvasElement) {
 	const image = new Image();
 	const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 	let frame = 0;
-	image.onload = () => {
+	const shadeMask = () => {
 		// Keep the black silhouette off the visible canvas until the marble is shaded.
 		const mask = document.createElement("canvas");
 		mask.width = mask.height = size;
@@ -16,7 +16,14 @@ export function mountMarble(mark: HTMLCanvasElement) {
 		if (!source) {
 			return;
 		}
-		source.drawImage(image, 0, 0, size, size);
+		if (mark.dataset.path) {
+			source.scale(size / 48, size / 48);
+			const silhouette = new Path2D(mark.dataset.path);
+			source.clip(silhouette);
+			source.fillRect(0, 0, 48, 48);
+		} else {
+			source.drawImage(image, 0, 0, size, size);
+		}
 		const surface = source.getImageData(0, 0, size, size);
 		const pixels = surface.data;
 		const styles = getComputedStyle(mark);
@@ -115,7 +122,7 @@ export function mountMarble(mark: HTMLCanvasElement) {
 				return;
 			}
 			const rect = mark.getBoundingClientRect();
-			if (rect.bottom < 0) {
+			if (rect.bottom < 0 || rect.top > innerHeight) {
 				return;
 			}
 			const dx = event.clientX - rect.left - rect.width / 2,
@@ -131,7 +138,12 @@ export function mountMarble(mark: HTMLCanvasElement) {
 		window.addEventListener("pointermove", follow, { signal: controller.signal });
 	};
 	const controller = new AbortController();
-	image.src = "/favicon.svg";
+	if (mark.dataset.path) {
+		shadeMask();
+	} else {
+		image.onload = shadeMask;
+		image.src = "/favicon.svg";
+	}
 	return () => {
 		controller.abort();
 		image.onload = null;

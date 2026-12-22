@@ -18,11 +18,20 @@
 .experiment-card > span {
 	width: 100%;
 }
+.experiment-card :is(video, img),
+.study-board {
+	aspect-ratio: 4 / 3;
+	border-radius: var(--radius-16);
+}
+@media (min-width: 768px) {
+	.study-board {
+		aspect-ratio: auto;
+		height: clamp(260px, 37vw, 490px);
+	}
+}
 .experiment-card :is(video, img) {
 	display: block;
 	width: 100%;
-	aspect-ratio: 4 / 3;
-	border-radius: var(--radius-16);
 	background: var(--surface-muted);
 	object-fit: cover;
 }

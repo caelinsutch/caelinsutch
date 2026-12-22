@@ -195,14 +195,14 @@ main:has(.portfolio) {
 	display: grid;
 	place-items: center;
 	width: 100%;
-	height: clamp(260px, 37vw, 490px);
-	background: var(--background-brand);
-	border-radius: var(--radius-16);
+	background: color-mix(in srgb, var(--background-dark) 90%, var(--marble-face));
 }
-.study-board svg {
+.study-board canvas {
 	grid-area: 1/1;
 	width: clamp(132px, 20vw, 250px);
-	fill: var(--text-on-brand);
+	aspect-ratio: 1;
+	height: auto;
+	filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--background-dark) 45%, transparent));
 	opacity: 0;
 	transform: scale(0.9);
 }
@@ -227,12 +227,12 @@ main:has(.portfolio) {
 .study-picker [aria-pressed="true"] svg {
 	fill: var(--accent-brand);
 }
-.study-board svg[data-active="true"] {
+.study-board canvas[data-active="true"] {
 	opacity: 1;
 	transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.study-board svg {
+	.study-board canvas {
 		transition:
 			opacity 0.28s,
 			transform 0.48s var(--ease-out-quint);

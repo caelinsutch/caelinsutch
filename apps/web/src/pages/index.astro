@@ -70,21 +70,48 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		if (!studies) {
 			return;
 		}
-		const marks = studies.querySelectorAll(".study-board svg");
+		const marks = studies.querySelectorAll<HTMLCanvasElement>(".study-board canvas");
+		let dispose: (() => void) | undefined;
+		function renderActive() {
+			dispose?.();
+			const active = studies?.querySelector<HTMLCanvasElement>(".study-board [data-active=true]");
+			if (active) {
+				dispose = mountMarble(active);
+			}
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer.disconnect();
+					renderActive();
+				}
+			},
+			{ rootMargin: "500px" },
+		);
+		observer.observe(studies);
 		const buttons = studies.querySelectorAll("button");
 		buttons.forEach((button, index) =>
 			button.addEventListener("click", () => {
+				if (button.getAttribute("aria-pressed") === "true") {
+					return;
+				}
+				observer.disconnect();
 				marks.forEach((mark, i) => mark.setAttribute("data-active", String(i === index)));
+				renderActive();
 				buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
 			}),
 		);
+		return () => {
+			observer.disconnect();
+			dispose?.();
+		};
 	}
-	mountStudies();
 	const mark = document.querySelector<HTMLCanvasElement>(".gilded-mark");
 	const rail = document.querySelector<HTMLElement>(".photographs");
 	const work = document.querySelector<HTMLElement>(".work");
 	const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
 	const cleanups = [
+		mountStudies(),
 		mark && mountMarble(mark),
 		rail && mountLoop(rail),
 		work && mountWork(work),

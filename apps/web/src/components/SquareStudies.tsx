@@ -56,9 +56,14 @@ export function SquareStudies() {
 		<div className="studies">
 			<div className="study-board">
 				{studies.map(([name, path]) => (
-					<svg key={name} data-active={name === "Solstice"} viewBox="0 0 48 48" aria-hidden="true">
-						<path d={path} />
-					</svg>
+					<canvas
+						key={name}
+						data-path={path}
+						data-active={name === "Solstice"}
+						width="384"
+						height="384"
+						aria-hidden="true"
+					/>
 				))}
 			</div>
 			<div className="study-picker" role="group" aria-label="Geometric logo studies">
