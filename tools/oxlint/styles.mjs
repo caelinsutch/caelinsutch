@@ -42,7 +42,7 @@ for (const name of readdirSync(source, { recursive: true })) {
 		: Array.from(text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g), (match) => match[1]);
 	for (const css of sheets) {
 		postcss.parse(css, { from: file }).walkDecls(({ prop, value, source: location }) => {
-			if (app && /var\(--(?:caelin-(?:ink|orange|paper)|neutral-\d+|white|black)\b/.test(value)) {
+			if (app && /var\(--(?:caelin-(?:ink|gold|paper)|neutral-\d+|white|black)\b/.test(value)) {
 				report(file, location.start.line, "Use a semantic color token for " + prop);
 			}
 			if (literalColor.test(value.replaceAll(/url\([^)]*\)/g, ""))) {

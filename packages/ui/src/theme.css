@@ -90,12 +90,12 @@
 [data-theme="light"] {
 	color-scheme: light;
 	/* ---- Primitives. Alias targets only; never reference in a component. ---- */
-	--caelin-orange: #fc6703;
+	--caelin-gold: #c9a567;
 	--caelin-ink: #151515;
 	--caelin-paper: #fff;
 	--marble-face: #f5f3ee;
 	--gilt-shadow: #96764a;
-	--gilt-base: #c9a567;
+	--gilt-base: var(--caelin-gold);
 	--gilt-light: #edd59f;
 	--gilt-glint: #fff5d7;
 	--black: #000000;
@@ -108,8 +108,8 @@
 	--red-500: #ff5252;
 	--red-600: #d80007;
 	--white: var(--caelin-paper);
-	--orange-hover: color-mix(in srgb, var(--caelin-orange) 82%, white);
-	--orange-dark: color-mix(in srgb, var(--caelin-orange) 60%, var(--caelin-ink));
+	--gold-hover: color-mix(in srgb, var(--caelin-gold) 82%, white);
+	--gold-dark: #805c21;
 	--neutral-50: #fafafa;
 	--neutral-100: #f5f5f5;
 	--neutral-200: #e5e5e5;
@@ -134,8 +134,8 @@
 	--background-light: var(--caelin-paper);
 	--background-scene: var(--neutral-700);
 	--text-on-dark: var(--caelin-paper);
-	--accent-brand: var(--caelin-orange);
-	--background-brand: var(--caelin-orange);
+	--accent-brand: var(--caelin-gold);
+	--background-brand: var(--caelin-gold);
 	--background-overlay: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--background-primary: var(--white);
 	--background-primary-transparent: color-mix(in srgb, var(--background-primary) 0%, transparent);
@@ -150,7 +150,7 @@
 	/* Focus */
 	--focus-ring: var(--text-primary);
 	/* Interactive */
-	--interactive-accent: var(--orange-dark);
+	--interactive-accent: var(--gold-dark);
 	--interactive-disabled: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--interactive-disabled-invert: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-hover: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
@@ -159,8 +159,8 @@
 	--interactive-on-primary: var(--caelin-ink);
 	--interactive-on-primary-invert: var(--text-primary);
 	--interactive-pressed: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
-	--interactive-primary: var(--caelin-orange);
-	--interactive-primary-hover: var(--orange-hover);
+	--interactive-primary: var(--caelin-gold);
+	--interactive-primary-hover: var(--gold-hover);
 	--interactive-primary-invert: var(--white);
 	--interactive-secondary: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
 	--interactive-secondary-hover: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
@@ -191,7 +191,7 @@
 	/* Text */
 	--text-disabled: color-mix(in srgb, var(--caelin-ink) 15%, transparent);
 	--text-disabled-invert: color-mix(in srgb, var(--white) 10%, transparent);
-	--text-link: var(--caelin-orange);
+	--text-link: var(--gold-dark);
 	--text-link-hover: var(--caelin-ink);
 	--text-on-brand: var(--caelin-ink);
 	--text-on-brand-secondary: color-mix(in srgb, var(--caelin-ink) 85%, transparent);
@@ -206,7 +206,7 @@
 [data-theme="dark"] {
 	color-scheme: dark;
 	/* Background */
-	--background-brand: var(--caelin-orange);
+	--background-brand: var(--caelin-gold);
 	--background-overlay: color-mix(in srgb, var(--black) 85%, transparent);
 	--background-primary: var(--caelin-ink);
 	--background-secondary: var(--neutral-800);
@@ -218,7 +218,7 @@
 	--border-tertiary: var(--neutral-700);
 	--border-quaternary: var(--neutral-800);
 	/* Interactive */
-	--interactive-accent: var(--orange-hover);
+	--interactive-accent: var(--gold-hover);
 	--interactive-disabled: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-disabled-invert: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--interactive-hover: color-mix(in srgb, var(--white) 5%, transparent);
@@ -226,8 +226,8 @@
 	--interactive-knob-disabled: color-mix(in srgb, var(--white) 45%, transparent);
 	--interactive-on-primary: var(--caelin-ink);
 	--interactive-pressed: color-mix(in srgb, var(--white) 10%, transparent);
-	--interactive-primary: var(--caelin-orange);
-	--interactive-primary-hover: var(--orange-hover);
+	--interactive-primary: var(--caelin-gold);
+	--interactive-primary-hover: var(--gold-hover);
 	--interactive-primary-invert: var(--caelin-ink);
 	--interactive-secondary: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-secondary-hover: color-mix(in srgb, var(--white) 15%, transparent);
@@ -250,7 +250,7 @@
 	/* Text */
 	--text-disabled: color-mix(in srgb, var(--white) 10%, transparent);
 	--text-disabled-invert: color-mix(in srgb, var(--caelin-ink) 15%, transparent);
-	--text-link: var(--caelin-orange);
+	--text-link: var(--caelin-gold);
 	--text-link-hover: var(--white);
 	--text-on-brand: var(--caelin-ink);
 	--text-on-brand-secondary: color-mix(in srgb, var(--caelin-ink) 85%, transparent);

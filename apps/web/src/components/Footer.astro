@@ -1,7 +1,26 @@
+<div id="relief-start" aria-hidden="true"></div>
 <footer id="contact">
+	<canvas aria-hidden="true"></canvas>
 	<div class="contact-panel">
 		<a target="_self" class="email" href="mailto:hello@caelinsutch.com">
 			hello@caelinsutch.com
 		</a>
 	</div>
 </footer>
+
+<script>
+	const canvas = document.querySelector<HTMLCanvasElement>("#contact canvas");
+	const start = document.querySelector("#relief-start");
+	if (canvas && start && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					observer.disconnect();
+					import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, true));
+				}
+			},
+			{ rootMargin: "400px" },
+		);
+		observer.observe(start);
+	}
+</script>

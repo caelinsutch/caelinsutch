@@ -217,7 +217,7 @@ for (const asset of readdirSync("dist/_astro")) {
 	if (asset.startsWith("color-specimen.")) {
 		script = script.replace(
 			"{title:`Text`,swatches:",
-			"{title:`Brand`,swatches:[`bg-caelin-orange`,`bg-caelin-ink`,`bg-caelin-paper`]},{title:`Text`,swatches:",
+			"{title:`Brand`,swatches:[`bg-caelin-gold`,`bg-caelin-ink`,`bg-caelin-paper`]},{title:`Text`,swatches:",
 		);
 	}
 

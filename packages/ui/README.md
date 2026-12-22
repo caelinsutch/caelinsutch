@@ -39,7 +39,7 @@ export function EmailForm() {
 }
 ```
 
-The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Rhymes Display for large headings, Rhymes Text for serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on orange for primary actions. Links use `--caelin-orange` in both themes. On white, the 2.97:1 contrast falls below WCAG AA for text.
+The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Rhymes Display for large headings, Rhymes Text for serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on gold for primary actions. Links use deep gold on light surfaces and light gold on dark surfaces.
 
 ## Dependency versions
 

@@ -1,0 +1,147 @@
+import fragment from "./relief.glsl?raw";
+export function mountRelief(canvas: HTMLCanvasElement, mural: boolean) {
+	const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
+	const map = new Image();
+	if (!gl) {
+		if (!mural) {
+			map.src = "/experiments/relief.png";
+			canvas.replaceWith(map);
+			map.style.cssText = "display:block;margin:auto;width:100%;height:100%;object-fit:contain";
+		}
+		return;
+	}
+	const mount = () => {
+		const program = gl.createProgram();
+		if (!program) {
+			return;
+		}
+		const attach = (type: number, source: string) => {
+			const shader = gl.createShader(type);
+			if (!shader) {
+				return;
+			}
+			gl.shaderSource(shader, "#version 300 es\n" + source);
+			gl.compileShader(shader);
+			if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+				throw new Error(gl.getShaderInfoLog(shader) ?? "Shader compilation failed");
+			}
+			gl.attachShader(program, shader);
+			gl.deleteShader(shader);
+		};
+		attach(
+			gl.VERTEX_SHADER,
+			`
+			void main() {
+				vec2 p = vec2(gl_VertexID == 1, gl_VertexID == 2);
+				gl_Position = vec4(4.*p-1., 0., 1.);
+			}
+		`,
+		);
+		attach(gl.FRAGMENT_SHADER, fragment);
+		gl.linkProgram(program);
+		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+			throw new Error(gl.getProgramInfoLog(program) ?? "Shader link failed");
+		}
+		gl.useProgram(program);
+		gl.uniform1i(gl.getUniformLocation(program, "mural"), Number(mural));
+		gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map);
+		for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) {
+			gl.texParameteri(
+				gl.TEXTURE_2D,
+				axis,
+				mural && axis === gl.TEXTURE_WRAP_S ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE,
+			);
+		}
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+		gl.generateMipmap(gl.TEXTURE_2D);
+		const resolution = gl.getUniformLocation(program, "resolution");
+		const pointer = gl.getUniformLocation(program, "pointer");
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+		const power = gl.getUniformLocation(program, "power");
+		let x = 0.09,
+			y = -0.39,
+			tx = x,
+			ty = y,
+			intensity = 0,
+			target = 0;
+		let frame = 0,
+			last = 0;
+		const draw = (now: number) => {
+			const dt = Math.max(1, Math.min(50, now - last));
+			last = now;
+			const follow = reduced.matches ? 1 : 1 - Math.exp(-dt / 90);
+			const fade = reduced.matches ? 1 : 1 - Math.exp(-dt / (target ? 125 : 220));
+			x += (tx - x) * follow;
+			y += (ty - y) * follow;
+			intensity += (target - intensity) * fade;
+			gl.uniform2f(pointer, x, y);
+			gl.uniform1f(power, intensity);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			canvas.dataset.ready = "";
+			const moving = Math.hypot(tx - x, ty - y, target - intensity) > 0.0003;
+			frame = moving ? requestAnimationFrame(draw) : 0;
+		};
+		function schedule() {
+			if (frame) {
+				return;
+			}
+			last = performance.now() - 8;
+			frame = requestAnimationFrame(draw);
+		}
+
+		const resize = () => {
+			const w = canvas.clientWidth,
+				h = canvas.clientHeight;
+			const scale = mural
+				? Math.min(devicePixelRatio, 1.5, 1920 / w, 1280 / h)
+				: Math.min(devicePixelRatio, 2);
+			canvas.width = Math.round(w * scale);
+			canvas.height = Math.round(h * scale);
+			gl.viewport(0, 0, canvas.width, canvas.height);
+			gl.uniform2f(resolution, canvas.width, canvas.height);
+			schedule();
+		};
+		const observer = new ResizeObserver(resize);
+		observer.observe(canvas);
+		resize();
+		const move = (event: PointerEvent) => {
+			if (mural && reduced.matches) {
+				return;
+			}
+			const rect = canvas.getBoundingClientRect();
+			const width = mural ? rect.height : Math.min(0.88 * rect.width, 0.454 * rect.height);
+			tx = Math.max(-1.15, Math.min(1.15, (event.clientX - rect.left - rect.width / 2) / width));
+			ty = (event.clientY - rect.top - rect.height / 2) / width;
+			target = mural ? 0.76 : 1;
+			schedule();
+		};
+		const leave = () => {
+			target = 0;
+			schedule();
+		};
+		canvas.onpointerdown = canvas.onpointermove = move;
+		canvas.onpointerleave = canvas.onpointercancel = leave;
+		canvas.onpointerup = (event) => {
+			if (event.pointerType === "touch") {
+				leave();
+			}
+		};
+		window.addEventListener("blur", leave);
+
+		canvas.addEventListener(
+			"webglcontextlost",
+			(event) => {
+				event.preventDefault();
+				cancelAnimationFrame(frame);
+				observer.disconnect();
+				window.removeEventListener("blur", leave);
+				delete canvas.dataset.ready;
+			},
+			{ once: true },
+		);
+	};
+	map.onload = mount;
+	canvas.addEventListener("webglcontextrestored", mount);
+	map.src = mural ? "/sunrise.png" : "/experiments/relief.png";
+}

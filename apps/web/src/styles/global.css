@@ -19,8 +19,7 @@ body {
 		--grid-columns: 12;
 	}
 }
-main:has(> .note),
-.contact-panel {
+main:has(> .note) {
 	display: grid;
 	grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
 	column-gap: var(--grid-gap);
@@ -59,27 +58,35 @@ button {
 footer {
 	position: sticky;
 	bottom: 0;
+	height: 90vh;
+	height: 90dvh;
+	min-height: 340px;
 	color: var(--text-on-brand);
-	background: var(--background-brand);
+	background: var(--marble-face) url("/sunrise.webp") center / auto 100% repeat-x;
+}
+footer canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	transition: opacity 300ms;
+}
+footer canvas[data-ready] {
+	opacity: 1;
 }
 .contact-panel {
-	position: relative;
-	width: var(--page-width);
-	margin: auto;
-	min-height: 90vh;
-	min-height: 90dvh;
-	padding: 84px 0;
+	position: absolute;
+	inset: 89% 0 0;
 	display: grid;
-	align-content: center;
-	justify-items: center;
-	row-gap: var(--spacing-6);
+	place-items: center;
+	pointer-events: none;
 }
 .email {
-	grid-column: 1/-1;
-	font: var(--weight-display) var(--text-footer-display)/1.1 var(--display-face);
+	pointer-events: auto;
+	font: var(--weight-display) var(--text-heading-s)/1.1 var(--display-face);
 	letter-spacing: var(--tracking-tight);
 }
-
 .social {
 	display: flex;
 	gap: var(--spacing-2);
