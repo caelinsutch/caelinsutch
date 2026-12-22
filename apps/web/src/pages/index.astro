@@ -76,6 +76,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	<WorkDock />
 </Layout>
 <script>
+	import { mountMarble } from "../components/marble";
 	import { mountLoop } from "../components/photo-loop";
 	import { mountWork } from "../components/work-dock";
 	import { mountExperiments } from "../components/experiment-viewer";
@@ -123,20 +124,12 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 		);
 	}
 	mountWritingAndStudies();
-	const mark = document.querySelector<HTMLElement>(".gilded-mark");
-	const intro = mark?.closest(".intro");
-	if (mark && intro && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-		intro.addEventListener("pointermove", (event) => {
-			if (event instanceof PointerEvent && event.pointerType === "mouse") {
-				mark.style.setProperty("--shine", 70 - (40 * event.clientX) / window.innerWidth + "%");
-			}
-		});
-		intro.addEventListener("pointerleave", () => mark.style.removeProperty("--shine"));
-	}
+	const mark = document.querySelector<HTMLCanvasElement>(".gilded-mark");
 	const rail = document.querySelector<HTMLElement>(".photographs");
 	const work = document.querySelector<HTMLElement>(".work");
 	const gallery = document.querySelector<HTMLElement>(".experiment-gallery");
 	const cleanups = [
+		mark && mountMarble(mark),
 		rail && mountLoop(rail),
 		work && mountWork(work),
 		gallery && mountExperiments(gallery),

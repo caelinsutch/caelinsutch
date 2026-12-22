@@ -16,7 +16,7 @@ export const prerender = true;
 		<main>
 			<header>
 				<h1>Finger People</h1>
-				<p id="hint">Drag the characters together to hold hands.</p>
+				<p id="hint">Drag the dots together to make the characters hold hands.</p>
 			</header>
 			<canvas
 				tabindex="0"
@@ -27,11 +27,13 @@ export const prerender = true;
 			>
 				Use Space to select a character and the arrow keys to move.
 			</canvas>
-			<p id="keys">Space changes character. Arrow keys move. R resets.</p>
+			<div id="pad" aria-hidden="true"></div>
+			<p id="keys">Space selects a character. Arrow keys move it. R resets.</p>
 			<span role="status" class="sr"></span>
 			<footer>
 				<FingerControls />
 			</footer>
+			<p class="mac">The Mac app tracks up to five fingers on your trackpad.</p>
 		</main>
 		<script>
 			import "../../experiments/finger-people";
@@ -78,6 +80,40 @@ export const prerender = true;
 		outline: 2px solid var(--focus-ring);
 		outline-offset: -4px;
 	}
+	#pad {
+		width: clamp(144px, 24dvh, 204px);
+		aspect-ratio: 1.65;
+		margin: var(--spacing-2) auto var(--spacing-3);
+		background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+		border: 1px solid color-mix(in srgb, var(--text-primary) 28%, transparent);
+		border-radius: 14px;
+		position: relative;
+		cursor: grab;
+		touch-action: none;
+	}
+	#pad:active {
+		cursor: grabbing;
+	}
+	#pad :global(span) {
+		position: absolute;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: currentColor;
+		box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent);
+		translate: -50% -50%;
+		pointer-events: none;
+	}
+	#pad :global(span.active) {
+		box-shadow:
+			0 0 0 6px color-mix(in srgb, currentColor 40%, transparent),
+			0 0 0 7px currentColor;
+	}
+	.mac {
+		font-size: var(--text-body-s);
+		color: var(--text-secondary);
+		margin: 0 var(--spacing-4) max(var(--spacing-4), env(safe-area-inset-bottom));
+	}
 	#keys {
 		font-size: var(--text-body-s);
 		margin: 0;
@@ -88,7 +124,7 @@ export const prerender = true;
 		display: flex;
 		justify-content: center;
 		gap: var(--spacing-2);
-		padding: var(--spacing-4) 0 max(var(--spacing-6), env(safe-area-inset-bottom));
+		padding: var(--spacing-4) 0 var(--spacing-2);
 	}
 	footer :global(a) {
 		text-decoration: none;
@@ -101,11 +137,18 @@ export const prerender = true;
 		overflow: hidden;
 	}
 	@media (pointer: coarse) {
-		canvas:not(:focus-visible) + #keys {
+		canvas:not(:focus-visible) ~ #keys {
 			display: none;
 		}
 	}
-	@media (max-height: 500px) {
+	@media (max-height: 540px) {
+		.mac {
+			display: none;
+		}
+		#pad {
+			width: 126px;
+			margin-block: 0;
+		}
 		header {
 			padding: var(--spacing-3) 54px 0;
 		}
@@ -122,7 +165,7 @@ export const prerender = true;
 		canvas {
 			flex-basis: 115px;
 		}
-		canvas:not(:focus-visible) + #keys {
+		canvas:not(:focus-visible) ~ #keys {
 			display: none;
 		}
 	}

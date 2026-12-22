@@ -44,7 +44,7 @@ export function Introduction() {
 	return (
 		<section className="intro" aria-label="Introduction">
 			<div className="identity">
-				<span className="gilded-mark" aria-hidden="true" />
+				<canvas className="gilded-mark" width="192" height="192" aria-hidden="true" />
 				<h1>Caelin Sutch</h1>
 			</div>
 			<p>

@@ -158,7 +158,28 @@ final class Stage: NSView {
   var emptySince = CACurrentMediaTime()
   var next = 0
   var unit: CGFloat { min(bounds.width / 940, bounds.height / 580) }
-  var extent: P { P(x: bounds.midX / unit - 90, y: bounds.midY / unit - 100) }
+  var extent: P { P(x: bounds.midX / unit - 90, y: bounds.midY / unit - 160) }
+  // Invert the touch mapping before spring motion and collision correction.
+  func padPosition(_ target: P) -> P {
+    P(x: 78 * target.x / extent.x, y: 43 * target.y / extent.y)
+  }
+  func drawPad(_ ctx: CGContext) {
+    ctx.saveGState()
+    defer { ctx.restoreGState() }
+    ctx.translateBy(x: 0, y: -bounds.midY / unit + 93)
+    let pad = NSBezierPath(
+      roundedRect: CGRect(x: -90, y: -55, width: 180, height: 110), xRadius: 13, yRadius: 13)
+    ink.withAlphaComponent(0.05).setFill()
+    pad.fill()
+    ink.withAlphaComponent(0.28).setStroke()
+    pad.lineWidth = 2
+    pad.stroke()
+    for person in people where !person.gone {
+      let pos = padPosition(person.target)
+      oval(pos.x, pos.y, 21, 21, colors[person.kind].withAlphaComponent(0.24))
+      oval(pos.x, pos.y, 13, 13, colors[person.kind])
+    }
+  }
   func demo() {
     idle = true
     people = (0..<5).map { Person("demo\($0)", $0, P(x: CGFloat($0 - 2) * 155, y: -25)) }
@@ -207,7 +228,8 @@ final class Stage: NSView {
   override func mouseDown(with event: NSEvent) {
     guard !touching else { return }
     let p =
-      (convert(event.locationInWindow, from: nil) - P(x: bounds.midX, y: bounds.midY)) * (1 / unit)
+      (convert(event.locationInWindow, from: nil) - P(x: bounds.midX, y: bounds.midY + 60 * unit))
+      * (1 / unit)
     update([
       "mouse": P(x: max(-extent.x, min(extent.x, p.x)), y: max(-extent.y, min(extent.y, p.y)))
     ])
@@ -274,14 +296,18 @@ final class Stage: NSView {
     let ctx = NSGraphicsContext.current!.cgContext
     ctx.translateBy(x: bounds.midX, y: bounds.midY)
     ctx.scaleBy(x: unit, y: unit)
+    if !idle {
+      drawPad(ctx)
+      ctx.translateBy(x: 0, y: 60)
+    }
     if idle {
       label("Finger People", 104, 80, true)
-      label("Rest two fingers on the trackpad and move them around.", -203, 20)
+      label("Each finger moves one person. Slide two fingers together to hold hands.", -203, 20)
       label("Or click and drag with the mouse.", -236, 17)
     }
     for person in people { person.paint(last) }
     if previousOptions != nil {
-      label("Esc to restore shortcuts", -bounds.midY / unit + 12, 14)
+      label("Esc to restore shortcuts", -bounds.midY / unit - 48, 14)
     }
     if !idle {
       for person in people {
@@ -359,6 +385,8 @@ if CommandLine.arguments.contains("--test") {
   stage.cacheDisplay(in: stage.bounds, to: bitmap)
   try! bitmap.representation(using: .png, properties: [:])!.write(
     to: URL(fileURLWithPath: "preview.png"))
+  precondition(stage.padPosition(stage.extent) == P(x: 78, y: 43))
+  precondition(stage.padPosition(.zero) == .zero)
   stage.update([1: .zero, 2: P(x: 150, y: 0)])
   stage.tick()
   precondition(stage.people.count == 2 && stage.people[0].hands.count == 1)

@@ -4,20 +4,28 @@ function getStage() {
 	const canvas = document.querySelector("canvas");
 	const ctx = canvas?.getContext("2d");
 	const announcement = document.querySelector('[role="status"]');
-	if (!canvas || !ctx || !announcement) {
+	const pad = document.querySelector<HTMLElement>("#pad");
+	if (!pad || !canvas || !ctx || !announcement) {
 		throw new Error("Missing Finger People stage");
 	}
-	return { canvas, ctx, announcement };
+	return { canvas, ctx, announcement, pad };
 }
-const { canvas, ctx, announcement } = getStage();
+const { canvas, ctx, announcement, pad } = getStage();
 const ink = "#24211e";
 const fills = ["#ff6242", "#6697ff", "#ffc322", "#f692be", "#61bd89"];
+const dots = fills.map((fill) => {
+	const dot = document.createElement("span");
+	dot.style.color = fill;
+	pad.append(dot);
+	return dot;
+});
 const names = ["Tomato", "Blue", "Flower", "Bunny", "Frog"];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const people = fills.map((fill, id) => ({ id, fill, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0 }));
 type Person = (typeof people)[number];
 const held = new Map<number, Person>();
 let selected = people[0];
+let stacked = false;
 let width = 0,
 	height = 0,
 	unit = 1;
@@ -38,7 +46,7 @@ function reset() {
 	playing = false;
 	selected = people[0];
 	joined.clear();
-	const narrow = height > width;
+	const narrow = stacked;
 	for (const p of people) {
 		p.x = p.tx = narrow ? (p.id < 3 ? p.id - 1 : p.id - 3.5) * 166 : (p.id - 2) * 162;
 		p.y = p.ty = narrow ? (p.id < 3 ? -103 : 103) : 0;
@@ -53,7 +61,8 @@ new ResizeObserver(() => {
 	const ratio = Math.min(devicePixelRatio, 2);
 	canvas.width = Math.round(w * ratio);
 	canvas.height = Math.round(h * ratio);
-	unit = Math.min(w / (h > w ? 540 : 870), h / (h > w ? 420 : 270));
+	stacked = h > w * 0.78;
+	unit = Math.min(w / (stacked ? 540 : 870), h / (stacked ? 420 : 270));
 	width = w / unit;
 	height = h / unit;
 	reset();
@@ -65,38 +74,54 @@ function move(p: Person, x: number, y: number) {
 	schedule();
 }
 function point(event: PointerEvent) {
+	if (event.currentTarget === pad) {
+		const box = pad.getBoundingClientRect();
+		return {
+			x: ((event.clientX - box.left - 14) / (box.width - 28) - 0.5) * (width - 148),
+			y: ((event.clientY - box.top - 14) / (box.height - 28) - 0.5) * (height - 168),
+		};
+	}
 	const rect = canvas.getBoundingClientRect();
 	return {
 		x: (event.clientX - rect.left) / unit - width / 2,
 		y: (event.clientY - rect.top) / unit - height / 2,
 	};
 }
-canvas.onpointerdown = (event) => {
-	if (event.button !== 0) {
-		return;
-	}
-	const { x, y } = point(event);
-	const busy = new Set(held.values());
-	const distance = (p: Person) => Math.hypot(p.x - x, p.y - y);
-	const nearest = people.filter((p) => !busy.has(p)).sort((a, b) => distance(a) - distance(b))[0];
-	if (!nearest) {
-		return;
-	}
-	selected = nearest;
-	held.set(event.pointerId, nearest);
-	canvas.setPointerCapture(event.pointerId);
-	move(nearest, x, y);
-};
-canvas.onpointermove = (event) => {
-	const p = held.get(event.pointerId);
-	if (p) {
+for (const surface of [canvas, pad]) {
+	surface.onpointerdown = (event: PointerEvent) => {
+		if (event.button !== 0) {
+			return;
+		}
 		const { x, y } = point(event);
-		move(p, x, y);
-	}
-};
-canvas.onlostpointercapture = (event) => {
-	held.delete(event.pointerId);
-};
+		const busy = new Set(held.values());
+		const distance = (p: Person) =>
+			surface === pad
+				? Math.hypot(
+						((p.tx - x) * (pad.clientWidth - 28)) / (width - 148),
+						((p.ty - y) * (pad.clientHeight - 28)) / (height - 168),
+					)
+				: Math.hypot(p.x - x, p.y - y);
+		const nearest = people.filter((p) => !busy.has(p)).sort((a, b) => distance(a) - distance(b))[0];
+		if (!nearest) {
+			return;
+		}
+		selected = nearest;
+		held.set(event.pointerId, nearest);
+		surface.setPointerCapture(event.pointerId);
+		move(nearest, x, y);
+	};
+	surface.onpointermove = (event: PointerEvent) => {
+		const p = held.get(event.pointerId);
+		if (p) {
+			const { x, y } = point(event);
+			move(p, x, y);
+		}
+	};
+	surface.onlostpointercapture = (event: PointerEvent) => {
+		held.delete(event.pointerId);
+		schedule();
+	};
+}
 canvas.onfocus = schedule;
 canvas.onblur = schedule;
 canvas.onkeydown = (event) => {
@@ -251,6 +276,13 @@ const heart = new Path2D("M0 10C23 -6 7 -16 0 -6C-7 -16 -23 -6 0 10");
 function draw(ms: number) {
 	frame = 0;
 	const time = reduced.matches ? 1 : ms / 1000;
+	if (!playing && !reduced.matches) {
+		for (const p of people) {
+			const row = stacked ? (p.id < 3 ? -103 : 103) : 0;
+			p.ty =
+				row + Math.min(45, height / 2 - 84 - Math.abs(row)) * Math.sin(time * 1.9 - p.id * 1.2);
+		}
+	}
 	advance(Math.min(0.033, (ms - previous) / 1000));
 	previous = ms;
 	ctx.setTransform(
@@ -299,6 +331,14 @@ function draw(ms: number) {
 	joined = pairs;
 	for (const person of people) {
 		paint(person, time, hands);
+		const dot = dots[person.id];
+		dot.style.left = "calc(50% + (100% - 28px) * " + person.tx / (width - 148) + ")";
+		dot.style.top = "calc(50% + (100% - 28px) * " + person.ty / (height - 168) + ")";
+		dot.classList.toggle(
+			"active",
+			Array.from(held.values()).includes(person) ||
+				(canvas.matches(":focus-visible") && person === selected),
+		);
 	}
 	if (canvas.matches(":focus-visible")) {
 		ctx.beginPath();
