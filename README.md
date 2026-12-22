@@ -48,3 +48,16 @@ Retries are manual. Keep microphone input, animation and frame timing in the gam
 
 Wrangler bundles the browser entry point `client.js` into `public/generated/` on
 development and deployment. The generated bundle stays out of Git.
+
+### Sharing Dust Off
+
+Send [the HTML download](https://dustoff.caelinsutch.com/generated/dust-off) or use
+**Leaderboard → Download game**. Open the saved file in a desktop browser and allow
+microphone access. The game runs locally. Reading and posting scores requires internet
+access and uses the same public D1 leaderboard as the hosted game. If the browser
+blocks local microphone access, use **Play online** in the leaderboard.
+
+The build generates `apps/dust-off/public/generated/dust-off.html` with the Query
+client embedded. Only games with `allowDownloads` enabled accept the literal
+`Origin: null` on the public scores API. Other opaque origins can send that header
+too. It does not authenticate a file or player. Keep this API credential-free.

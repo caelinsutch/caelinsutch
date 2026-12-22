@@ -3,6 +3,17 @@ export const dustOff = {
 	title: "Dust Off!",
 	domain: "dustoff.caelinsutch.com",
 	minimumMs: 1850,
+	allowDownloads: true,
+	build: {
+		command: "bun run build-client.js",
+		watch_dir: [
+			"client.js",
+			"build-client.js",
+			"public/index.html",
+			"../../packages/arcade/client.js",
+			"../../packages/arcade/config.js",
+		],
+	},
 	worker: "dust-off-arcade",
 	database: {
 		database_name: "dust-off-arcade-scores",
@@ -17,7 +28,7 @@ export function workerConfig(game) {
 		account_id: "e53abdd75e2996c50cd77fa84166a6b3",
 		name: game.worker,
 		main: "worker.js",
-		build: {
+		build: game.build ?? {
 			command: "bun build client.js --target browser --minify --outdir public/generated",
 			watch_dir: ["client.js", "../../packages/arcade/client.js"],
 		},

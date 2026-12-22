@@ -38,6 +38,7 @@ form button,button[aria-pressed=true],#close{background:#ffce41}
 #cue.pop{animation:pop .88s both}
 @keyframes pop{0%{scale:.8;opacity:0}15%{scale:1.06;opacity:1}30%,77%{scale:1;opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#cue.pop{animation:none}}
+#download{display:block;color:inherit;margin-top:14px;font-size:14px}
 </style>
 <canvas id="sky"></canvas>
 <header><button id="scores"><svg viewBox="0 0 24 24"><path d="M5 2h14v2h4v7h-3v2h-3v2h-3v4h4v3H6v-3h4v-4H7v-2H4v-2H1V4h4Zm0 4H3v3h2v2h2V9H5Zm14 0v3h-2v2h2V9h2V6Z"/></svg>Leaderboard</button>
@@ -55,7 +56,8 @@ form button,button[aria-pressed=true],#close{background:#ffce41}
 <div id="result"></div>
 <form id="entry" title="Publish your initials and time"><input id="initials" placeholder="AAA" aria-label="Three initials" maxlength="3" pattern="[a-zA-Z]{3}" required autocomplete="off"><button>Post score</button></form>
 <div id="list"></div><div id="note"></div>
-<button id="close">Back to game</button></dialog>
+<button id="close">Back to game</button>
+<a id="download" href="/generated/dust-off" download="Dust Off.html">Download game</a></dialog>
 <script>
 const $=id=>document.getElementById(id),ctx=id=>$(id).getContext('2d'),ink='#142449',white='#fffdf0',gold='#ffca40'
 let c,seed=7
@@ -104,13 +106,14 @@ $('left').textContent=Math.ceil(dust.length/5)+'%'
 Array.from($('bar').children).forEach((e,i)=>e.style.opacity=i<dust.length*16/500?1:0)
 }
 let phase='idle',begin=0,elapsed=0,serial=0,previous='',mine=null
+const loadLeaderboard=()=>import('/generated/client.js')
 let submission,revision=0
 async function loadScores(){
  const id=++revision
  $('list').textContent='Loading…'
  $('note').textContent=''
  try{
-  const {leaderboard}=await import('/generated/client.js')
+  const {leaderboard}=await loadLeaderboard()
   const rows=await leaderboard.loadScores()
   if(id===revision)showRows(rows)
  }catch{if(id===revision)$('list').textContent='Leaderboard unavailable.'}
@@ -145,7 +148,7 @@ $('entry').onsubmit=async e=>{
  button.textContent='Saving…'
  try{
   const score={name:$('initials').value.toUpperCase(),ms:elapsed,submission}
-  const {leaderboard}=await import('/generated/client.js')
+  const {leaderboard}=await loadLeaderboard()
   const data=await leaderboard.submitScore(score)
   if(id!==revision)return
   mine=data.id

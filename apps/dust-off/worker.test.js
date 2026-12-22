@@ -37,7 +37,25 @@ await test("scores are validated, deduplicated and ranked in local D1", async (t
 	assert.equal((await submit(1849)).status, 400);
 	const key = crypto.randomUUID();
 	assert.equal((await submit(2500, key, "https://example.org")).status, 403);
-	const saved = await (await submit(2500, key)).json();
+	const preflight = await worker.fetch(
+		new Request(endpoint, {
+			method: "OPTIONS",
+			headers: {
+				Origin: "null",
+				"Access-Control-Request-Method": "POST",
+				"Access-Control-Request-Headers": "content-type",
+			},
+		}),
+		env,
+	);
+	assert.equal(preflight.status, 204);
+	assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "null");
+	assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Content-Type");
+	assert.equal(preflight.headers.has("Access-Control-Allow-Credentials"), false);
+	const downloaded = await submit(2500, key, "null");
+	assert.equal(downloaded.status, 200);
+	assert.equal(downloaded.headers.get("Access-Control-Allow-Origin"), "null");
+	const saved = await downloaded.json();
 	assert.equal((await (await submit(2000, key)).json()).id, saved.id);
 	assert.equal((await submit(1850)).status, 200);
 	const result = await (await worker.fetch(new Request(endpoint), env)).json();

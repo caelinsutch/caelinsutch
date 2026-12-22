@@ -1,12 +1,23 @@
-const reply = (data, status = 200) =>
-	Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-export function createLeaderboard({ minimumMs }) {
+export function createLeaderboard({ minimumMs, allowDownloads = false }) {
 	return {
 		async fetch(request, env) {
 			const url = new URL(request.url);
 			if (url.pathname !== "/api/scores") {
 				return new Response("Not found", { status: 404 });
 			}
+			const origin = request.headers.get("Origin");
+			// Local files and other opaque origins serialize to "null". Only expose public scores.
+			const fromFile = allowDownloads && origin === "null";
+			const headers = new Headers({ "Cache-Control": "no-store", Vary: "Origin" });
+			if (fromFile) {
+				headers.set("Access-Control-Allow-Origin", "null");
+				if (request.method === "OPTIONS") {
+					headers.set("Access-Control-Allow-Methods", "GET, POST");
+					headers.set("Access-Control-Allow-Headers", "Content-Type");
+					return new Response(null, { status: 204, headers });
+				}
+			}
+			const reply = (data, status = 200) => Response.json(data, { status, headers });
 			const top = env.DB.prepare("SELECT id,name,ms FROM scores ORDER BY ms,id LIMIT 100");
 			if (request.method === "GET") {
 				return reply({ rows: (await top.all()).results });
@@ -14,7 +25,7 @@ export function createLeaderboard({ minimumMs }) {
 			if (request.method !== "POST") {
 				return reply({}, 405);
 			}
-			if (request.headers.get("Origin") !== url.origin) {
+			if (origin !== url.origin && !fromFile) {
 				return reply({}, 403);
 			}
 			if (

@@ -4,8 +4,14 @@
 	"name": "dust-off-arcade",
 	"main": "worker.js",
 	"build": {
-		"command": "bun build client.js --target browser --minify --outdir public/generated",
-		"watch_dir": ["client.js", "../../packages/arcade/client.js"],
+		"command": "bun run build-client.js",
+		"watch_dir": [
+			"client.js",
+			"build-client.js",
+			"public/index.html",
+			"../../packages/arcade/client.js",
+			"../../packages/arcade/config.js",
+		],
 	},
 	"compatibility_date": "2026-06-01",
 	"workers_dev": true,
