@@ -56,7 +56,6 @@ export function WritingArchive({ children }: { children: ReactNode }) {
 						style={{
 							background: "transparent",
 							color: "var(--text-secondary)",
-							fontSize: "var(--text-label-m)",
 						}}
 					/>
 				}

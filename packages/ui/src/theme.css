@@ -301,11 +301,13 @@
 	--text-heading-s: clamp(1.0625rem, 2vw, 1.4375rem);
 	--text-heading-xs: 1.0625rem;
 	--weight-regular: 400;
-	--leading-heading-s: 1.25;
-	--font-heading-s: var(--weight-regular) var(--text-heading-s) / var(--leading-heading-s)
-		var(--font-sans-display);
+	--leading-body: 1.42;
+	--font-heading-s: var(--font-body-xl);
 
-	--font-body-xl: var(--weight-regular) var(--text-heading-s) / 1.42 var(--body-face);
+	--font-body-xl: var(--weight-regular) var(--text-heading-s) / var(--leading-body) var(--body-face);
+	--font-body-l: var(--weight-regular) var(--text-body-l) / var(--leading-body) var(--body-face);
+	--font-label-l: var(--weight-regular) var(--text-body-m) / var(--leading-body) var(--body-face);
+	--font-label-m: var(--weight-regular) var(--text-label-m) / var(--leading-body) var(--body-face);
 	--text-body-l: clamp(1rem, 1.6vw, 1.125rem);
 	--text-body-m: 1rem;
 	--text-body-s: 0.875rem;

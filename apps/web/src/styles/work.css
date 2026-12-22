@@ -206,7 +206,8 @@
 	margin-inline: auto;
 	display: flex;
 	align-items: center;
-	line-height: var(--leading-none);
+	font: var(--font-label-l);
+	letter-spacing: var(--tracking-body);
 	white-space: nowrap;
 	width: max-content;
 	opacity: 0;
@@ -234,8 +235,8 @@
 	top: var(--spacing-3);
 }
 #work-details :is(p, a) {
-	font-size: var(--text-label-m);
-	line-height: 1.45;
+	font: var(--font-label-m);
+	letter-spacing: var(--tracking-body);
 }
 #work-details a {
 	display: inline-flex;
