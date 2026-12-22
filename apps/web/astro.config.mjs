@@ -8,6 +8,7 @@ import mdx from "@astrojs/mdx";
 // https://astro.build/config
 export default defineConfig({
 	output: "server",
+	build: { inlineStylesheets: "always" },
 	vite: {
 		plugins: [
 			stylex.vite({

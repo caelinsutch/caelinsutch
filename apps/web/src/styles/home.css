@@ -226,9 +226,13 @@ main:has(.portfolio) {
 	.work {
 		animation: arrive 1.25s 0.42s var(--ease-out-quint) backwards;
 	}
+	.intro:focus-within > *,
+	.work:focus-within {
+		animation: none;
+	}
 	@keyframes arrive {
 		from {
-			opacity: 0;
+			opacity: 0.35;
 			transform: translateY(18px);
 		}
 	}
@@ -323,4 +327,18 @@ main:has(.portfolio) {
 			}
 		}
 	}
+}
+.experiments {
+	--focus-ring: var(--text-on-dark);
+}
+.experiments :is(.experiment-card, .slide, .study-picker button):focus-visible {
+	outline: 3px solid var(--text-on-dark);
+	outline-offset: 3px;
+}
+.archive .essay:focus-visible {
+	outline-offset: -3px;
+}
+#older-essays:focus-within,
+#older-essays:focus-within .essay {
+	transition: none;
 }

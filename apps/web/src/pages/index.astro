@@ -10,6 +10,7 @@ import { getCollection } from "astro:content";
 import { ExperimentGallery } from "../components/ExperimentGallery";
 import "../styles/experiments.css";
 import { SquareStudies } from "../components/SquareStudies";
+export const prerender = true;
 const posts = (await getCollection("blog")).sort(
 	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
@@ -100,12 +101,16 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 				}
 			});
 
-			toggle.addEventListener("click", () => {
+			toggle.addEventListener("click", (event) => {
 				observer.observe(archive);
 				if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 					requestAnimationFrame(() => requestAnimationFrame(stop));
 				}
 				archive.inert = !archive.inert;
+				if (!archive.inert && event.detail === 0) {
+					stop();
+					archive.querySelector("a")?.focus();
+				}
 				toggle.setAttribute("aria-expanded", String(!archive.inert));
 				toggle.setAttribute("aria-label", archive.inert ? "See more" : "See less");
 			});

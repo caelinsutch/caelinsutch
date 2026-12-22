@@ -68,13 +68,19 @@ export function Introduction() {
 export function PhotoSeries() {
 	return (
 		<section id="photographs" aria-label="Photographs" aria-roledescription="carousel">
+			<span className="sr-only" id="photo-keys">
+				Use left and right arrows to change photos. Press Enter to enlarge.
+			</span>
 			<div className="filmstrip">
 				<div className="photographs">
-					{photos.map(({ image, alt }) => (
+					{photos.map(({ image, alt }, index) => (
 						<Button
 							key={alt}
 							variant="tertiary"
 							className="slide"
+							aria-label={alt + ", " + (index + 1) + " of " + photos.length}
+							aria-describedby="photo-keys"
+							aria-keyshortcuts="ArrowLeft ArrowRight"
 							aria-haspopup="dialog"
 							aria-controls="lightbox"
 							style={{

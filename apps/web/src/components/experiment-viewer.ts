@@ -51,6 +51,21 @@ export function mountExperiments(gallery: HTMLElement) {
 		},
 		{ threshold: 0.1 },
 	);
+	const posters = new IntersectionObserver(
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				const video = previews.find((item) => item === target);
+				if (isIntersecting && video?.dataset.poster) {
+					video.poster = video.dataset.poster;
+					posters.unobserve(target);
+				}
+			}
+		},
+		{ rootMargin: "950px" },
+	);
+	for (const preview of previews) {
+		posters.observe(preview);
+	}
 	motion.addEventListener("change", playback);
 	document.addEventListener("visibilitychange", playback);
 
@@ -81,6 +96,8 @@ export function mountExperiments(gallery: HTMLElement) {
 		}
 		transition.onfinish = () => {
 			dialog.close();
+			const opener = source.closest("button") ?? source.querySelector("button");
+			opener?.focus({ preventScroll: true });
 			media?.remove();
 			media = undefined;
 			dialog.classList.remove("media", "closing");
@@ -103,7 +120,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		} else {
 			const poster = new Image();
 			poster.onload = () => context?.drawImage(poster, 0, 0, still.width, still.height);
-			poster.src = video.poster;
+			poster.src = video.poster || video.dataset.poster || "";
 		}
 		transition = morph(false);
 		transition.onfinish = () => {
@@ -135,6 +152,7 @@ export function mountExperiments(gallery: HTMLElement) {
 							return;
 						}
 						status.textContent = "";
+						frame.inert = false;
 						dialog.classList.add("ready");
 					}),
 				);
@@ -142,6 +160,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			timeout = window.setTimeout(() => {
 				status.textContent = "Still loading…";
 			}, 8000);
+			frame.inert = true;
 			stage.append(frame);
 		};
 	};
@@ -191,7 +210,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			}
 		} else if (image) {
 			const photo = new Image();
-			photo.src = image.currentSrc || image.src;
+			photo.src = image.src;
 			photo.alt = image.alt;
 			media = photo;
 			ratio = image.naturalWidth / image.naturalHeight || ratio;
@@ -221,11 +240,15 @@ export function mountExperiments(gallery: HTMLElement) {
 	return () => {
 		document.removeEventListener("click", zoom);
 		observer.disconnect();
+		posters.disconnect();
 		motion.removeEventListener("change", playback);
 		document.removeEventListener("visibilitychange", playback);
 		clearTimeout(timeout);
 		transition?.cancel();
 		dialog.close();
+		if (source.isConnected) {
+			source.focus({ preventScroll: true });
+		}
 		stage.querySelector("iframe")?.remove();
 	};
 }

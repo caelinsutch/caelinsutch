@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dust Off!</title>
+<meta name="description" content="Blow dust off a pixel-art cartridge using your microphone and race the clock in Dust Off!">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#79d6fa;color:#142449;font:bold 16px 'Courier New',monospace;user-select:none}canvas{image-rendering:pixelated}#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}header,main{position:relative;display:flex;align-items:center}header{position:absolute;top:22px;left:3%;right:3%;gap:12px;z-index:1}strong{margin-right:auto;font:900 20px Arial;letter-spacing:-.8px}button{cursor:pointer;background:#fffcef;border:3px solid;border-radius:7px;color:inherit;box-shadow:0 4px #142449,inset 0 -4px #0002;font:inherit;display:flex;justify-content:center;align-items:center;height:44px;min-width:44px;touch-action:none}button:hover{filter:brightness(1.06)}button:active{transform:translateY(3px);box-shadow:0 1px #142449}button:focus-visible{outline:4px solid #ee524b}svg{width:23px;height:23px;fill:currentColor}main{min-height:100svh;flex-direction:column;justify-content:center;padding:32px 0;gap:clamp(12px,2vh,24px)}#title{width:min(84vw,50vh,465px)}p{margin:0;text-align:center;letter-spacing:-.5px;padding:0 12px;text-wrap:balance}#cart{width:min(82vw,47vh,440px);}section{width:min(78vw,320px);display:grid;grid-template-columns:auto 1fr 46px;gap:12px;align-items:center}meter{display:none}#bar{background:#192c51;padding:4px;display:flex;gap:3px;border-radius:4px;height:23px;box-shadow:0 2px #fff8}i{flex:1;background:#ffca40;box-shadow:inset 0 3px #ffe986,inset 0 -3px #eb8a25}#mic{background:#ffce41;box-shadow:0 5px #142449,inset 0 -5px #ec9123,inset 0 4px #ffe987;height:56px;width:244px;font-size:19px;gap:12px}small{font-size:14px;text-shadow:0 1px #fff9;background:#d8f7ffdb;padding:6px 10px;border-radius:5px;text-align:center}kbd{font:inherit;border:2px solid;border-radius:4px;padding:0 5px;background:white} @media(max-width:850px),(max-height:680px){main{padding-top:82px}header{top:14px}strong{font-size:17px}#cart{width:min(82vw,40vh)}#title{width:min(78vw,43vh)}} 
+*{box-sizing:border-box}body{margin:0;background:#79d6fa;color:#142449;font:bold 16px 'Courier New',monospace;user-select:none}canvas{image-rendering:pixelated}#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}header,main{position:relative;display:flex;align-items:center}header{position:absolute;top:22px;left:3%;right:3%;gap:12px;z-index:1}strong{margin-right:auto;font:900 20px Arial;letter-spacing:-.8px}button{cursor:pointer;background:#fffcef;border:3px solid;border-radius:7px;color:inherit;box-shadow:0 4px #142449,inset 0 -4px #0002;font:inherit;display:flex;justify-content:center;align-items:center;height:44px;min-width:44px;touch-action:none}button:hover{filter:brightness(1.06)}button:active{transform:translateY(3px);box-shadow:0 1px #142449}:focus-visible{outline:3px solid #142449;outline-offset:3px;box-shadow:0 0 0 4px white}svg{width:23px;height:23px;fill:currentColor}main{min-height:100svh;flex-direction:column;justify-content:center;padding:32px 0;gap:clamp(12px,2vh,24px)}#title{width:min(84vw,50vh,465px)}p{margin:0;text-align:center;letter-spacing:-.5px;padding:0 12px;text-wrap:balance}#cart{width:min(82vw,47vh,440px);}section{width:min(78vw,320px);display:grid;grid-template-columns:auto 1fr 46px;gap:12px;align-items:center}meter{display:none}#bar{background:#192c51;padding:4px;display:flex;gap:3px;border-radius:4px;height:23px;box-shadow:0 2px #fff8}i{flex:1;background:#ffca40;box-shadow:inset 0 3px #ffe986,inset 0 -3px #eb8a25}#mic{background:#ffce41;box-shadow:0 5px #142449,inset 0 -5px #ec9123,inset 0 4px #ffe987;height:56px;width:244px;font-size:19px;gap:12px}small{font-size:14px;text-shadow:0 1px #fff9;background:#d8f7ffdb;padding:6px 10px;border-radius:5px;text-align:center}kbd{font:inherit;border:2px solid;border-radius:4px;padding:0 5px;background:white} @media(max-width:850px),(max-height:680px){main{padding-top:82px}header{top:14px}strong{font-size:17px}#cart{width:min(82vw,40vh)}#title{width:min(78vw,43vh)}} 
 
 #scores{margin-right:auto;gap:8px;padding:0 14px}
 #stage{position:relative;line-height:0}
@@ -40,17 +41,17 @@ form button,button[aria-pressed=true],#close{background:#ffce41}
 @media(prefers-reduced-motion:reduce){#cue.pop{animation:none}}
 #download{display:block;color:inherit;margin-top:14px;font-size:14px}
 </style>
-<canvas id="sky"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header><button id="scores"><svg viewBox="0 0 24 24"><path d="M5 2h14v2h4v7h-3v2h-3v2h-3v4h4v3H6v-3h4v-4H7v-2H4v-2H1V4h4Zm0 4H3v3h2v2h2V9H5Zm14 0v3h-2v2h2V9h2V6Z"/></svg>Leaderboard</button>
 <button id="sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2Z"/><path id="waves" stroke="currentColor" stroke-width="2.5" fill="none" d="M16 8q4 4 0 8M19 4q8 8 0 16"/></svg></button>
 <button id="reset" aria-label="Reset dust"><svg viewBox="0 0 24 24"><path d="M6 5A9 9 0 1 1 3 14h3a6 6 0 1 0 2-7l3 3H2V1Z"/></svg></button></header>
-<main><canvas id="title" width="86" height="13" role="img" aria-label="Dust Off!"></canvas>
+<main><h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Dust Off!</h1><canvas aria-hidden="true" id="title" width="86" height="13" role="img" aria-label="Dust Off!"></canvas>
 <p id="hint" aria-live="polite">Blow into your mic to clear the dust.</p>
 <div id="stage"><canvas id="cart" width="132" height="115" aria-label="Dusty Sky Dash cartridge."></canvas><div id="cue"></div><div id="count"></div><div id="slot"><div id="led"></div><span id="boot">POWER</span></div></div>
 <section>Dust<div id="bar"></div><output id="left"></output></section>
 <button id="mic"><svg viewBox="0 0 24 24"><path d="M9 2h6v12H9ZM5 10h2v5h2v2h6v-2h2v-5h2v6h-2v2h-4v2h3v2H8v-2h3v-2H7v-2H5Z"/></svg><span id="label">Enable mic</span></button>
 <button id="tip">♫ Play lobby music</button></main>
-<canvas id="fx"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <dialog id="board" aria-labelledby="heading">
 <h2 id="heading">Leaderboard</h2>
 <div id="result"></div>

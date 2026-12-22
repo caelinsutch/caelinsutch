@@ -5,6 +5,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 	const map = new Image();
 	if (!gl) {
 		if (!mural) {
+			map.alt = "Carved marble relief";
 			map.src = "/experiments/relief.png";
 			canvas.replaceWith(map);
 			map.style.cssText = "display:block;margin:auto;width:100%;height:100%;object-fit:contain";
@@ -159,6 +160,39 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			target = 0;
 			schedule();
 		};
+		if (!mural) {
+			canvas.tabIndex = 0;
+			canvas.setAttribute(
+				"aria-label",
+				"Marble relief. Use arrow keys or move the pointer to light the gilded edges. Press Home to reset.",
+			);
+			canvas.onkeydown = (event) => {
+				switch (event.key) {
+					case "ArrowLeft":
+						tx = Math.max(-0.5, tx - 0.1);
+						break;
+					case "ArrowRight":
+						tx = Math.min(0.5, tx + 0.1);
+						break;
+					case "ArrowUp":
+						ty = Math.max(-1, ty - 0.1);
+						break;
+					case "ArrowDown":
+						ty = Math.min(1, ty + 0.1);
+						break;
+					case "Home":
+						tx = 0;
+						ty = 0;
+						break;
+					default:
+						return;
+				}
+				event.preventDefault();
+				target = 1;
+				schedule();
+			};
+			canvas.onblur = leave;
+		}
 		canvas.onpointerdown = canvas.onpointermove = move;
 		canvas.onpointerleave = canvas.onpointercancel = leave;
 		canvas.onpointerup = (event) => {

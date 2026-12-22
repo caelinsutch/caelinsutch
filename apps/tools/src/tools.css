@@ -158,3 +158,18 @@ h2 {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+.skip {
+	position: fixed;
+	z-index: 99;
+	top: var(--spacing-3);
+	left: var(--spacing-3);
+	padding: var(--spacing-3) var(--spacing-4);
+	background: var(--background-primary);
+	color: var(--text-primary);
+}
+.skip:not(:focus) {
+	transform: translateY(-200%);
+}
+:focus-visible {
+	scroll-margin-block: var(--spacing-6);
+}

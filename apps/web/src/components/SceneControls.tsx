@@ -44,6 +44,7 @@ export function SceneControls({ leaves }: { leaves: boolean }) {
 					variant="secondary"
 					frosted
 					id="cycle"
+					aria-label="Automatic cycle"
 					title="Automatic cycle"
 				>
 					<Cycle ssr />
@@ -54,18 +55,27 @@ export function SceneControls({ leaves }: { leaves: boolean }) {
 					variant="secondary"
 					frosted
 					id="capture"
+					aria-label="Save screenshot"
 					title="Save screenshot"
 				>
 					<Camera ssr />
 				</Button>
-				<Button iconOnly size="compact" variant="secondary" frosted id="full" title="Full screen">
+				<Button
+					iconOnly
+					size="compact"
+					variant="secondary"
+					frosted
+					id="full"
+					aria-label="Full screen"
+					title="Full screen"
+				>
 					<Fullscreen ssr />
 				</Button>
 			</header>
 			<aside>
 				<nav aria-label="Weather">
 					{weather.map(({ title, Icon }) => (
-						<Button key={title} title={title} size="compact" variant="tertiary">
+						<Button key={title} title={title} aria-label={title} size="compact" variant="tertiary">
 							<Icon ssr />
 							<span>{title}</span>
 						</Button>

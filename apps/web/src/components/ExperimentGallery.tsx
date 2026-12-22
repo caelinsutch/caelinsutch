@@ -40,7 +40,7 @@ export function ExperimentGallery() {
 								loop
 								preload="none"
 								aria-hidden="true"
-								poster={`/experiments/${slug}.jpg`}
+								data-poster={`/experiments/${slug}.jpg`}
 								src={`/experiments/${slug}.mp4`}
 							/>
 						)}

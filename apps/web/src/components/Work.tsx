@@ -2,6 +2,9 @@ import type { ImageMetadata } from "astro";
 import { Button, OverlayCloseButton } from "@caelinsutch/ui";
 import { ArrowUpRight } from "@caelinsutch/ui/icons";
 import mobile from "../assets/work/america-gov.webp";
+import small from "../assets/work/america-640.avif";
+import medium from "../assets/work/america-780.avif";
+import large from "../assets/work/america-1600.avif";
 import rx from "../assets/work/trumprx.webp";
 import tablet from "../assets/work/tablet.webp";
 import tech from "../assets/work/tech-force.webp";
@@ -133,12 +136,26 @@ const projects: Array<Project> = [
 export function Work() {
 	return (
 		<section className="work" aria-labelledby="work-title">
-			<h2 id="work-title">Latest work</h2>
-			{projects.map(({ id, name, media }) => (
+			<h2 id="work-title" tabIndex={-1}>
+				Latest work
+			</h2>
+			{projects.map(({ id, name, media, description, url, linkLabel }) => (
 				<article key={id} id={id} className="project" aria-labelledby={id + "-title"}>
 					<h3 id={id + "-title"} className="sr-only">
 						{name}
 					</h3>
+					<p className="sr-only" id={id + "-description"}>
+						{description}
+					</p>
+					<a
+						className="project-link"
+						href={url}
+						target="_blank"
+						rel="noreferrer"
+						aria-describedby={id + "-description"}
+					>
+						{linkLabel ?? "Explore"} {name} <ArrowUpRight ssr size={16} />
+					</a>
 					{media.map(({ image, alt, wide, clip, cutouts }) => (
 						<figure
 							key={alt}
@@ -173,6 +190,17 @@ export function Work() {
 									alt={alt}
 									width={image.width}
 									height={image.height}
+									srcSet={
+										image === mobile
+											? [small, medium, large]
+													.map((asset) => asset.src + " " + asset.width + "w")
+													.join(", ")
+											: undefined
+									}
+									sizes={
+										image === mobile ? "(max-width: 767px) 90vw, min(1180px, 94vw)" : undefined
+									}
+									fetchPriority={image === mobile ? "high" : "auto"}
 									loading={image === mobile ? "eager" : "lazy"}
 									decoding="async"
 								/>

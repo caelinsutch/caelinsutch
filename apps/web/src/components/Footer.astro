@@ -11,15 +11,25 @@
 <script>
 	const canvas = document.querySelector<HTMLCanvasElement>("#contact canvas");
 	const start = document.querySelector("#relief-start");
-	if (canvas && start && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+	if (canvas && start) {
+		// Sticky positioning can leave the focused email behind the sheet.
+		document.querySelector(".email")?.addEventListener("focus", () => {
+			if (start.getBoundingClientRect().top > innerHeight * 0.15) {
+				window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+			}
+		});
 		const observer = new IntersectionObserver(
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) {
 					observer.disconnect();
+					canvas.parentElement?.classList.add("revealed");
+					if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+						return;
+					}
 					import("../experiments/relief").then(({ mountRelief }) => mountRelief(canvas, start));
 				}
 			},
-			{ rootMargin: "400px" },
+			{ rootMargin: "800px" },
 		);
 		observer.observe(start);
 	}

@@ -62,7 +62,11 @@ footer {
 	height: 90dvh;
 	min-height: 340px;
 	color: var(--text-on-brand);
-	background: var(--marble-face) url("/sunrise.webp") center / auto 100% repeat-x;
+	background: var(--marble-face) center / auto 100% repeat-x;
+}
+footer.revealed,
+footer:focus-within {
+	background-image: url("/sunrise.webp");
 }
 footer canvas {
 	position: absolute;
@@ -211,4 +215,19 @@ time {
 .prose a:hover,
 .back:hover {
 	color: var(--text-link-hover);
+}
+.skip {
+	position: fixed;
+	z-index: 99;
+	top: var(--spacing-3);
+	left: var(--spacing-3);
+	padding: var(--spacing-3) var(--spacing-4);
+	background: var(--background-primary);
+	color: var(--text-primary);
+}
+.skip:not(:focus) {
+	transform: translateY(-200%);
+}
+:focus-visible {
+	scroll-margin-block: var(--spacing-6);
 }
