@@ -1,0 +1,43 @@
+{
+  "name": "paper-browser",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "film": "node film.mjs",
+    "test": "node --experimental-strip-types --test bounce.test.mjs tear.test.mjs && node check.mjs",
+    "preview": "vite preview",
+    "test:sites": "node site.test.mjs",
+    "test:trackpad": "node trackpad.test.mjs",
+    "test:hybrid": "node hybrid.test.mjs",
+    "test:failure": "node failure.test.mjs",
+    "deploy": "npm run build && npm run deploy:publish",
+    "deploy:check": "npm run build && npm run deploy:publish -- --dry-run",
+    "predev": "sh ../packages/ui/restore-fonts.sh",
+    "prebuild": "sh ../packages/ui/restore-fonts.sh",
+    "deploy:publish": "wrangler deploy"
+  },
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/puppeteer": "^3.0.0",
+    "ipaddr.js": "^2.5.0",
+    "three": "^0.188.0",
+    "undici": "^7.30.5",
+    "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "playwright": "^1.58.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.2"
+  },
+  "private": true,
+  "autoDeploy": {
+    "paths": [
+      "packages/ui/src/theme.css",
+      "packages/ui/restore-fonts.sh",
+      "packages/ui/fonts.sha256"
+    ]
+  }
+}

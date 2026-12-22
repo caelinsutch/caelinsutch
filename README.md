@@ -61,3 +61,26 @@ The build generates `apps/dust-off/public/generated/dust-off.html` with the Quer
 client embedded. Only games with `allowDownloads` enabled accept the literal
 `Origin: null` on the public scores API. Other opaque origins can send that header
 too. It does not authenticate a file or player. Keep this API credential-free.
+
+## Cloudflare deployments
+
+[Ox](.github/workflows/ox.yml) builds changed, opted-in packages and publishes from the current tip of `main` after checks pass. It uses the existing GitHub **Production** environment for both caelinsutch.com and Paper Browser. The account ID is the environment variable `CLOUDFLARE_ACCOUNT_ID` and the token is the environment secret `CLOUDFLARE_API_TOKEN`. Local Wrangler login credentials stay on your machine.
+
+To redeploy a single package, run Ox manually on main with `directory` set to `paper-browser` or `apps/web`. Leave it empty to deploy all opted-in packages. Branch and pull request builds run without publishing.
+
+To add a Worker, give it a unique name in its own `wrangler.jsonc`, install Wrangler in the package, and add these entries alongside its existing build script. This example uses npm. Standalone npm packages need a local package-lock.json. Bun workspaces use the root frozen lockfile and `bun run` in their scripts.
+
+```json
+{
+	"autoDeploy": true,
+	"scripts": {
+		"deploy:publish": "wrangler deploy",
+		"deploy:check": "npm run build && npm run deploy:publish -- --dry-run",
+		"deploy": "npm run build && npm run deploy:publish"
+	}
+}
+```
+
+CI runs `deploy:check` when present or `build` otherwise, then runs `deploy:publish` with the Production credentials. Only the package defines the actual publish command. For shared dependencies use `"autoDeploy": { "paths": ["packages/ui/"] }`. Paths are relative to the repo root. A trailing slash matches a whole directory. Packages without an opt-in remain manual.
+
+Run `node tools/deploy-matrix.mjs` to list targets. Set `BASE_SHA` to compare a committed revision to HEAD or `TARGET_PACKAGE` to select one directory.
