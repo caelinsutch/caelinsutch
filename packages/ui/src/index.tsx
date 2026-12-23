@@ -52,7 +52,7 @@ const styles = stylex.create({
 	md: { height: "var(--button-md)", paddingInline: 20 },
 	sm: { height: "var(--button-sm)", paddingInline: 12 },
 	compact: { height: "var(--button-compact)", paddingInline: 16 },
-	iconOnly: { aspectRatio: "1", paddingInline: 0 },
+	iconOnly: { aspectRatio: "1", paddingInline: 0, fontWeight: "inherit" },
 	glass: {
 		backgroundColor: { default: "var(--glass-background)", ":hover": "var(--glass-emphasis)" },
 		backdropFilter: "var(--glass-filter)",

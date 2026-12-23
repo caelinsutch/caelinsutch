@@ -1,4 +1,6 @@
 ---
+import bodyFont from "@caelinsutch/ui/fonts/body?url";
+import displayFont from "@caelinsutch/ui/fonts/display?url";
 import { profile } from "../profile";
 import { WritingArchive } from "../components/WritingArchive";
 import { Work, WorkDock, coverSources, coverSizes } from "../components/Work";
@@ -22,6 +24,8 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	title={profile.name + " — Engineer and Product Designer"}
 	description={`${profile.name} builds software at the ${profile.organization} ${profile.location} Explore his work on America.gov, interactive experiments and essays on design and AI.`}
 >
+	<link slot="head" rel="preload" as="font" type="font/woff2" href={bodyFont} crossorigin />
+	<link slot="head" rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
 	<link
 		slot="head"
 		rel="preload"

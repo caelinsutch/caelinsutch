@@ -21,6 +21,21 @@ for (const scene of ["finger-people", "leaves", "microclimate"]) {
 
 // These affordances must survive a blocked or unsupported JavaScript bundle.
 const home = read("index.html");
+// Duplicate font URLs cost a second download. Only preload the faces in the intro.
+const fonts = Array.from(
+	home.matchAll(/<link [^>]*as="font"[^>]*href="([^"]+)"/g),
+	(match) => match[1],
+);
+if (new Set(fonts).size !== 2 || fonts.some((url) => !home.includes(`url(${url})`))) {
+	throw new Error("Homepage font preloads must match both inline font faces");
+}
+for (const [, src] of home.matchAll(/<script type="module" src="([^"]+)"/g)) {
+	for (const [, file] of read(src).matchAll(/from["']\.\/([^"']+\.js)["']/g)) {
+		if (!home.includes(`rel="modulepreload" href="/_astro/${file}"`)) {
+			throw new Error("Missing preload for " + file);
+		}
+	}
+}
 if (!/<details\b[^>]*class="archive"[^>]*>\s*<summary>/.test(home)) {
 	throw new Error("The writing archive needs a native disclosure before hydration");
 }
