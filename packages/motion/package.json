@@ -1,0 +1,16 @@
+{
+	"name": "@caelinsutch/motion",
+	"private": true,
+	"type": "module",
+	"exports": "./index.ts",
+	"scripts": {
+		"test": "tsc --noEmit && node --test motion.test.mjs",
+		"lint": "oxlint -c ../../oxlint.config.ts .",
+		"render": "sh ../ui/restore-fonts.sh && node render.mjs"
+	},
+	"devDependencies": {
+		"@iconify-json/streamline-flex": "catalog:ui",
+		"@napi-rs/canvas": "1.2.1",
+		"typescript": "catalog:tooling"
+	}
+}
