@@ -3,6 +3,12 @@ import { scenes } from "./scenes";
 export const experiments = [
 	...scenes,
 	{
+		slug: "agency-seals",
+		title: "Agency Seals",
+		description: "Explore and download seals from 167 U.S. federal agencies.",
+		href: "https://agency-seals.caelinsutch.com/",
+	},
+	{
 		slug: "design-system",
 		title: "Caelin Design System",
 		description:

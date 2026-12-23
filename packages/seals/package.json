@@ -1,0 +1,25 @@
+{
+	"name": "@agency-seals/seals",
+	"version": "1.0.0",
+	"private": true,
+	"description": "The seal assets, their manifest, and a typed list of both.",
+	"files": [
+		"src",
+		"assets",
+		"manifest.json"
+	],
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./manifest.json": "./manifest.json",
+		"./assets/*": "./assets/*"
+	},
+	"scripts": {
+		"type-check": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@agency-seals/typescript-config": "workspace:*",
+		"@types/bun": "1.3.14",
+		"typescript": "5.9.3"
+	}
+}

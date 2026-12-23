@@ -1,0 +1,4 @@
+{
+	"extends": "@agency-seals/typescript-config/bun.json",
+	"include": ["src/**/*.ts"]
+}

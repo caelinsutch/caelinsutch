@@ -1,0 +1,34 @@
+{
+	"name": "@agency-seals/grid",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Infinite pannable WebGL grid of the seals.",
+	"type": "module",
+	"scripts": {
+		"build": "bun src/build.ts",
+		"motion": "node motion.mjs",
+		"deploy": "bun src/build.ts && wrangler deploy",
+		"dev": "bun src/serve.ts",
+		"preview": "bun src/build.ts && wrangler dev",
+		"type-check": "tsc --noEmit",
+		"deploy:publish": "wrangler deploy"
+	},
+	"dependencies": {
+		"@agency-seals/seals": "workspace:*"
+	},
+	"devDependencies": {
+		"@agency-seals/typescript-config": "workspace:*",
+		"@caelinsutch/reel": "workspace:*",
+		"@napi-rs/canvas": "^1.2.1",
+		"@types/bun": "1.3.14",
+		"sharp": "0.35.6",
+		"typescript": "5.9.3",
+		"wrangler": "catalog:tooling"
+	},
+	"autoDeploy": {
+		"url": "https://agency-seals.caelinsutch.com",
+		"paths": [
+			"packages/seals/"
+		]
+	}
+}

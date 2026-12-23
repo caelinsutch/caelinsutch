@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Federal Agency Seals</title>
+		<meta
+			name="description"
+			content="Explore, download and suggest corrections to an unofficial collection of U.S. federal agency seals."
+		/>
+		<style>
+			:root {
+				--bg: oklch(0.995 0.002 260);
+				--ink: oklch(0.24 0.02 260);
+				--ink-dim: oklch(0.52 0.02 260);
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+			}
+
+			body {
+				background: var(--bg);
+				color: var(--ink);
+				font-family:
+					ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				font-size: 14px;
+				line-height: 1.45;
+				overflow: hidden;
+				-webkit-font-smoothing: antialiased;
+				text-rendering: optimizeLegibility;
+			}
+
+			#stage {
+				position: fixed;
+				inset: 0;
+				display: block;
+				width: 100%;
+				height: 100%;
+				touch-action: none;
+				cursor: grab;
+			}
+
+			#stage.dragging {
+				cursor: grabbing;
+			}
+
+			#stage.focused {
+				cursor: zoom-out;
+			}
+
+			/* A faint edge keeps the eye in the middle of the field. */
+			.vignette {
+				position: fixed;
+				inset: 0;
+				pointer-events: none;
+				background: radial-gradient(
+					120% 90% at 50% 45%,
+					transparent 45%,
+					oklch(0.62 0.02 260 / 0.16) 100%
+				);
+			}
+
+			/*
+       * The open mark, drawn from its own file.
+       *
+       * The field draws from a 448 px atlas tile, which is plenty at field size but
+       * soft when one mark fills the screen. Once the transition lands, this image
+       * takes over at the exact same geometry: a vector then renders at display
+       * resolution instead of being blown up from a tile.
+       */
+			#hero {
+				position: fixed;
+				z-index: 2;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 140ms linear;
+			}
+
+			#hero[hidden] {
+				display: none;
+			}
+
+			#hero[data-shown="true"] {
+				opacity: 1;
+			}
+
+			/*
+       * The only text on the page, and only while a mark is open. A mark with no
+       * name is a picture; with one it is a record.
+       */
+			#caption {
+				position: fixed;
+				/* The popover anchors to this box, so it can float above without moving it. */
+				bottom: max(28px, env(safe-area-inset-bottom));
+				left: 50%;
+				z-index: 3;
+				display: grid;
+				gap: 2px;
+				width: min(38rem, calc(100vw - 48px));
+				translate: -50% 8px;
+				opacity: 0;
+				text-align: center;
+				pointer-events: none;
+				transition:
+					opacity 260ms cubic-bezier(0.32, 0.72, 0, 1),
+					translate 260ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			#caption[data-open="true"] {
+				translate: -50% 0;
+				opacity: 1;
+				pointer-events: auto;
+			}
+
+			#caption-name {
+				font-weight: 500;
+				text-wrap: balance;
+			}
+
+			#browse {
+				position: fixed;
+				bottom: max(24px, env(safe-area-inset-bottom));
+				left: 50%;
+				translate: -50% 0;
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				white-space: nowrap;
+				box-shadow: 0 2px 12px #0001;
+			}
+
+			#browse button {
+				background: none;
+				border: none;
+				border-right: 1px solid #0002;
+				padding: 5px 16px 5px 0;
+				font: inherit;
+				color: inherit;
+				cursor: pointer;
+			}
+
+			#browse a {
+				color: inherit;
+				text-underline-offset: 3px;
+			}
+
+			#caption[data-open="true"] ~ #browse,
+			body:has(#palette:not([hidden])) #browse {
+				display: none;
+			}
+
+			#caption-meta {
+				color: var(--ink-dim);
+			}
+
+			#caption-meta a {
+				color: inherit;
+				text-decoration-color: oklch(0.52 0.02 260 / 0.4);
+				text-underline-offset: 2px;
+			}
+
+			#caption-meta a:hover {
+				color: var(--ink);
+			}
+
+			#caption-actions {
+				display: flex;
+				order: 3;
+				gap: 8px;
+				align-items: center;
+				justify-content: center;
+				margin-top: 10px;
+				color: var(--ink-dim);
+			}
+
+			/*
+       * Buttons are pills with a hairline edge over a light material. Feedback lives
+       * on the press, not the release: the scale fires on :active so the control
+       * answers the finger straight away.
+       */
+			.pill {
+				padding: 7px 15px;
+				border: 1px solid oklch(0.24 0.02 260 / 0.14);
+				border-radius: 999px;
+				background: oklch(1 0 0 / 0.72);
+				color: var(--ink);
+				font: inherit;
+				cursor: pointer;
+				backdrop-filter: blur(12px) saturate(180%);
+				-webkit-backdrop-filter: blur(12px) saturate(180%);
+				transition:
+					background 180ms cubic-bezier(0.32, 0.72, 0, 1),
+					border-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
+					scale 120ms cubic-bezier(0.32, 0.72, 0, 1),
+					opacity 180ms ease;
+			}
+
+			.pill:hover:not(:disabled) {
+				border-color: oklch(0.24 0.02 260 / 0.26);
+				background: oklch(1 0 0 / 0.94);
+			}
+
+			.pill:active:not(:disabled) {
+				scale: 0.97;
+			}
+
+			.pill:disabled {
+				opacity: 0.36;
+				cursor: default;
+			}
+
+			.pill:focus-visible {
+				outline: 2px solid oklch(0.56 0.17 250);
+				outline-offset: 3px;
+			}
+
+			.pill-primary {
+				border-color: transparent;
+				background: oklch(0.56 0.17 250);
+				color: oklch(1 0 0);
+			}
+
+			.pill-primary:hover:not(:disabled) {
+				border-color: transparent;
+				background: oklch(0.52 0.17 250);
+			}
+
+			/*
+       * The popover is a material, so it materialises: blur and scale animate together
+       * from the trigger rather than fading in flat. It grows from the bottom, which is
+       * where the button that opened it sits.
+       */
+			#image-menu {
+				position: absolute;
+				bottom: calc(100% + 12px);
+				left: 50%;
+				display: grid;
+				gap: 10px;
+				width: max-content;
+				translate: -50% 0;
+				padding: 12px;
+				border: 1px solid oklch(1 0 0 / 0.6);
+				border-radius: 18px;
+				background: oklch(1 0 0 / 0.72);
+				box-shadow:
+					0 1px 1px oklch(0.24 0.02 260 / 0.05),
+					0 16px 40px oklch(0.24 0.02 260 / 0.14);
+				opacity: 0;
+				scale: 0.94;
+				transform-origin: bottom center;
+				backdrop-filter: blur(24px) saturate(180%);
+				-webkit-backdrop-filter: blur(24px) saturate(180%);
+				/*
+         * Opacity and scale only. Transitioning `filter` here as well looked right for
+         * about a third of the way and then stopped: Chrome stalls a filter transition
+         * on a surface that also carries a backdrop-filter. The real blur is the
+         * material behind it, which does not need to animate.
+         */
+				transition:
+					opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
+					scale 300ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			#image-menu[hidden] {
+				display: none;
+			}
+
+			#image-menu[data-shown="true"] {
+				opacity: 1;
+				scale: 1;
+			}
+
+			.menu-row {
+				display: flex;
+				gap: 14px;
+				align-items: center;
+				justify-content: space-between;
+			}
+
+			.menu-label {
+				color: var(--ink-dim);
+				/* Small text takes a touch of positive tracking to stay legible. */
+			}
+
+			/* A segmented control: one track, and the selection is a raised chip inside it. */
+			.segments {
+				display: flex;
+				gap: 2px;
+				padding: 2px;
+				border-radius: 999px;
+				background: oklch(0.24 0.02 260 / 0.07);
+			}
+
+			.segments button {
+				min-width: 3.4rem;
+				padding: 5px 12px;
+				border: none;
+				border-radius: 999px;
+				background: none;
+				color: var(--ink-dim);
+				font: inherit;
+				cursor: pointer;
+				transition:
+					background 200ms cubic-bezier(0.32, 0.72, 0, 1),
+					color 200ms ease,
+					box-shadow 200ms ease,
+					scale 120ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			.segments button:hover:not(:disabled):not([aria-pressed="true"]) {
+				color: var(--ink);
+			}
+
+			.segments button:active:not(:disabled) {
+				scale: 0.96;
+			}
+
+			.segments button[aria-pressed="true"] {
+				background: oklch(1 0 0);
+				color: var(--ink);
+				box-shadow:
+					0 1px 1px oklch(0.24 0.02 260 / 0.08),
+					0 2px 6px oklch(0.24 0.02 260 / 0.06);
+			}
+
+			.segments button:disabled {
+				opacity: 0.34;
+				cursor: default;
+			}
+
+			.segments button:focus-visible {
+				outline: 2px solid oklch(0.56 0.17 250);
+				outline-offset: 2px;
+			}
+
+			#image-confirm {
+				width: 100%;
+			}
+
+			/*
+       * Save feedback. It was a word next to the buttons, which is easy to miss and
+       * pushed the row around as the text changed length. A toast is the right shape
+       * for something that happened rather than something you can do.
+       */
+			#toast {
+				position: fixed;
+				top: max(20px, env(safe-area-inset-top));
+				left: 50%;
+				z-index: 6;
+				padding: 9px 16px;
+				border: 1px solid oklch(1 0 0 / 0.7);
+				border-radius: 999px;
+				background: oklch(1 0 0 / 0.9);
+				box-shadow:
+					0 1px 1px oklch(0.24 0.02 260 / 0.05),
+					0 12px 32px oklch(0.24 0.02 260 / 0.14);
+				color: var(--ink);
+				opacity: 0;
+				pointer-events: none;
+				translate: -50% -8px;
+				backdrop-filter: blur(20px) saturate(180%);
+				-webkit-backdrop-filter: blur(20px) saturate(180%);
+				transition:
+					opacity 240ms cubic-bezier(0.32, 0.72, 0, 1),
+					translate 240ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			#toast[data-shown="true"] {
+				opacity: 1;
+				translate: -50% 0;
+			}
+
+			#toast[data-tone="error"] {
+				border-color: oklch(0.55 0.19 25 / 0.35);
+				color: oklch(0.45 0.19 25);
+			}
+
+			/* A frostier surface and a defined edge when the viewer asks for either. */
+			@media (prefers-reduced-transparency: reduce) {
+				.pill,
+				#image-menu {
+					background: oklch(1 0 0);
+					backdrop-filter: none;
+					-webkit-backdrop-filter: none;
+				}
+
+				.pill-primary {
+					background: oklch(0.56 0.17 250);
+				}
+			}
+
+			@media (prefers-contrast: more) {
+				.pill,
+				#image-menu {
+					border-color: oklch(0.24 0.02 260 / 0.6);
+					background: oklch(1 0 0);
+				}
+			}
+
+			/*
+       * The command bar. A dimming scrim pushes the field back, and the sheet is a
+       * light material over it: the modal task gets the focus, and the field stays
+       * visible enough to keep your place.
+       */
+			#palette {
+				position: fixed;
+				inset: 0;
+				z-index: 5;
+				display: grid;
+				/* start, not stretch: the sheet is only as tall as its rows. */
+				align-items: start;
+				justify-items: center;
+				padding: max(12vh, 64px) 20px 20px;
+				background: rgb(15 23 38 / 8%);
+				opacity: 0;
+				transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			#palette[hidden] {
+				display: none;
+			}
+
+			#palette[data-shown="true"] {
+				opacity: 1;
+			}
+
+			#palette-sheet {
+				display: grid;
+				grid-template-rows: auto minmax(0, 1fr);
+				gap: 0;
+				width: min(34rem, 100%);
+				max-height: min(60vh, 32rem);
+				overflow: hidden;
+				border: 1px solid oklch(1 0 0 / 0.8);
+				border-radius: 20px;
+				background: rgb(255 255 255 / 56%);
+				box-shadow:
+					inset 0 1px 1px white,
+					inset 0 -1px 2px #fff8,
+					0 0 0 1px #13172212,
+					0 12px 48px #14192226;
+				scale: 0.97;
+				backdrop-filter: blur(24px) saturate(160%);
+				-webkit-backdrop-filter: blur(24px) saturate(160%);
+				transition: scale 220ms cubic-bezier(0.32, 0.72, 0, 1);
+			}
+
+			#palette[data-shown="true"] #palette-sheet {
+				scale: 1;
+			}
+
+			@media (pointer: coarse) {
+				#palette-input[type="search"] {
+					font-size: 16px;
+				}
+			}
+
+			#palette-input {
+				width: 100%;
+				padding: 16px 18px;
+				border: none;
+				border-bottom: 1px solid oklch(0.24 0.02 260 / 0.08);
+				background: none;
+				color: var(--ink);
+				font: inherit;
+			}
+
+			#palette-input::placeholder {
+				color: var(--ink-dim);
+			}
+
+			#palette-input:focus {
+				outline: none;
+			}
+
+			#palette-input::-webkit-search-cancel-button {
+				display: none;
+			}
+
+			#palette-list {
+				margin: 0;
+				padding: 6px;
+				overflow-y: auto;
+				list-style: none;
+				overscroll-behavior: contain;
+			}
+
+			#palette-list li {
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				padding: 8px 12px;
+				border-radius: 10px;
+				cursor: pointer;
+			}
+
+			#palette-list li[aria-selected="true"] {
+				background: rgb(255 255 255 / 66%);
+				box-shadow:
+					inset 0 0 0 1px #fff7,
+					0 1px 4px #00000009;
+			}
+
+			#palette-list img {
+				flex: none;
+				object-fit: contain;
+			}
+
+			.row-name {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			#palette-empty {
+				padding: 14px 12px;
+				color: var(--ink-dim);
+			}
+
+			@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+				#palette-sheet {
+					background: white;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				#palette,
+				#palette-sheet {
+					transition: opacity 140ms ease;
+					scale: 1;
+				}
+			}
+
+			@media (prefers-reduced-transparency: reduce) {
+				#palette-sheet {
+					background: oklch(1 0 0);
+					backdrop-filter: none;
+					-webkit-backdrop-filter: none;
+				}
+			}
+
+			#fallback {
+				position: fixed;
+				inset: 0;
+				z-index: 4;
+				display: grid;
+				place-content: center;
+				padding: 24px;
+				text-align: center;
+			}
+
+			#fallback[hidden] {
+				display: none;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				#caption {
+					transition: none;
+				}
+
+				#toast {
+					translate: -50% 0;
+					transition: opacity 140ms ease;
+				}
+
+				#image-menu {
+					scale: 1;
+					transition: opacity 180ms ease;
+				}
+
+				.pill:active:not(:disabled),
+				.segments button:active:not(:disabled) {
+					scale: 1;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<canvas id="stage" aria-label="A field of federal agency seals"></canvas>
+		<div class="vignette"></div>
+
+		<img id="hero" alt="" hidden />
+
+		<figcaption inert id="caption" data-open="false">
+			<div id="caption-name"></div>
+			<div id="caption-meta"></div>
+			<div id="image-menu" role="group" aria-label="Image options" hidden>
+				<div class="menu-row">
+					<span class="menu-label">Format</span>
+					<div class="segments" id="format-segments">
+						<button type="button" data-format="png" aria-pressed="true">PNG</button>
+						<button type="button" data-format="webp" aria-pressed="false">WebP</button>
+					</div>
+				</div>
+				<div class="menu-row">
+					<span class="menu-label">Size</span>
+					<div class="segments" id="size-segments">
+						<button type="button" data-size="512" aria-pressed="false">512</button>
+						<button type="button" data-size="1024" aria-pressed="true">1024</button>
+						<button type="button" data-size="2048" aria-pressed="false">2048</button>
+					</div>
+				</div>
+				<button type="button" id="image-confirm" class="pill pill-primary">Download</button>
+			</div>
+			<div id="caption-actions">
+				<button type="button" id="download-svg" class="pill">Download SVG</button>
+				<div id="image-wrap">
+					<button
+						type="button"
+						id="download-image"
+						class="pill"
+						aria-expanded="false"
+						aria-haspopup="true"
+					>
+						Download image
+					</button>
+				</div>
+			</div>
+		</figcaption>
+
+		<div id="browse" class="pill">
+			<button type="button" id="search" aria-haspopup="dialog">Search agencies</button>
+			<a id="suggest" target="_blank" rel="noopener">Suggest a seal ↗</a>
+		</div>
+
+		<div id="palette" hidden>
+			<div id="palette-sheet" role="dialog" aria-modal="true" aria-label="Search agencies">
+				<input
+					id="palette-input"
+					type="search"
+					placeholder="Search 167 agencies"
+					autocomplete="off"
+					spellcheck="false"
+					aria-controls="palette-list"
+				/>
+				<ul id="palette-list" role="listbox" aria-label="Results"></ul>
+			</div>
+		</div>
+
+		<div id="toast" role="status" aria-live="polite" data-shown="false"></div>
+
+		<p id="fallback" hidden></p>
+
+		<script type="module">
+			function suggestionURL(seal) {
+				const issue = new URL("https://github.com/caelinsutch/agency-seals/issues/new");
+				issue.searchParams.set("title", seal ? `Update seal: ${seal.name}` : "Add a seal: ");
+				const context = seal
+					? `Agency: ${seal.name} (${seal.slug})\nCurrent file: ${new URL(seal.asset, location.origin)}\nCurrent source: ${seal.commonsPage || "Unknown"}`
+					: "Agency name: ";
+				issue.searchParams.set(
+					"body",
+					`${context}\n\nSuggested change and reason:\n\nOfficial source or reference URL:\n\n`,
+				);
+				return issue.href;
+			}
+
+			document.getElementById("suggest").href = suggestionURL();
+			const MANIFEST_URL = "/seals/manifest.json";
+			const SEAL_SCALE = 0.72; // Fraction of a cell the artwork fills.
+			const MIN_ZOOM = 110; // Device-independent pixels per cell.
+			const MAX_ZOOM = 900;
+			const START_ZOOM = 240;
+			const FRICTION = 0.88;
+
+			// Panning and zooming move a target, and the camera chases it. Tau is the time
+			// constant of that chase in milliseconds: larger is looser. 70 ms takes the
+			// stepping out of a trackpad without feeling like the field is on elastic.
+			const CAMERA_TAU = 70;
+
+			// Raster exports are square. 1024 suits a slide or a document; the other two
+			// are there for a favicon and for print.
+			const EXPORT_SIZES = [512, 1024, 2048];
+
+			// How far the plane bends. The sphere radius is this multiple of the screen's
+			// half diagonal: smaller is a tighter globe. At 1.05 the corners sit about 55
+			// degrees round the curve, which reads as a sphere without shrinking the marks
+			// there into specks.
+			const GLOBE_TIGHTNESS = 1.05;
+
+			// Opening a mark takes this long. Fast enough to feel like a response, slow
+			// enough to show where the mark travelled from.
+			const FOCUS_MS = 340;
+			const CLOSE_MS = 260;
+
+			// Marks load a few at a time, nearest the middle of the screen first, so the
+			// field is usable long before the last file arrives.
+			const LOAD_CONCURRENCY = 6;
+
+			const canvas = document.getElementById("stage");
+			const caption = document.getElementById("caption");
+			const captionName = document.getElementById("caption-name");
+			const captionMeta = document.getElementById("caption-meta");
+			const captionActions = document.getElementById("caption-actions");
+			const downloadSvg = document.getElementById("download-svg");
+			const downloadImage = document.getElementById("download-image");
+			const imageMenu = document.getElementById("image-menu");
+			const imageConfirm = document.getElementById("image-confirm");
+			const formatSegments = document.getElementById("format-segments");
+			const sizeSegments = document.getElementById("size-segments");
+			const toast = document.getElementById("toast");
+			const hero = document.getElementById("hero");
+			const palette = document.getElementById("palette");
+			const paletteInput = document.getElementById("palette-input");
+			const paletteList = document.getElementById("palette-list");
+			const fallback = document.getElementById("fallback");
+
+			const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+			function fail(message) {
+				fallback.hidden = false;
+				fallback.textContent = message;
+			}
+
+			/* ---------------------------------------------------------------- data */
+
+			async function loadManifest() {
+				// Revalidate rather than trust a cached copy: the asset list changes when a
+				// mark moves between formats, and a stale list silently drops marks.
+				const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
+				if (!res.ok) throw new Error(`Manifest request failed with ${res.status}`);
+				const data = await res.json();
+				const seals = Array.isArray(data?.seals) ? data.seals : [];
+				const usable = seals.filter((seal) => typeof seal?.asset === "string" && seal.asset !== "");
+				if (usable.length === 0) throw new Error("The manifest lists no seals");
+				return usable;
+			}
+
+			function loadImage(src) {
+				return new Promise((resolve, reject) => {
+					const img = new Image();
+					img.decoding = "async";
+					img.addEventListener("load", () => resolve(img));
+					img.addEventListener("error", () => reject(new Error(`Could not load ${src}`)));
+					img.src = src;
+				});
+			}
+
+			/* -------------------------------------------------------------- export */
+
+			let toastTimer = 0;
+
+			/** Say what happened, briefly, without moving anything else on the page. */
+			function showToast(message, tone = "ok") {
+				clearTimeout(toastTimer);
+				toast.textContent = message;
+				toast.dataset.tone = tone;
+				toast.dataset.shown = "true";
+				toastTimer = setTimeout(
+					() => {
+						toast.dataset.shown = "false";
+					},
+					tone === "error" ? 4000 : 2200,
+				);
+			}
+
+			function saveBlob(blob, filename) {
+				const url = URL.createObjectURL(blob);
+				const link = document.createElement("a");
+				link.href = url;
+				link.download = filename;
+				link.click();
+				// Give the browser a moment to start the download before the URL dies.
+				setTimeout(() => URL.revokeObjectURL(url), 10_000);
+			}
+
+			/**
+			 * Save a mark.
+			 *
+			 * The vector is served straight through, untouched, because re-encoding a
+			 * vector can only lose something. PNG and WebP are drawn fresh at EXPORT_SIZE
+			 * from the source file, so a raster export of a vector mark is as sharp as the
+			 * size allows rather than a scaled copy of a screen tile.
+			 */
+			async function exportMark(seal, format, rasterSize) {
+				const isVector = seal.asset.toLowerCase().endsWith(".svg");
+				const stem = seal.slug ?? "seal";
+
+				if (format === "svg") {
+					if (!isVector) throw new Error("This mark is not a vector");
+					const res = await fetch(seal.asset);
+					if (!res.ok) throw new Error(`Could not read ${seal.asset}`);
+					saveBlob(await res.blob(), `${stem}.svg`);
+					return;
+				}
+
+				const img = await loadImage(seal.asset);
+				const natural = Math.max(img.naturalWidth || 1, img.naturalHeight || 1);
+				// Never upscale a bitmap past its own resolution; a vector has none, so it
+				// takes the full export size.
+				const size = isVector ? rasterSize : Math.min(rasterSize, natural);
+				const surface = document.createElement("canvas");
+				surface.width = size;
+				surface.height = size;
+				const ctx = surface.getContext("2d");
+				ctx.imageSmoothingQuality = "high";
+				const fit = Math.min(size / (img.naturalWidth || size), size / (img.naturalHeight || size));
+				const w = (img.naturalWidth || size) * fit;
+				const h = (img.naturalHeight || size) * fit;
+				ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+
+				const type = format === "webp" ? "image/webp" : "image/png";
+				const blob = await new Promise((resolve, reject) => {
+					surface.toBlob((result) => {
+						if (result === null) reject(new Error(`This browser cannot write ${format}`));
+						else resolve(result);
+					}, type);
+				});
+				// Release the surface straight away. A 2048 export holds 16 MB, and on top of
+				// the atlas that was enough to lose the tab on a constrained machine.
+				surface.width = 0;
+				surface.height = 0;
+				saveBlob(blob, `${stem}-${size}.${format}`);
+			}
+
+			/* ------------------------------------------------------------------ gl */
+
+			const VERT = `#version 300 es
+      precision highp float;
+
+      layout(location = 0) in vec2 aCorner;      // Unit quad, 0..1.
+      layout(location = 1) in vec2 aCell;        // Integer grid cell.
+      layout(location = 2) in float aTile;       // Atlas slot for this cell.
+      layout(location = 3) in float aPlate;      // Plate strength, 0..1.
+
+      uniform vec2 uViewport;      // Device pixels.
+      uniform vec2 uCenter;        // Camera centre, in cells.
+      uniform float uZoom;         // Device pixels per cell.
+      uniform vec2 uAtlasGrid;     // Columns, rows.
+      uniform float uSealScale;
+      uniform float uGlobeRadius;  // Sphere radius in device pixels. 0 stays flat.
+      uniform vec2 uFocusCell;     // The cell being opened.
+      uniform float uFocusT;       // 0 closed, 1 filling the screen.
+      uniform float uCaptionPx;    // Height the caption occupies, in device pixels.
+      uniform vec2 uOpenBox;       // The open mark's artwork, as a fraction of its tile.
+      uniform float uHeroMix;      // 1 once the full resolution image has taken over.
+
+      out vec2 vUv;
+      out vec2 vLocal;
+      out float vPlate;
+      out float vLimb;   // 1 facing the viewer, 0 at the horizon.
+      out float vFade;   // What is left of a mark that is not the open one.
+      out float vOpen;   // 1 once this mark has taken the screen.
+
+      /**
+       * Bend the plane over a sphere.
+       *
+       * A point sitting d pixels from the centre of the plane wraps to the angle d/R
+       * on a sphere of radius R, and that angle projects back to R*sin(angle) from
+       * the centre of the screen. Applying this per corner is what makes a mark near
+       * the edge both smaller and squashed radially: its far corner travels further
+       * round the curve than its near one.
+       */
+      vec2 toGlobe(vec2 screen, out float limb) {
+        if (uGlobeRadius <= 0.0) {
+          limb = 1.0;
+          return screen;
+        }
+        float d = length(screen);
+        if (d < 0.0001) {
+          limb = 1.0;
+          return screen;
+        }
+        // Stop at the horizon. Past a quarter turn the surface faces away and the
+        // projection would fold back over itself.
+        float angle = min(d / uGlobeRadius, 1.5707963);
+        limb = cos(angle);
+        return (screen / d) * uGlobeRadius * sin(angle);
+      }
+
+      void main() {
+        float isFocus = (abs(aCell.x - uFocusCell.x) < 0.5 && abs(aCell.y - uFocusCell.y) < 0.5)
+          ? 1.0
+          : 0.0;
+        float t = uFocusT * isFocus;
+
+        vec2 local = (aCorner - 0.5) * uSealScale;
+        float limb;
+        vec2 fieldPos = toGlobe((aCell + 0.5 + local - uCenter) * uZoom, limb);
+
+        // Where the mark sits once it has taken the screen.
+        //
+        // Every tile is square, and artwork that is not square is letterboxed inside
+        // it. Blowing up the whole tile therefore left a wide wordmark floating in a
+        // square of empty space, reading as badly placed. So the open quad takes the
+        // artwork's own aspect and the texture is cropped to the artwork's box: what
+        // grows is the mark, not its padding.
+        //
+        // The mark sits at the true centre of the viewport. An earlier version centred
+        // it in the space above the caption, which kept it clear of its own name but
+        // parked it a third of the way down the screen and read as misaligned. The
+        // room for the caption is reserved at the top as well, so the mark stays
+        // centred and still never reaches the text.
+        float availableH = (uViewport.y - uCaptionPx * 2.0) * 0.94;
+        float availableW = uViewport.x * 0.86;
+        float aspect = max(uOpenBox.x, 0.001) / max(uOpenBox.y, 0.001);
+        float openH = min(availableH, availableW / aspect);
+        float openW = openH * aspect;
+        vec2 openPos = (aCorner - 0.5) * vec2(openW, openH);
+
+        vec2 screen = mix(fieldPos, openPos, t);
+        vec2 clip = screen / (uViewport * 0.5);
+        gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+
+        float column = mod(aTile, uAtlasGrid.x);
+        float row = floor(aTile / uAtlasGrid.x);
+        // In the field the quad covers the whole tile. Open, it covers only the
+        // artwork's box inside that tile, which is what removes the padding.
+        vec2 artwork = vec2(0.5) + (aCorner - 0.5) * uOpenBox;
+        vUv = (vec2(column, row) + mix(aCorner, artwork, t)) / uAtlasGrid;
+        vLocal = aCorner - 0.5;
+        vPlate = aPlate;
+        // The open mark leaves the sphere, so it also leaves the sphere's shading.
+        vLimb = mix(limb, 1.0, t);
+        vOpen = t;
+        // Everything else clears out, and does it faster than the mark travels, so the
+        // eye is left with one thing well before the movement finishes.
+        //
+        // The open mark itself fades out at the very end, as the full resolution image
+        // fades in over it. Drawing both at once left a soft double edge.
+        vFade = isFocus > 0.5
+          ? 1.0 - uHeroMix * uFocusT
+          : 1.0 - min(1.0, pow(uFocusT, 0.55));
+      }`;
+
+			const FRAG = `#version 300 es
+      precision highp float;
+
+      in vec2 vUv;
+      in vec2 vLocal;
+      in float vPlate;
+      in float vLimb;
+      in float vFade;
+      in float vOpen;
+      uniform sampler2D uAtlas;
+      out vec4 outColor;
+
+      void main() {
+        vec4 texel = texture(uAtlas, vUv);
+        float radius = length(vLocal);
+
+        // Fade the outer ring of a cell so the field reads as depth, not as a grid.
+        // The open mark is no longer part of the field, so it keeps its own edges: a
+        // wordmark that reaches the edge of its cell must not wash out there.
+        float falloff = 1.0 - smoothstep(0.42, 0.5, radius);
+        float ring = mix(mix(0.55, 1.0, falloff), 1.0, vOpen);
+        float sealAlpha = texel.a * ring;
+
+        // A dark plate sits behind the few marks that are white artwork, which would
+        // otherwise be invisible on the page. Everything else gets a plate alpha near
+        // zero and stays untouched.
+        float disc = 1.0 - smoothstep(0.38, 0.5, radius);
+        float plateAlpha = disc * mix(0.0, 0.9, vPlate);
+        vec3 plateColor = vec3(0.13, 0.16, 0.24);
+
+        // Source-over: the mark composited on top of its plate.
+        float alpha = sealAlpha + plateAlpha * (1.0 - sealAlpha);
+        vec3 color = (texel.rgb * sealAlpha + plateColor * plateAlpha * (1.0 - sealAlpha))
+          / max(alpha, 1e-4);
+
+        // On a white page a mark curving away should wash into the paper, not darken,
+        // so the colour lerps to the background as the surface turns edge on.
+        vec3 page = vec3(0.995, 0.995, 0.998);
+        float haze = smoothstep(0.0, 0.62, vLimb);
+        float edge = smoothstep(0.0, 0.2, vLimb);
+        outColor = vec4(mix(page, color, mix(0.45, 1.0, haze)), alpha * edge * vFade);
+      }`;
+
+			function compile(gl, type, source) {
+				const shader = gl.createShader(type);
+				gl.shaderSource(shader, source);
+				gl.compileShader(shader);
+				if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+					throw new Error(gl.getShaderInfoLog(shader) ?? "Shader failed to compile");
+				}
+				return shader;
+			}
+
+			function createProgram(gl) {
+				const program = gl.createProgram();
+				gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
+				gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+				gl.linkProgram(program);
+				if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+					throw new Error(gl.getProgramInfoLog(program) ?? "Program failed to link");
+				}
+				return program;
+			}
+
+			/* -------------------------------------------------------------- layout */
+
+			/**
+			 * Map a grid cell to an atlas slot.
+			 *
+			 * A hash looks random but clusters: the same mark turns up two cells away often
+			 * enough to notice. A lattice does better. `index = x + stride * y` modulo the
+			 * count walks every mark once before it repeats, so a row of N cells holds N
+			 * different marks and neighbouring rows are offset by `stride`. Both factors
+			 * are coprime with the count, which is what makes the walk hit every slot.
+			 */
+			function makeTiler(count) {
+				const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+				const coprimeNear = (target) => {
+					for (let step = 0; step < count; step += 1) {
+						const up = target + step;
+						if (up < count && gcd(up, count) === 1) return up;
+						const down = target - step;
+						if (down > 1 && gcd(down, count) === 1) return down;
+					}
+					return 1;
+				};
+				const stride = coprimeNear(Math.max(2, Math.round(count * 0.38)));
+				const scramble = coprimeNear(Math.max(2, Math.round(count * 0.27)));
+				return (x, y) => {
+					const lattice = (((x + stride * y) % count) + count) % count;
+					return (lattice * scramble) % count;
+				};
+			}
+
+			/**
+			 * Easing for the open transition: fast start, long settle, no overshoot.
+			 *
+			 * A mark is a document, not a toy. Bounce reads as a UI element springing
+			 * about; a decelerating glide reads as the thing being brought to the viewer.
+			 */
+			const easeOutQuart = (t) => 1 - (1 - t) ** 4;
+
+			const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+			async function main() {
+				const gl = canvas.getContext("webgl2", {
+					alpha: false,
+					antialias: true,
+					premultipliedAlpha: false,
+				});
+				if (gl === null) {
+					fail("This page needs WebGL2, which this browser did not provide.");
+					return;
+				}
+
+				/*
+				 * A lost context leaves every texture and buffer invalid, and the page renders
+				 * white with no error. Preventing the default lets the browser hand the context
+				 * back, and rebuilding the atlas from scratch is what a reload does cheaply, so
+				 * that is what happens: once, and only for a genuine loss.
+				 */
+				let reloadingAfterLoss = false;
+				canvas.addEventListener("webglcontextlost", (event) => {
+					event.preventDefault();
+					if (reloadingAfterLoss) return;
+					reloadingAfterLoss = true;
+					fail("Rebuilding the field…");
+					setTimeout(() => location.reload(), 400);
+				});
+
+				const list = await loadManifest();
+				const tileFor = makeTiler(list.length);
+
+				/* ------------------------------------------------------------ atlas */
+
+				// One atlas holds every mark, so the whole field is one draw call. The tiles
+				// start empty and fill in as files arrive: nothing blocks the first frame.
+				const columns = Math.ceil(Math.sqrt(list.length));
+				const rows = Math.ceil(list.length / columns);
+				const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+				let tile = 448;
+				while (tile > 64 && Math.max(columns, rows) * tile > maxTexture) tile /= 2;
+
+				const scratch = document.createElement("canvas");
+				scratch.width = tile;
+				scratch.height = tile;
+				const scratchCtx = scratch.getContext("2d", { alpha: true, willReadFrequently: true });
+				scratchCtx.imageSmoothingQuality = "high";
+
+				const ready = new Uint8Array(list.length);
+				const plate = new Float32Array(list.length);
+				// Natural size per mark, so the caption can say what the source actually is
+				// rather than leaving the viewer to guess whether it is a vector.
+				const naturalSize = new Map();
+
+				const texture = gl.createTexture();
+				gl.bindTexture(gl.TEXTURE_2D, texture);
+				gl.texImage2D(
+					gl.TEXTURE_2D,
+					0,
+					gl.RGBA,
+					columns * tile,
+					rows * tile,
+					0,
+					gl.RGBA,
+					gl.UNSIGNED_BYTE,
+					null,
+				);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+				gl.generateMipmap(gl.TEXTURE_2D);
+
+				/**
+				 * Measure how bright one tile is, weighted by coverage.
+				 *
+				 * A handful of marks are white artwork taken from a dark site header, and on
+				 * a white page they are invisible. Measuring lets the shader put a dark plate
+				 * behind only those, and leave every other mark alone.
+				 */
+				function plateStrength() {
+					const { data } = scratchCtx.getImageData(0, 0, tile, tile);
+					let weight = 0;
+					let luminance = 0;
+					for (let i = 0; i < data.length; i += 4) {
+						const alpha = (data[i + 3] ?? 0) / 255;
+						if (alpha < 0.05) continue;
+						const r = (data[i] ?? 0) / 255;
+						const g = (data[i + 1] ?? 0) / 255;
+						const b = (data[i + 2] ?? 0) / 255;
+						luminance += alpha * (0.2126 * r + 0.7152 * g + 0.0722 * b);
+						weight += alpha;
+					}
+					if (weight === 0) return 0;
+					const mean = luminance / weight;
+					return Math.min(1, Math.max(0, (mean - 0.74) / 0.18));
+				}
+
+				/**
+				 * Rebuild the mipmap pyramid.
+				 *
+				 * Uploading one tile only writes level 0. Every smaller level still holds
+				 * whatever was there before, and at normal zoom the sampler reads those
+				 * smaller levels, so a mark shows up as a soft grey blob until the pyramid is
+				 * rebuilt.
+				 *
+				 * This is throttled rather than debounced. Debouncing waits for a pause in the
+				 * arrivals, and while 167 files stream in there is no pause: the rebuild kept
+				 * getting pushed back and the field stayed grey. A throttle rebuilds on a
+				 * cadence during the stream and once more at the end.
+				 */
+				const MIPMAP_INTERVAL_MS = 200;
+				let lastMipmapAt = 0;
+				let mipmapTimer = 0;
+
+				function rebuildMipmap() {
+					lastMipmapAt = performance.now();
+					gl.bindTexture(gl.TEXTURE_2D, texture);
+					gl.generateMipmap(gl.TEXTURE_2D);
+					needsDraw = true;
+				}
+
+				function scheduleMipmap() {
+					const since = performance.now() - lastMipmapAt;
+					if (since >= MIPMAP_INTERVAL_MS) {
+						rebuildMipmap();
+						return;
+					}
+					if (mipmapTimer !== 0) return;
+					mipmapTimer = setTimeout(() => {
+						mipmapTimer = 0;
+						rebuildMipmap();
+					}, MIPMAP_INTERVAL_MS - since);
+				}
+
+				async function loadSlot(slot) {
+					const seal = list[slot];
+					if (seal === undefined || ready[slot] === 1) return;
+					let img;
+					try {
+						img = await loadImage(seal.asset);
+					} catch {
+						console.warn(`Skipped ${seal.slug ?? seal.name}: could not load ${seal.asset}`);
+						ready[slot] = 2; // Tried and failed; do not queue it again.
+						return;
+					}
+
+					const naturalW = img.naturalWidth || tile;
+					const naturalH = img.naturalHeight || tile;
+					const fit = Math.min(tile / naturalW, tile / naturalH);
+					// What fraction of the tile the artwork actually covers, which is how the
+					// open mark crops away the letterboxing.
+					naturalSize.set(slot, {
+						width: naturalW,
+						height: naturalH,
+						box: { width: (naturalW * fit) / tile, height: (naturalH * fit) / tile },
+					});
+					const w = naturalW * fit;
+					const h = naturalH * fit;
+					scratchCtx.clearRect(0, 0, tile, tile);
+					scratchCtx.drawImage(img, (tile - w) / 2, (tile - h) / 2, w, h);
+
+					plate[slot] = plateStrength();
+					gl.bindTexture(gl.TEXTURE_2D, texture);
+					gl.texSubImage2D(
+						gl.TEXTURE_2D,
+						0,
+						(slot % columns) * tile,
+						Math.floor(slot / columns) * tile,
+						gl.RGBA,
+						gl.UNSIGNED_BYTE,
+						scratch,
+					);
+					ready[slot] = 1;
+					needsDraw = true;
+					scheduleMipmap();
+					// The tile is only sampled correctly once the pyramid covers it, so the
+					// first upload after a rebuild triggers the next one straight away.
+					if (lastMipmapAt === 0) rebuildMipmap();
+				}
+
+				// Marks are fetched in the order the field needs them: whatever is on screen
+				// now, then everything else.
+				const queue = [];
+				let loading = 0;
+
+				function pump() {
+					while (loading < LOAD_CONCURRENCY && queue.length > 0) {
+						const slot = queue.shift();
+						if (ready[slot] !== 0) continue;
+						loading += 1;
+						loadSlot(slot).finally(() => {
+							loading -= 1;
+							pump();
+						});
+					}
+				}
+
+				function request(slot) {
+					if (ready[slot] !== 0 || queue.includes(slot)) return;
+					queue.push(slot);
+				}
+
+				/** Queue everything, so the field completes even if you never pan. */
+				function requestAll() {
+					for (let slot = 0; slot < list.length; slot += 1) request(slot);
+					pump();
+				}
+
+				/* ------------------------------------------------------------ buffers */
+
+				const program = createProgram(gl);
+				const uniform = (name) => gl.getUniformLocation(program, name);
+				const uViewport = uniform("uViewport");
+				const uCenter = uniform("uCenter");
+				const uZoom = uniform("uZoom");
+				const uAtlasGrid = uniform("uAtlasGrid");
+				const uSealScale = uniform("uSealScale");
+				const uGlobeRadius = uniform("uGlobeRadius");
+				const uFocusCell = uniform("uFocusCell");
+				const uFocusT = uniform("uFocusT");
+				const uCaptionPx = uniform("uCaptionPx");
+				const uOpenBox = uniform("uOpenBox");
+				const uHeroMix = uniform("uHeroMix");
+				const uAtlas = uniform("uAtlas");
+
+				const vao = gl.createVertexArray();
+				gl.bindVertexArray(vao);
+
+				const cornerBuffer = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuffer);
+				// Two triangles as a strip: (0,0) (1,0) (0,1) (1,1).
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+				gl.enableVertexAttribArray(0);
+				gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+				const instanceBuffer = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
+				// Per instance: cell x, cell y, atlas slot, plate strength.
+				const STRIDE = 16;
+				gl.enableVertexAttribArray(1);
+				gl.vertexAttribPointer(1, 2, gl.FLOAT, false, STRIDE, 0);
+				gl.vertexAttribDivisor(1, 1);
+				gl.enableVertexAttribArray(2);
+				gl.vertexAttribPointer(2, 1, gl.FLOAT, false, STRIDE, 8);
+				gl.vertexAttribDivisor(2, 1);
+				gl.enableVertexAttribArray(3);
+				gl.vertexAttribPointer(3, 1, gl.FLOAT, false, STRIDE, 12);
+				gl.vertexAttribDivisor(3, 1);
+
+				gl.enable(gl.BLEND);
+				gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+				gl.clearColor(0.995, 0.995, 0.998, 1);
+
+				/* ------------------------------------------------------------ camera */
+
+				// What is drawn, and where it is heading. Input moves `target`; the camera
+				// eases towards it every frame, which is what smooths a jittery trackpad.
+				const camera = { x: 0.5, y: 0.5, zoom: START_ZOOM };
+				const target = { x: 0.5, y: 0.5, zoom: START_ZOOM };
+				const velocity = { x: 0, y: 0 };
+				let globe = true;
+				let dpr = 1;
+				let instances = new Float32Array(0);
+				let instanceCount = 0;
+				let needsDraw = true;
+
+				// The open mark: which cell, and how far the transition has run.
+				const focus = {
+					cell: null,
+					seal: null,
+					slot: null,
+					t: 0,
+					target: 0,
+					startedAt: 0,
+					from: 0,
+				};
+
+				// The artwork box of the mark that is open, defaulting to the whole tile.
+				let openBox = { width: 1, height: 1 };
+
+				// The handover between the drawn quad and the full resolution image.
+				const heroMix = { value: 0, target: 0 };
+
+				/**
+				 * How much room the caption needs, in device pixels.
+				 *
+				 * Measured rather than assumed, because the agency name wraps on a narrow
+				 * window and the popover does not change it.
+				 */
+				function captionHeightPx() {
+					if (caption.dataset.open !== "true") return 0;
+					const rect = caption.getBoundingClientRect();
+					const bottomGap = Math.max(0, innerHeight - rect.bottom);
+					// The caption's own height plus the gap under it. The mark reserves this much
+					// at the top as well, so counting the gap twice here would take a quarter of
+					// a short window away from the mark for no reason.
+					return (rect.height + bottomGap) * dpr;
+				}
+
+				/**
+				 * The open mark's box in CSS pixels.
+				 *
+				 * The same arithmetic as the vertex shader, so the hero image can take over
+				 * from the drawn quad without anything moving. Keeping the two in step matters
+				 * more than avoiding the duplication: a mismatch shows as a jump.
+				 */
+				function openBoxCss() {
+					const captionCss = captionHeightPx() / dpr;
+					const availableH = (canvas.clientHeight - captionCss * 2) * 0.94;
+					const availableW = canvas.clientWidth * 0.86;
+					const aspect = Math.max(openBox.width, 0.001) / Math.max(openBox.height, 0.001);
+					const height = Math.min(availableH, availableW / aspect);
+					const width = height * aspect;
+					return {
+						width,
+						height,
+						left: (canvas.clientWidth - width) / 2,
+						top: (canvas.clientHeight - height) / 2,
+					};
+				}
+
+				let heroToken = 0;
+
+				async function showHero(show) {
+					needsDraw = true;
+					if (!show) {
+						heroToken += 1; // Abandon any handover still in flight.
+						heroMix.target = 0;
+						heroMix.value = 0;
+						hero.dataset.shown = "false";
+						hero.hidden = true;
+						return;
+					}
+					if (focus.seal === null) return;
+
+					const token = (heroToken += 1);
+					const box = openBoxCss();
+					hero.style.width = `${box.width}px`;
+					hero.style.height = `${box.height}px`;
+					hero.style.left = `${box.left}px`;
+					hero.style.top = `${box.top}px`;
+					hero.src = focus.seal.asset;
+					hero.hidden = false;
+
+					// Wait for the file to decode before handing over. Fading the drawn quad out
+					// first left a blank screen for as long as the image took to arrive, which is
+					// visible when stepping through marks.
+					try {
+						await hero.decode();
+					} catch {
+						return; // Superseded, or the file will not decode.
+					}
+					if (token !== heroToken) return;
+					hero.dataset.shown = "true";
+					heroMix.target = 1;
+					needsDraw = true;
+				}
+
+				function globeRadius() {
+					if (!globe) return 0;
+					return (Math.hypot(canvas.width, canvas.height) / 2) * GLOBE_TIGHTNESS;
+				}
+
+				function resize() {
+					dpr = Math.min(devicePixelRatio || 1, 2);
+					const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+					const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+					if (canvas.width !== width || canvas.height !== height) {
+						canvas.width = width;
+						canvas.height = height;
+						gl.viewport(0, 0, width, height);
+						needsDraw = true;
+					}
+				}
+
+				function rebuildInstances() {
+					const zoom = camera.zoom * dpr;
+					// On a globe the visible plane reaches further than the screen: the horizon
+					// is a quarter turn away, which is radius * PI/2 pixels of plane compressed
+					// into radius pixels of screen. Widen the range to match, or marks pop in.
+					const radius = globeRadius();
+					const reach =
+						radius > 0 ? (radius * Math.PI) / 2 : Math.hypot(canvas.width, canvas.height) / 2;
+					const half = reach / zoom;
+					const minX = Math.floor(camera.x - half - 1);
+					const maxX = Math.ceil(camera.x + half + 1);
+					const minY = Math.floor(camera.y - half - 1);
+					const maxY = Math.ceil(camera.y + half + 1);
+
+					const wanted = (maxX - minX + 1) * (maxY - minY + 1) * 4;
+					if (instances.length < wanted) instances = new Float32Array(wanted);
+
+					let i = 0;
+					let queued = false;
+					for (let y = minY; y <= maxY; y += 1) {
+						for (let x = minX; x <= maxX; x += 1) {
+							const slot = tileFor(x, y);
+							if (ready[slot] !== 1) {
+								// Not here yet. Ask for it, and leave the cell empty this frame.
+								if (ready[slot] === 0) {
+									request(slot);
+									queued = true;
+								}
+								continue;
+							}
+							instances[i] = x;
+							instances[i + 1] = y;
+							instances[i + 2] = slot;
+							instances[i + 3] = plate[slot];
+							i += 4;
+						}
+					}
+					if (queued) pump();
+					instanceCount = i / 4;
+					gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
+					gl.bufferData(gl.ARRAY_BUFFER, instances, gl.DYNAMIC_DRAW);
+				}
+
+				function draw() {
+					resize();
+					rebuildInstances();
+					gl.clear(gl.COLOR_BUFFER_BIT);
+					gl.useProgram(program);
+					gl.bindVertexArray(vao);
+					gl.activeTexture(gl.TEXTURE0);
+					gl.bindTexture(gl.TEXTURE_2D, texture);
+					gl.uniform1i(uAtlas, 0);
+					gl.uniform2f(uViewport, canvas.width, canvas.height);
+					gl.uniform2f(uCenter, camera.x, camera.y);
+					gl.uniform1f(uZoom, camera.zoom * dpr);
+					gl.uniform2f(uAtlasGrid, columns, rows);
+					gl.uniform1f(uSealScale, SEAL_SCALE);
+					gl.uniform1f(uGlobeRadius, globeRadius());
+					gl.uniform2f(uFocusCell, focus.cell?.x ?? 1e9, focus.cell?.y ?? 1e9);
+					gl.uniform1f(uFocusT, focus.t);
+					gl.uniform1f(uCaptionPx, captionHeightPx());
+					gl.uniform2f(uOpenBox, openBox.width, openBox.height);
+					gl.uniform1f(uHeroMix, heroMix.value);
+					gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, instanceCount);
+				}
+
+				let lastFrameAt = performance.now();
+
+				function frame(now) {
+					const dt = Math.min(64, now - lastFrameAt);
+					lastFrameAt = now;
+
+					// Glide after a drag, unless a mark is opening or the viewer asked for less
+					// motion. The glide moves the target, so it is smoothed like everything else.
+					const gliding =
+						focus.target === 0 &&
+						focus.t === 0 &&
+						!reducedMotion &&
+						(Math.abs(velocity.x) > 1e-4 || Math.abs(velocity.y) > 1e-4);
+					if (gliding) {
+						target.x += velocity.x;
+						target.y += velocity.y;
+						velocity.x *= FRICTION;
+						velocity.y *= FRICTION;
+					}
+
+					// Frame-rate independent easing: the same visual speed at 60 and 120 Hz.
+					// A shorter time constant while a mark is opening: the centring has to land
+					// with the growth, not trail behind it.
+					const tau = focus.target === 1 ? CAMERA_TAU * 0.6 : CAMERA_TAU;
+					const chase = reducedMotion ? 1 : 1 - Math.exp(-dt / tau);
+
+					const dx = target.x - camera.x;
+					const dy = target.y - camera.y;
+					const dz = target.zoom - camera.zoom;
+					if (Math.abs(dx) > 1e-6 || Math.abs(dy) > 1e-6 || Math.abs(dz) > 1e-4) {
+						camera.x += dx * chase;
+						camera.y += dy * chase;
+						camera.zoom += dz * chase;
+						needsDraw = true;
+					} else if (gliding) {
+						needsDraw = true;
+					}
+
+					if (heroMix.value !== heroMix.target) {
+						// 140 ms, matching the image's own fade, so the two cross rather than
+						// one arriving before the other leaves.
+						const step = reducedMotion ? 1 : Math.min(1, dt / 140);
+						heroMix.value += Math.sign(heroMix.target - heroMix.value) * step;
+						heroMix.value = Math.min(1, Math.max(0, heroMix.value));
+						if (Math.abs(heroMix.target - heroMix.value) < 0.02) heroMix.value = heroMix.target;
+						needsDraw = true;
+					}
+
+					if (focus.t !== focus.target) {
+						const opening = focus.target === 1;
+						const duration = opening ? FOCUS_MS : CLOSE_MS;
+						const elapsed = now - focus.startedAt;
+						const p = reducedMotion ? 1 : Math.min(1, elapsed / duration);
+						const eased = opening ? easeOutQuart(p) : easeInOut(p);
+						focus.t = focus.from + (focus.target - focus.from) * eased;
+						if (p >= 1) {
+							focus.t = focus.target;
+							if (focus.target === 0) {
+								focus.cell = null;
+								focus.seal = null;
+							} else {
+								// Landed: swap the atlas tile for the original file.
+								showHero(true);
+							}
+						}
+						needsDraw = true;
+					}
+
+					if (needsDraw) {
+						needsDraw = false;
+						draw();
+					}
+					requestAnimationFrame(frame);
+				}
+
+				/* ------------------------------------------------------------- input */
+
+				/**
+				 * Screen point to a point on the plane.
+				 *
+				 * This inverts the globe bend, so a click lands on the mark under the pointer
+				 * rather than where a flat plane would have put it: a projected radius
+				 * R*sin(angle) goes back to a planar distance R*asin(radius/R).
+				 */
+				function planeAt(clientX, clientY, view = camera) {
+					const rect = canvas.getBoundingClientRect();
+					let dx = clientX - rect.left - rect.width / 2;
+					let dy = clientY - rect.top - rect.height / 2;
+
+					const radius = globeRadius() / dpr; // Work in CSS pixels here.
+					const distance = Math.hypot(dx, dy);
+					if (radius > 0 && distance > 0.0001) {
+						const planar = radius * Math.asin(Math.min(distance / radius, 1));
+						const scale = planar / distance;
+						dx *= scale;
+						dy *= scale;
+					}
+					return { x: view.x + dx / view.zoom, y: view.y + dy / view.zoom };
+				}
+
+				/** The cell and mark under a screen point, or null between marks. */
+				function markAt(clientX, clientY) {
+					const point = planeAt(clientX, clientY);
+					const cellX = Math.floor(point.x);
+					const cellY = Math.floor(point.y);
+					const inside =
+						Math.abs(point.x - (cellX + 0.5)) < SEAL_SCALE / 2 &&
+						Math.abs(point.y - (cellY + 0.5)) < SEAL_SCALE / 2;
+					if (!inside) return null;
+					const slot = tileFor(cellX, cellY);
+					if (ready[slot] !== 1) return null;
+					return { cell: { x: cellX, y: cellY }, seal: list[slot], slot };
+				}
+
+				function animateFocus(target) {
+					focus.from = focus.t;
+					focus.target = target;
+					focus.startedAt = performance.now();
+					needsDraw = true;
+				}
+
+				/** Fill in the caption for a mark, without moving the field. */
+				function describeMark(hit) {
+					focus.cell = hit.cell;
+					focus.seal = hit.seal;
+					focus.slot = hit.slot ?? null;
+					const seal = hit.seal;
+					captionName.textContent = seal.name ?? seal.slug;
+					const kind = seal.kind ?? "mark";
+					const licence = seal.license ?? "unknown licence";
+					captionMeta.replaceChildren();
+					captionMeta.append(`${kind} · ${licence} · `);
+					if (typeof seal.commonsPage === "string" && seal.commonsPage !== "") {
+						const link = document.createElement("a");
+						link.href = seal.commonsPage;
+						link.target = "_blank";
+						link.rel = "noopener";
+						link.textContent = "source";
+						captionMeta.append(link);
+					} else {
+						captionMeta.append("no source recorded");
+					}
+					// Say what the source is. Most marks are vectors, and the handful that are
+					// not should say so rather than leave a button greyed out with no reason.
+					const isVector = seal.asset.toLowerCase().endsWith(".svg");
+					const size = naturalSize.get(hit.slot) ?? null;
+					openBox = size?.box ?? { width: 1, height: 1 };
+					const natural = size === null ? null : Math.max(size.width, size.height);
+					captionMeta.append(
+						` · ${isVector ? "vector" : size === null ? "image" : `image, ${size.width} × ${size.height}`}`,
+					);
+
+					const update = document.createElement("a");
+					update.href = suggestionURL(seal);
+					update.target = "_blank";
+					update.rel = "noopener";
+					update.textContent = "Suggest an update ↗";
+					update.title = "Open a public issue on GitHub";
+					captionMeta.append(" · ", update);
+
+					downloadSvg.disabled = !isVector;
+					downloadSvg.title = isVector
+						? "The original vector, unchanged"
+						: "No vector is published for this mark";
+					syncSizeOptions(isVector, natural);
+					setPressed(formatSegments, (button) => button.dataset.format === imageFormat);
+					openImageMenu(false);
+
+					caption.inert = false;
+					caption.dataset.open = "true";
+					// The caption sets how much room the mark has, so a new name means a new
+					// layout for the mark as well.
+					needsDraw = true;
+				}
+
+				function openMark(hit) {
+					describeMark(hit);
+					canvas.classList.add("focused");
+					velocity.x = 0;
+					velocity.y = 0;
+					// Centre the field on the chosen cell and return to the default zoom while
+					// the mark grows. Opening from a deep zoom used to leave the field parked at
+					// whatever scale it happened to be at, so closing landed somewhere strange.
+					target.x = hit.cell.x + 0.5;
+					target.y = hit.cell.y + 0.5;
+					target.zoom = START_ZOOM;
+					animateFocus(1);
+				}
+
+				// What the image menu will write. The vector needs no options: it is the
+				// original file, served through untouched.
+				let imageFormat = "png";
+				let imageSize = 1024;
+
+				function setPressed(container, matches) {
+					for (const button of container.querySelectorAll("button")) {
+						button.setAttribute("aria-pressed", matches(button) ? "true" : "false");
+					}
+				}
+
+				// The popover is display:none when closed, so showing it takes two steps: put
+				// it in the layout, then flip the state on the next frame so the transition has
+				// a starting value to move from. Closing waits for the transition to finish
+				// before it leaves the layout.
+				let menuExitTimer = 0;
+				// Explicit state. Reading `imageMenu.hidden` lies during the 300 ms exit, when
+				// the popover is still in the layout but on its way out.
+				let menuOpen = false;
+
+				function openImageMenu(open) {
+					menuOpen = open;
+					clearTimeout(menuExitTimer);
+					downloadImage.setAttribute("aria-expanded", open ? "true" : "false");
+					caption.dataset.menu = open ? "true" : "false";
+
+					if (open) {
+						imageMenu.hidden = false;
+						requestAnimationFrame(() => {
+							imageMenu.dataset.shown = "true";
+						});
+					}
+
+					if (open) return;
+					imageMenu.dataset.shown = "false";
+					if (imageMenu.hidden) return;
+					menuExitTimer = setTimeout(
+						() => {
+							imageMenu.hidden = true;
+						},
+						reducedMotion ? 180 : 300,
+					);
+				}
+
+				/**
+				 * Offer only the sizes the source can actually fill.
+				 *
+				 * A vector renders at any size. A bitmap does not: upscaling a 1083 pixel scan
+				 * to 2048 would hand back a blurrier file than the one it started from, so
+				 * that option is disabled and says why.
+				 */
+				function syncSizeOptions(isVector, natural) {
+					let fallback = null;
+					for (const button of sizeSegments.querySelectorAll("button")) {
+						const size = Number(button.dataset.size);
+						const available = isVector || natural === null || size <= natural;
+						button.disabled = !available;
+						button.title = available
+							? ""
+							: `The source is ${natural} px, so this would only upscale it`;
+						if (available) fallback ??= size;
+					}
+					if (imageSize > (natural ?? Number.POSITIVE_INFINITY) && !isVector) {
+						imageSize = fallback ?? 512;
+					}
+					setPressed(sizeSegments, (button) => Number(button.dataset.size) === imageSize);
+				}
+
+				formatSegments.addEventListener("click", (event) => {
+					const button = event.target.closest("button[data-format]");
+					if (button === null) return;
+					imageFormat = button.dataset.format;
+					setPressed(formatSegments, (b) => b.dataset.format === imageFormat);
+				});
+
+				sizeSegments.addEventListener("click", (event) => {
+					const button = event.target.closest("button[data-size]");
+					if (button === null || button.disabled) return;
+					imageSize = Number(button.dataset.size);
+					setPressed(sizeSegments, (b) => Number(b.dataset.size) === imageSize);
+				});
+
+				downloadImage.addEventListener("click", () => {
+					openImageMenu(!menuOpen);
+				});
+
+				async function runExport(format, size) {
+					if (focus.seal === null) return;
+					const label = format === "svg" ? "SVG" : `${size} px ${format.toUpperCase()}`;
+					try {
+						await exportMark(focus.seal, format, size);
+						showToast(`Saved ${label}`);
+					} catch (error) {
+						showToast(error instanceof Error ? error.message : "Could not save that", "error");
+					}
+				}
+
+				downloadSvg.addEventListener("click", () => runExport("svg", 0));
+				imageConfirm.addEventListener("click", async () => {
+					await runExport(imageFormat, imageSize);
+					openImageMenu(false);
+				});
+
+				// A click anywhere else closes the popover, including on the field behind it.
+				// The popover lives in the caption's flow rather than inside the actions row,
+				// so both have to count as inside, or its own segments would dismiss it.
+				addEventListener(
+					"pointerdown",
+					(event) => {
+						if (!menuOpen) return;
+						const inside =
+							captionActions.contains(event.target) || imageMenu.contains(event.target);
+						if (!inside) openImageMenu(false);
+					},
+					true,
+				);
+
+				/* ----------------------------------------------------------- command bar */
+
+				/**
+				 * Which cell holds a given mark.
+				 *
+				 * The field maps cells to marks, not the other way round, so the row at y = 0
+				 * is walked once to build the reverse index. Every mark appears in that row
+				 * exactly once, because the lattice step is coprime with the count.
+				 */
+				const cellForSlot = new Map();
+				for (let x = 0; x < list.length; x += 1) {
+					const slot = tileFor(x, 0);
+					if (!cellForSlot.has(slot)) cellForSlot.set(slot, { x, y: 0 });
+				}
+
+				let paletteOpen = false;
+				let paletteExitTimer = 0;
+				let results = [];
+				let highlighted = 0;
+
+				function rankMatches(query) {
+					const needle = query.trim().toLowerCase();
+					const scored = [];
+					for (const [slot, seal] of list.entries()) {
+						const name = (seal.name ?? seal.slug ?? "").toLowerCase();
+						const slug = (seal.slug ?? "").toLowerCase();
+						if (needle === "") {
+							scored.push({ slot, seal, score: 0 });
+							continue;
+						}
+						const inName = name.indexOf(needle);
+						const inSlug = slug.indexOf(needle);
+						if (inName === -1 && inSlug === -1) continue;
+						// A match at the start of the name beats one buried in the middle, and a
+						// name match beats a slug match.
+						const position = inName === -1 ? inSlug + 40 : inName;
+						scored.push({ slot, seal, score: position });
+					}
+					scored.sort(
+						(a, b) => a.score - b.score || (a.seal.name ?? "").localeCompare(b.seal.name ?? ""),
+					);
+					return scored.slice(0, 80);
+				}
+
+				function renderResults() {
+					paletteList.replaceChildren();
+					if (results.length === 0) {
+						const empty = document.createElement("li");
+						empty.id = "palette-empty";
+						empty.textContent = "No agency matches that.";
+						empty.setAttribute("aria-disabled", "true");
+						paletteList.append(empty);
+						return;
+					}
+					for (const [index, entry] of results.entries()) {
+						const row = document.createElement("li");
+						row.setAttribute("role", "option");
+						row.setAttribute("aria-selected", index === highlighted ? "true" : "false");
+						row.dataset.index = String(index);
+
+						const name = document.createElement("span");
+						name.className = "row-name";
+						name.textContent = entry.seal.name ?? entry.seal.slug;
+						const icon = new Image(26, 26);
+						icon.alt = "";
+						icon.loading = "lazy";
+						icon.src = entry.seal.asset;
+						row.append(icon, name);
+						paletteList.append(row);
+					}
+					paletteList.children[highlighted]?.scrollIntoView({ block: "nearest" });
+				}
+
+				document.getElementById("search").addEventListener("click", () => openPalette(true));
+
+				function openPalette(open) {
+					clearTimeout(paletteExitTimer);
+					paletteOpen = open;
+					if (open) {
+						palette.hidden = false;
+						paletteInput.value = "";
+						results = rankMatches("");
+						highlighted = 0;
+						renderResults();
+						requestAnimationFrame(() => {
+							palette.dataset.shown = "true";
+							paletteInput.focus();
+						});
+						return;
+					}
+					palette.dataset.shown = "false";
+					paletteExitTimer = setTimeout(
+						() => {
+							palette.hidden = true;
+						},
+						reducedMotion ? 140 : 220,
+					);
+				}
+
+				function chooseResult(index) {
+					const entry = results[index];
+					if (entry === undefined) return;
+					const cell = cellForSlot.get(entry.slot);
+					if (cell === undefined) return;
+					openPalette(false);
+					// Land on the mark at the default zoom, then open it. Requesting the file
+					// first means a mark that has not loaded yet still opens.
+					request(entry.slot);
+					pump();
+					openMark({ cell, seal: entry.seal, slot: entry.slot });
+				}
+
+				paletteInput.addEventListener("input", () => {
+					results = rankMatches(paletteInput.value);
+					highlighted = 0;
+					renderResults();
+				});
+
+				paletteInput.addEventListener("keydown", (event) => {
+					if (event.key === "ArrowDown" || (event.key === "n" && event.ctrlKey)) {
+						highlighted = Math.min(results.length - 1, highlighted + 1);
+						renderResults();
+						event.preventDefault();
+					} else if (event.key === "ArrowUp" || (event.key === "p" && event.ctrlKey)) {
+						highlighted = Math.max(0, highlighted - 1);
+						renderResults();
+						event.preventDefault();
+					} else if (event.key === "Enter") {
+						chooseResult(highlighted);
+						event.preventDefault();
+					} else if (event.key === "Escape") {
+						openPalette(false);
+						event.preventDefault();
+					}
+				});
+
+				paletteList.addEventListener("click", (event) => {
+					const row = event.target.closest("li[data-index]");
+					if (row === null) return;
+					chooseResult(Number(row.dataset.index));
+				});
+
+				paletteList.addEventListener("pointermove", (event) => {
+					const row = event.target.closest("li[data-index]");
+					if (row === null) return;
+					const index = Number(row.dataset.index);
+					if (index === highlighted) return;
+					paletteList.children[highlighted]?.setAttribute("aria-selected", "false");
+					highlighted = index;
+					row.setAttribute("aria-selected", "true");
+				});
+
+				palette.addEventListener("pointerdown", (event) => {
+					if (event.target === palette) openPalette(false);
+				});
+
+				function closeMark() {
+					showHero(false);
+					openImageMenu(false);
+					caption.inert = true;
+					caption.dataset.open = "false";
+					canvas.classList.remove("focused");
+
+					// A right-click describes a mark without opening it, so there may be a
+					// caption to put away with no transition to reverse.
+					if (focus.target === 0) {
+						focus.seal = null;
+						focus.cell = null;
+						return;
+					}
+					animateFocus(0);
+				}
+
+				/**
+				 * Move to the next or previous mark while one is open.
+				 *
+				 * The order is the set's own order, which the manifest sorts by name, so the
+				 * arrows walk the agencies alphabetically rather than by wherever the lattice
+				 * happened to put them. The field travels to the new cell underneath, so
+				 * closing still puts you somewhere that makes sense.
+				 */
+				function stepMark(delta) {
+					if (focus.slot === null || focus.target !== 1) return;
+					const next = (focus.slot + delta + list.length) % list.length;
+					const cell = cellForSlot.get(next);
+					const seal = list[next];
+					if (cell === undefined || seal === undefined) return;
+
+					request(next);
+					pump();
+
+					// Hand back to the drawn quad while the next file decodes, so there is never
+					// a blank frame between two marks.
+					showHero(false);
+					describeMark({ cell, seal, slot: next });
+					openBox = naturalSize.get(next)?.box ?? { width: 1, height: 1 };
+					target.x = cell.x + 0.5;
+					target.y = cell.y + 0.5;
+					target.zoom = START_ZOOM;
+					camera.x = cell.x + 0.5;
+					camera.y = cell.y + 0.5;
+					needsDraw = true;
+					showHero(true);
+				}
+
+				const pointers = new Map();
+				let pinchStart = null;
+				let pressedAt = null;
+
+				canvas.addEventListener("pointerdown", (event) => {
+					canvas.setPointerCapture(event.pointerId);
+					pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+					pressedAt = { x: event.clientX, y: event.clientY, time: performance.now() };
+					velocity.x = 0;
+					velocity.y = 0;
+					if (focus.target === 0) canvas.classList.add("dragging");
+					if (pointers.size === 2) {
+						const [a, b] = [...pointers.values()];
+						pinchStart = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: camera.zoom };
+					}
+				});
+
+				canvas.addEventListener("pointermove", (event) => {
+					const previous = pointers.get(event.pointerId);
+					if (previous === undefined) return;
+					pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+					if (focus.target === 1) return; // The field is parked while a mark is open.
+
+					if (pointers.size === 2 && pinchStart !== null) {
+						const [a, b] = [...pointers.values()];
+						const distance = Math.hypot(a.x - b.x, a.y - b.y);
+						if (pinchStart.distance > 0) {
+							const next = (pinchStart.zoom * distance) / pinchStart.distance;
+							target.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
+							needsDraw = true;
+						}
+						return;
+					}
+
+					const dx = (event.clientX - previous.x) / camera.zoom;
+					const dy = (event.clientY - previous.y) / camera.zoom;
+					target.x -= dx;
+					target.y -= dy;
+					velocity.x = -dx;
+					velocity.y = -dy;
+					needsDraw = true;
+				});
+
+				function endPointer(event) {
+					pointers.delete(event.pointerId);
+					if (pointers.size < 2) pinchStart = null;
+					if (pointers.size === 0) canvas.classList.remove("dragging");
+				}
+
+				canvas.addEventListener("pointerup", endPointer);
+				canvas.addEventListener("pointercancel", endPointer);
+
+				canvas.addEventListener("click", (event) => {
+					if (pressedAt === null) return;
+					const moved = Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y);
+					const held = performance.now() - pressedAt.time;
+					if (moved > 6 || held > 700) return; // That was a drag, not a click.
+
+					if (focus.target === 1) {
+						closeMark();
+						return;
+					}
+					const hit = markAt(event.clientX, event.clientY);
+					if (hit !== null) openMark(hit);
+				});
+
+				// Download without opening. A right-click on a mark brings up its caption and
+				// the image options where it sits, for when you know what you want and do not
+				// need to look at it first.
+				canvas.addEventListener("contextmenu", (event) => {
+					const hit = markAt(event.clientX, event.clientY);
+					if (hit === null) return;
+					event.preventDefault();
+					describeMark(hit);
+					openImageMenu(true);
+				});
+
+				canvas.addEventListener(
+					"wheel",
+					(event) => {
+						event.preventDefault();
+						if (focus.target === 1) {
+							closeMark();
+							return;
+						}
+						// Anchor on the target camera, not the drawn one, or the point under the
+						// cursor drifts while the easing catches up.
+						const before = planeAt(event.clientX, event.clientY, target);
+						const step = event.ctrlKey ? 0.012 : 0.0022;
+						const next = target.zoom * Math.exp(-event.deltaY * step);
+						target.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
+						const after = planeAt(event.clientX, event.clientY, target);
+						target.x += before.x - after.x;
+						target.y += before.y - after.y;
+						needsDraw = true;
+					},
+					{ passive: false },
+				);
+
+				addEventListener("keydown", (event) => {
+					if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
+						openPalette(!paletteOpen);
+						event.preventDefault();
+						return;
+					}
+					if (paletteOpen) return; // The command bar owns the keyboard while it is up.
+
+					if (event.key === "Escape") {
+						// The popover is the innermost thing open, so it closes first.
+						if (menuOpen) openImageMenu(false);
+						else closeMark();
+						return;
+					}
+					if (focus.target === 1) {
+						if (event.key === "ArrowRight") stepMark(1);
+						else if (event.key === "ArrowLeft") stepMark(-1);
+						else return;
+						event.preventDefault();
+						return;
+					}
+
+					const nudge = 240 / camera.zoom;
+					if (event.key === "0") {
+						target.x = 0.5;
+						target.y = 0.5;
+						target.zoom = START_ZOOM;
+					} else if (event.key === "ArrowLeft") target.x -= nudge;
+					else if (event.key === "ArrowRight") target.x += nudge;
+					else if (event.key === "ArrowUp") target.y -= nudge;
+					else if (event.key === "ArrowDown") target.y += nudge;
+					else if (event.key === "+" || event.key === "=")
+						target.zoom = Math.min(MAX_ZOOM, target.zoom * 1.2);
+					else if (event.key === "-") target.zoom = Math.max(MIN_ZOOM, target.zoom / 1.2);
+					else if (event.key === "g" || event.key === "G") globe = !globe;
+					else return;
+					event.preventDefault();
+					needsDraw = true;
+				});
+
+				addEventListener("resize", () => {
+					needsDraw = true;
+					if (hero.dataset.shown === "true") showHero(true);
+				});
+
+				// First frame draws whatever has arrived; the rest of the set follows once
+				// the visible marks are in.
+				requestAnimationFrame(frame);
+				setTimeout(requestAll, 400);
+			}
+
+			main().catch((error) => {
+				fail(error instanceof Error ? error.message : String(error));
+			});
+		</script>
+	</body>
+</html>

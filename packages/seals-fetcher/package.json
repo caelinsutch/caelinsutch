@@ -1,0 +1,27 @@
+{
+	"name": "@agency-seals/fetcher",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Resolves agency seals on Wikimedia Commons and writes them into @agency-seals/seals.",
+	"type": "module",
+	"scripts": {
+		"check": "bun src/cli.ts check",
+		"discover": "bun src/cli.ts discover",
+		"fetch": "bun src/cli.ts fetch",
+		"prune": "bun src/cli.ts prune",
+		"seals": "bun src/cli.ts",
+		"search": "bun src/cli.ts search",
+		"type-check": "tsc --noEmit",
+		"verify": "bun src/cli.ts verify"
+	},
+	"dependencies": {
+		"@agency-seals/seals": "workspace:*",
+		"commander": "^15.0.0",
+		"zod": "4.4.3"
+	},
+	"devDependencies": {
+		"@agency-seals/typescript-config": "workspace:*",
+		"@types/bun": "1.3.14",
+		"typescript": "5.9.3"
+	}
+}
