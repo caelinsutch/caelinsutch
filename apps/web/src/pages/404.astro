@@ -1,4 +1,5 @@
 ---
+import PostHog from "../components/PostHog.astro";
 import { NotFound } from "@caelinsutch/ui/not-found";
 import "@caelinsutch/ui/theme.css";
 import "@caelinsutch/ui/not-found.css";
@@ -13,6 +14,7 @@ Astro.response.status = 404;
 		<meta name="robots" content="noindex" />
 		<link rel="icon" href="/favicon.svg" />
 		<title>404 — Page not found — Caelin Sutch</title>
+		<PostHog />
 	</head>
 	<body>
 		<NotFound label="Back home" />

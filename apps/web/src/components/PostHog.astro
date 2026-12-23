@@ -1,0 +1,10 @@
+<script>
+	if (import.meta.env.PROD) {
+		const { default: posthog } = await import("posthog-js");
+		posthog.init("phc_CZACtd4EcEKgprMXaYg9NgZW6Lp7zWsbWCRVRZUasz9a", {
+			api_host: "https://us.i.posthog.com",
+			defaults: "2026-08-30",
+			session_recording: { maskAllInputs: true },
+		});
+	}
+</script>

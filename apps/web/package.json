@@ -22,6 +22,7 @@
 		"@caelinsutch/arcade": "workspace:*",
 		"@caelinsutch/ui": "workspace:*",
 		"astro": "catalog:web",
+		"posthog-js": "^1.467.10",
 		"react": "catalog:react",
 		"react-dom": "catalog:react",
 		"three": "0.188.0"
