@@ -41,7 +41,7 @@ export function ExperimentGallery() {
 							borderRadius: "var(--radius-16)",
 						}}
 					>
-						{href && !download ? (
+						{"preview" in experiment && experiment.preview === "image" ? (
 							<img alt="" loading="lazy" src={`/experiments/${slug}.jpg`} />
 						) : (
 							<video
