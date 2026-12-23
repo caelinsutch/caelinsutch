@@ -199,7 +199,16 @@ for (const file of readdirSync("dist/dev/components", { recursive: true })) {
 mkdirSync("dist/_astro", { recursive: true });
 for (const asset of assets) {
 	const source = "gallery/_astro/" + asset;
-	cpSync(source, "dist/_astro/" + asset);
+	if (asset.endsWith(".css")) {
+		// The archived shell has its own serif declarations. Use the live UI theme.
+		const css = readFileSync(source, "utf8")
+			.replaceAll(/@font-face\{font-family:Rhymes[^}]*\}/g, "")
+			.replaceAll(/var\(--font-rhymes(?:-display)?\), "Rhymes Fallback"/g, "var(--serif-face)")
+			.replaceAll(/--font-rhymes(?:-display)?:"Rhymes (?:Display|Text)"/g, "");
+		writeFileSync("dist/_astro/" + asset, css);
+	} else {
+		cpSync(source, "dist/_astro/" + asset);
+	}
 	if (/\.(m?js|css)$/.test(asset)) {
 		collectAssets(readFileSync(source, "utf8"));
 	}
@@ -339,7 +348,7 @@ writeFileSync(
 );
 
 // Make the same fonts available to clean production builds without committing binaries.
-mkdirSync("dist/fonts", { recursive: true });
+cpSync("fonts", "dist/fonts", { recursive: true });
 for (const row of readFileSync("fonts.sha256", "utf8").trim().split("\n")) {
 	const [, source] = row.split(/\s+/);
 	cpSync(source, "dist/fonts/" + source.split("/").pop());
@@ -350,6 +359,9 @@ for (const row of readFileSync("fonts.sha256", "utf8").trim().split("\n")) {
 const cssPath = "dist/controls.css";
 let css = readFileSync(cssPath, "utf8");
 for (const file of readdirSync("dist/fonts")) {
+	if (!file.endsWith(".woff2")) {
+		continue;
+	}
 	const bytes = readFileSync("dist/fonts/" + file).toString("base64");
 	css = css.replaceAll("data:font/woff2;base64," + bytes, "/fonts/" + file);
 }

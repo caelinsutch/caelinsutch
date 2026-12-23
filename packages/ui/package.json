@@ -6,7 +6,7 @@
 	"exports": {
 		".": "./src/index.tsx",
 		"./fonts/body": "./gallery/_astro/helvetica-now-text-400.DgICZbSh.woff2",
-		"./fonts/display": "./gallery/_astro/rhymes-display-regular.C9G6ykf7.woff2",
+		"./fonts/display": "./fonts/newsreader-regular.woff2",
 		"./theme.css": "./src/theme.css",
 		"./icons": "./src/streamline.tsx",
 		"./not-found": "./src/NotFound.tsx",
@@ -21,7 +21,8 @@
 		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
 		"format": "oxfmt --write .",
 		"format:check": "oxfmt --check .",
-		"deploy": "bun run build && wrangler deploy"
+		"deploy": "bun run build && wrangler deploy",
+		"render:gallery": "sh restore-fonts.sh && node reel/render.mjs"
 	},
 	"dependencies": {
 		"@base-ui/react": "catalog:ui",
@@ -36,6 +37,8 @@
 		"zod": "catalog:ui"
 	},
 	"devDependencies": {
+		"@caelinsutch/reel": "workspace:*",
+		"@napi-rs/canvas": "1.2.1",
 		"@stylexjs/unplugin": "catalog:ui",
 		"@types/react": "catalog:react",
 		"@types/react-dom": "catalog:react",

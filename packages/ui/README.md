@@ -39,7 +39,7 @@ export function EmailForm() {
 }
 ```
 
-The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Rhymes Display for large headings, Rhymes Text for serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on gold for primary actions. Links use deep gold on light surfaces and light gold on dark surfaces.
+The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Newsreader for large headings and serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on gold for primary actions. Links use deep gold on light surfaces and light gold on dark surfaces.
 
 ## Dependency versions
 
@@ -54,3 +54,9 @@ The gallery uses the exported shell and layout CSS. It mounts 22 local examples 
 The icon gallery loads [Streamline Flex](https://www.streamlinehq.com/discover/flex) on demand. Use individual imports from `@iconify-icons/streamline-flex` in components. The check, plus and chevrons in `src/streamline.tsx` come from Streamline Core. Both sets are by [Streamline](https://github.com/webalys-hq/streamline-vectors) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The other 13 entries use the original compiled examples. Source for several app-specific previews depends on workspace packages absent from this export. The original static export remains in `gallery`. Edit the branding in `gallery.mjs`. The generated `dist` directory is disposable.
+
+## Gallery reel
+
+Run `bun run --cwd packages/ui render:gallery` from the repo root with Node 24 and FFmpeg with libx264 installed. The [composition](./reel/gallery.mjs) uses the theme’s desktop type sizes and Reel’s beat grid. Rendering replaces the design-system MP4 and JPG in the web app.
+
+Newsreader Regular (Latin) comes from @fontsource/newsreader 5.3.1 under the [SIL Open Font License](./fonts/Newsreader-OFL.txt).

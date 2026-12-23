@@ -2,15 +2,15 @@
 	"name": "@caelinsutch/reel",
 	"private": true,
 	"type": "module",
-	"exports": "./index.ts",
+	"exports": {
+		".": "./index.ts",
+		"./render": "./render.mjs"
+	},
 	"scripts": {
 		"test": "tsc --noEmit && node --test reel.test.mjs",
-		"lint": "oxlint -c ../../oxlint.config.ts .",
-		"render": "sh ../ui/restore-fonts.sh && node render.mjs"
+		"lint": "oxlint -c ../../oxlint.config.ts ."
 	},
 	"devDependencies": {
-		"@iconify-json/streamline-flex": "catalog:ui",
-		"@napi-rs/canvas": "1.2.1",
 		"typescript": "catalog:tooling"
 	}
 }

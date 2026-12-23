@@ -90,8 +90,6 @@
     "packages/reel": {
       "name": "@caelinsutch/reel",
       "devDependencies": {
-        "@iconify-json/streamline-flex": "catalog:ui",
-        "@napi-rs/canvas": "1.2.1",
         "typescript": "catalog:tooling",
       },
     },
@@ -111,6 +109,8 @@
         "zod": "catalog:ui",
       },
       "devDependencies": {
+        "@caelinsutch/reel": "workspace:*",
+        "@napi-rs/canvas": "1.2.1",
         "@stylexjs/unplugin": "catalog:ui",
         "@types/react": "catalog:react",
         "@types/react-dom": "catalog:react",

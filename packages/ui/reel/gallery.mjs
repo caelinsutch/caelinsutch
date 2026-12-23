@@ -1,24 +1,32 @@
 import { createCanvas, GlobalFonts, Path2D, loadImage } from "@napi-rs/canvas";
 import { icons } from "@iconify-json/streamline-flex";
 import { readFileSync } from "node:fs";
-import { beatGrid, cursor, progress, easeOut, spring, sequence } from "./index.ts";
+import { beatGrid, cursor, progress, easeOut, spring, sequence } from "@caelinsutch/reel";
+import postcss from "postcss";
 export const grid = beatGrid(120, 60);
 const { beat } = grid;
-const fonts = readFileSync(new URL("../ui/fonts.sha256", import.meta.url), "utf8")
+const fonts = readFileSync(new URL("../fonts.sha256", import.meta.url), "utf8")
 	.trim()
 	.split("\n");
 for (const [file, font] of [
-	["rhymes-display-regular", "Rhymes"],
 	["helvetica-now-text-400", "Text"],
 	["helvetica-now-text-500", "Medium"],
 ]) {
 	const path = fonts.find((row) => row.includes("/" + file + ".")).split(/\s+/)[1];
-	if (!GlobalFonts.register(readFileSync(new URL("../ui/" + path, import.meta.url)), font)) {
+	if (!GlobalFonts.register(readFileSync(new URL("../" + path, import.meta.url)), font)) {
 		throw Error("Cannot load " + file);
 	}
 }
+if (
+	!GlobalFonts.register(
+		readFileSync(new URL("../fonts/newsreader-regular.woff2", import.meta.url)),
+		"Newsreader",
+	)
+) {
+	throw Error("Cannot load Newsreader");
+}
 const mark = new Path2D(
-	readFileSync(new URL("../../apps/web/public/favicon.svg", import.meta.url), "utf8").match(
+	readFileSync(new URL("../../../apps/web/public/favicon.svg", import.meta.url), "utf8").match(
 		/ d="([^"]+)"/,
 	)[1],
 );
@@ -285,16 +293,6 @@ const dates = cursor(
 	],
 	[beat(1)],
 );
-const fontSize = { start: beat(1), duration: beat(2), x: 583, y: 540, drag: true };
-const type = cursor(
-	{ x: 372, y: 439 },
-	[
-		{ start: 0, duration: 0.4, x: 215, y: 540 },
-		fontSize,
-		{ start: 1.56, duration: 0.35, x: 778, y: 549, bend: -12 },
-	],
-	[beat(4)],
-);
 const chooseIcons = cursor(
 	{ x: 740, y: 503 },
 	[
@@ -436,31 +434,47 @@ function calendar(t) {
 		pointer(dates, t, 1 - E(days.start + days.duration, 0.15));
 	});
 }
-function typography(t) {
-	const k = progress(t, fontSize.start, fontSize.duration),
-		swap = progress(t, beat(4), 0.23),
-		size = 112 + 126 * k;
-	panel(104, 99, 752, 522, 40);
-	text("Typography", 151, 176, 35, "Medium");
-	text(swap > 0.5 ? "Helvetica Now" : "Rhymes Display", 808, 176, 28, "Text", grey, "right");
-	rect(150, 211, 660, 1, 0, "#ddd");
-	c.save();
-	c.beginPath();
-	c.rect(117, 218, 728, 277);
-	c.clip();
-	for (let i = 0; i < 2; i++) {
-		const offset = i - swap;
-		text("Aa", 480, 383 + size * 0.29 + offset * 292, size, i ? "Text" : "Rhymes", ink, "center");
+// Resolve the upper bound of fluid type tokens at the default 16px root size.
+const sizes = new Map();
+postcss
+	.parse(readFileSync(new URL("../src/theme.css", import.meta.url), "utf8"))
+	.walkDecls(/^--text-/, ({ prop, value }) => {
+		const match = /([0-9.]+)rem\)?$/.exec(value);
+		if (match) {
+			sizes.set(prop.slice(7), Number(match[1]) * 16);
+		}
+	});
+const ramp = [
+	["heading-l", "Heading L", "Newsreader"],
+	["heading-m", "Heading M", "Newsreader"],
+	["heading-s", "Heading S", "Text"],
+	["body-m", "Body M", "Text"],
+	["label-s", "Label S", "Text"],
+].map(([token, label, face]) => {
+	const size = sizes.get(token);
+	if (!size) {
+		throw Error("Missing type size: " + token);
 	}
-	c.restore();
-	rect(159, 535, 476, 10, 6, "#e5e5e5");
-	rect(159, 535, 56 + 368 * k, 10, 6, ink);
-	panel(190 + 368 * k, 515, 50, 50, 25);
-	rect(678, 502, 132, 75, 38, ash);
-	panel(683 + 59 * swap, 507, 63, 65, 32);
-	text("A", 714, 553, 37, "Rhymes", ink, "center");
-	text("A", 773, 552, 32, "Text", ink, "center");
-	pointer(type, t, 1 - progress(t, 2.3, 0.21));
+	return { label, face, size };
+});
+function typography(t) {
+	panel(94, 54, 772, 612, 40);
+	text("Typography", 144, 128, 34, "Medium");
+	text("Desktop", 816, 126, 26, "Text", grey, "right");
+	rect(144, 161, 672, 1, 0, "#ddd");
+	let y = 185;
+	for (const [i, { label, face, size }] of ramp.entries()) {
+		const enter = progress(t, beat(i * 0.5), 0.28, easeOut);
+		const height = size * 1.65 + 34;
+		const center = y + height / 2;
+		layer(enter, () =>
+			move(0, 24 * (1 - enter), 0, () => {
+				text(label, 144, center + size * (face === "Newsreader" ? 0.42 : 0.54), size * 1.65, face);
+				text(size + " px", 816, center + 9, 26, "Text", grey, "right");
+			}),
+		);
+		y += height;
+	}
 }
 function symbols(t) {
 	for (let i = 0; i < 20; i++) {

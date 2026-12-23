@@ -62,25 +62,8 @@
 	font-display: swap;
 }
 @font-face {
-	font-family: Rhymes Text;
-	src: url(../gallery/_astro/rhymes-text-regular.DRsO9i-l.woff2) format("woff2");
-	font-feature-settings:
-		"liga" on,
-		"clig" on,
-		"dlig" off,
-		"hlig" off;
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: Rhymes Display;
-	src: url(../gallery/_astro/rhymes-display-regular.C9G6ykf7.woff2) format("woff2");
-	font-feature-settings:
-		"liga" on,
-		"clig" on,
-		"dlig" off,
-		"hlig" off;
+	font-family: Newsreader;
+	src: url(../fonts/newsreader-regular.woff2) format("woff2");
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
@@ -358,8 +341,8 @@
 	--shadow-elevation-2: 0 4px 24px 0 rgba(21, 21, 21, 0.16);
 	--shadow-slider-thumb: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
 	--body-face: "Helvetica Now Text", Arial, Helvetica, sans-serif;
-	--display-face: "Rhymes Display", "Times New Roman", serif;
-	--serif-face: "Rhymes Text", "Times New Roman", serif;
+	--display-face: "Newsreader", "Times New Roman", Times, serif;
+	--serif-face: var(--display-face);
 }
 
 /* Extend compact touch targets without enlarging the visible circle. */

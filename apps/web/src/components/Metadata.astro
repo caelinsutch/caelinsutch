@@ -13,7 +13,7 @@ if (!home) {
 	throw new Error("Set site in astro.config.mjs for absolute metadata URLs");
 }
 const url = new URL(Astro.url.pathname, home).href;
-const image = new URL(scene ? "/experiments/" + scene + ".jpg" : "/og.png?v=rhymes", home).href;
+const image = new URL(scene ? "/experiments/" + scene + ".jpg" : "/og.png?v=newsreader", home).href;
 const alt = scene ? title : profile.name;
 const author = {
 	"@type": "Person",
