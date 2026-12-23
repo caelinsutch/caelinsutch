@@ -3,9 +3,9 @@ import { once } from "node:events";
 import { mkdtemp, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { canvas, duration, renderFrame } from "./gallery.mjs";
+import { canvas, duration, grid, renderFrame } from "./gallery.mjs";
 
-const fps = 60;
+const { fps } = grid;
 const target = new URL("../../apps/web/public/experiments/", import.meta.url);
 const dir = await mkdtemp(join(tmpdir(), "gallery-"));
 const video = join(dir, "design-system.mp4");

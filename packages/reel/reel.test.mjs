@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cursor, sequence, progress, mix, spring } from "./index.ts";
+import { beatGrid, cursor, sequence, progress, mix, spring } from "./index.ts";
 test("clamp, seek and cut at exact frame boundaries", () => {
 	assert.equal(progress(0, 1, 0.2, spring), 0);
 	assert.equal(progress(1.2, 1, 0.2, spring), 1);
@@ -47,4 +47,16 @@ test("a sequence offsets the poster and wraps through the same frame", () => {
 	assert.deepEqual(reel.sample(0), reel.sample(reel.duration));
 	assert.deepEqual(reel.sample(-1), { scene: "results", time: 1.5 });
 	assert.throws(() => sequence([]), RangeError);
+});
+
+test("beats, subdivisions and bars share the render clock", () => {
+	const grid = beatGrid(120, 60);
+	assert.equal(grid.beat(1.5), 0.75);
+	assert.equal(grid.bar(7), 14);
+	assert.equal(grid.frame(28), 840);
+	assert.equal(beatGrid(123, 30, 3).frame(123), 1800);
+	assert.equal(beatGrid(90, 24, 3).bar(1), 2);
+	assert.throws(() => beatGrid(0, 60), RangeError);
+	assert.throws(() => beatGrid(120, Number.NaN), RangeError);
+	assert.throws(() => beatGrid(120, 60, 1.5), RangeError);
 });

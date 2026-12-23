@@ -109,3 +109,20 @@ export function sequence<T>(
 		},
 	};
 }
+
+// Round absolute positions only. A beat can span a fractional number of frames.
+export function beatGrid(bpm: number, fps: number, beatsPerBar = 4) {
+	if (
+		![bpm, fps, beatsPerBar].every((value) => Number.isFinite(value) && value > 0) ||
+		!Number.isInteger(beatsPerBar)
+	) {
+		throw new RangeError("Expected positive BPM and FPS and a positive integer bar length");
+	}
+	const beat = (count: number) => (count * 60) / bpm;
+	return {
+		fps,
+		beat,
+		bar: (count: number) => beat(count * beatsPerBar),
+		frame: (count: number) => Math.round(beat(count) * fps),
+	};
+}

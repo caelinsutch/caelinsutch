@@ -1,7 +1,9 @@
 import { createCanvas, GlobalFonts, Path2D, loadImage } from "@napi-rs/canvas";
 import { icons } from "@iconify-json/streamline-flex";
 import { readFileSync } from "node:fs";
-import { cursor, progress, easeOut, spring, sequence } from "./index.ts";
+import { beatGrid, cursor, progress, easeOut, spring, sequence } from "./index.ts";
+export const grid = beatGrid(120, 60);
+const { beat } = grid;
 const fonts = readFileSync(new URL("../ui/fonts.sha256", import.meta.url), "utf8")
 	.trim()
 	.split("\n");
@@ -84,10 +86,10 @@ function line(path, w = 3, color = ink) {
 }
 function search(t, showButton = true) {
 	const E = (start, duration) => progress(t, start, duration);
-	const result = E(0.46, 0.32) - E(1.37, 0.28),
-		open = E(1.37, 0.28);
+	const result = E(0.46, 0.32) - E(beat(2.5), 0.28),
+		open = E(beat(2.5), 0.28);
 	const hover = E(1.05, 0.12),
-		toggle = 1 - E(2.26, 0.18);
+		toggle = 1 - E(beat(4), 0.18);
 	const w = 626 + 76 * open,
 		h = 110 + 200 * result + 380 * open,
 		x = (960 - w) / 2,
@@ -106,7 +108,7 @@ function search(t, showButton = true) {
 	c.roundRect(x, y, w, h, r);
 	c.clip();
 	const query = "Button".slice(0, [0.24, 0.35, 0.45, 0.59, 0.66, 0.76].filter((s) => t > s).length);
-	const search = 1 - E(1.37, 0.14);
+	const search = 1 - E(beat(2.5), 0.14);
 	layer(search, () => {
 		move(x + 44, y + 39, 0, () => {
 			c.beginPath();
@@ -146,7 +148,7 @@ function search(t, showButton = true) {
 			text("Typography", x + w - 45, y + 264, 23, "Text", grey, "right");
 		});
 	});
-	layer(E(1.43, 0.16), () => {
+	layer(E(beat(2.5) + 0.06, 0.16), () => {
 		sun(x + 42, y + 39, 47, ink);
 		text("Caelin Design System", x + 108, y + 75, 32, "Medium");
 		rect(x + w - 98, y + 33, 62, 62, 31, ash);
@@ -160,8 +162,8 @@ function search(t, showButton = true) {
 		c.restore();
 		text("Primary", x + 381, y + 188, 26, "Medium", toggle > 0.5 ? grey : ink, "center");
 		text("Secondary", x + 559, y + 188, 26, "Medium", toggle > 0.5 ? ink : grey, "center");
-		layer(showButton ? E(1.51, 0.16) : 0, () => {
-			const sz = 0.87 + 0.13 * E(1.51, 0.21);
+		layer(showButton ? E(beat(2.5) + 0.14, 0.16) : 0, () => {
+			const sz = 0.87 + 0.13 * E(beat(2.5) + 0.14, 0.21);
 			move(480, y + 341, 0, () => {
 				c.scale(sz, sz);
 				const v = Math.round(21 + 216 * toggle),
@@ -253,61 +255,61 @@ function check(x, y, k) {
 const findButton = cursor(
 	{ x: 821, y: 509 },
 	[
-		{ start: 0.58, duration: 0.63, x: 563, y: 368, bend: 38 },
-		{ start: 1.52, duration: 0.59, x: 546, y: 294, bend: -16 },
+		{ start: 0.53, duration: 0.6, x: 563, y: 368, bend: 38 },
+		{ start: 1.39, duration: 0.49, x: 546, y: 294, bend: -16 },
 	],
-	[1.37, 2.26],
+	[beat(2.5), beat(4)],
 );
 const confirm = cursor(
 	{ x: 546, y: 294 },
-	[{ start: 0, duration: 0.46, x: 632, y: 385, bend: -16 }],
-	[0.58],
+	[{ start: 0, duration: 0.4, x: 632, y: 385, bend: -16 }],
+	[beat(1)],
 );
-const radius = { start: 1.3, duration: 0.72, x: 704, y: 515, drag: true };
+const radius = { start: beat(2.5), duration: beat(1), x: 704, y: 515, drag: true };
 const adjust = cursor(
 	{ x: 453, y: 343 },
 	[
-		{ start: 0.02, duration: 0.42, x: 262, y: 238 },
-		{ start: 0.69, duration: 0.48, x: 272, y: 515, bend: -27 },
+		{ start: 0.02, duration: 0.39, x: 262, y: 238 },
+		{ start: 0.63, duration: 0.48, x: 272, y: 515, bend: -27 },
 		radius,
 	],
-	[0.55],
+	[beat(1)],
 );
-const days = { start: 1.46, duration: 0.62, x: 632, y: 411, drag: true };
+const days = { start: beat(3), duration: beat(1.5), x: 632, y: 411, drag: true };
 const dates = cursor(
 	{ x: 789, y: 377 },
 	[
-		{ start: 0, duration: 0.49, x: 705, y: 131, bend: -20 },
+		{ start: 0, duration: 0.4, x: 705, y: 131, bend: -20 },
 		{ start: 0.74, duration: 0.55, x: 328, y: 411, bend: 30 },
 		days,
 	],
-	[0.61],
+	[beat(1)],
 );
-const fontSize = { start: 0.59, duration: 0.85, x: 583, y: 540, drag: true };
+const fontSize = { start: beat(1), duration: beat(2), x: 583, y: 540, drag: true };
 const type = cursor(
 	{ x: 372, y: 439 },
 	[
-		{ start: 0, duration: 0.43, x: 215, y: 540 },
+		{ start: 0, duration: 0.4, x: 215, y: 540 },
 		fontSize,
-		{ start: 1.59, duration: 0.43, x: 778, y: 549, bend: -12 },
+		{ start: 1.56, duration: 0.35, x: 778, y: 549, bend: -12 },
 	],
-	[2.13],
+	[beat(4)],
 );
 const chooseIcons = cursor(
 	{ x: 740, y: 503 },
 	[
 		{ start: 0.08, duration: 0.55, x: 639, y: 302 },
-		{ start: 0.92, duration: 0.53, x: 498, y: 447, bend: 14 },
+		{ start: 0.88, duration: 0.5, x: 498, y: 447, bend: 14 },
 	],
-	[0.76, 1.58],
+	[beat(1.5), beat(3)],
 );
 const appearance = cursor(
 	{ x: 492, y: 372 },
 	[{ start: 0.04, duration: 0.61, x: 742, y: 490, bend: -35 }],
-	[0.8],
+	[beat(1.5)],
 );
 function gallery(t) {
-	const zoom = 1 + 0.1 * progress(t, 0.57, 0.62) - 0.1 * progress(t, 1.37, 0.28);
+	const zoom = 1 + 0.1 * progress(t, 0.57, 0.62) - 0.1 * progress(t, beat(2.5), 0.28);
 	scale(480, 360, zoom, () => {
 		search(t);
 		pointer(findButton, t, progress(t, 0.58, 0.2));
@@ -315,7 +317,7 @@ function gallery(t) {
 }
 function button(t) {
 	const E = (s, d) => progress(t, s, d);
-	const k = E(0.59, 0.24),
+	const k = E(beat(1), 0.24),
 		w = 552 - 168 * k;
 	const push = progress(t, 0, 0.24, easeOut);
 	if (push < 1) {
@@ -326,21 +328,21 @@ function button(t) {
 		scale(
 			480,
 			360,
-			((316 + 236 * push) / 552) * (1 - 0.08 * (E(0.5, 0.08) - E(0.61, 0.15))),
+			((316 + 236 * push) / 552) * (1 - 0.08 * (E(beat(1) - 0.08, 0.08) - E(beat(1) + 0.03, 0.15))),
 			() => {
 				panel(480 - w / 2, 266, w, 188, 94, ink);
-				layer(1 - E(0.58, 0.115), () => {
+				layer(1 - E(beat(1), 0.115), () => {
 					text("Continue", 433, 384 - 38 * k, 67, "Medium", "white", "center");
 					move(620, 360, 0, () => line("M0 0H53 M27 -26L53 0L27 26", 7, "white"));
 				});
-				layer(E(0.66, 0.13), () => {
+				layer(E(beat(1) + 0.08, 0.13), () => {
 					text("Done", 438, 384 + 36 * (1 - k), 67, "Medium", "white", "center");
 					move(553, 355, 0, () => line("M0 4L20 24L64 -20", 8, "white"));
 				});
 			},
 		),
 	);
-	pointer(confirm, t, 1 - E(0.81, 0.22));
+	pointer(confirm, t, 1 - E(0.78, 0.19));
 }
 function controls(t) {
 	const E = (s, d) => progress(t, s, d);
@@ -357,7 +359,7 @@ function controls(t) {
 		scale(x + w / 2, y + h / 2, 0.8 + 0.2 * k, () => {
 			panel(x, y, w, h);
 			if (i === 0) {
-				const n = E(0.55, 0.18);
+				const n = E(beat(1), 0.18);
 				toggle(x + 54, y + 67, n);
 				check(x + 216, y + 73, n);
 			} else if (i === 1) {
@@ -381,16 +383,16 @@ function controls(t) {
 }
 function calendar(t) {
 	const E = (s, d) => progress(t, s, d);
-	const month = E(0.61, 0.29),
+	const month = E(beat(1), 0.29),
 		range = E(days.start, days.duration);
 	scale(480, 360, 0.91 + 0.09 * progress(t, -0.02, 0.36, spring), () => {
 		panel(178, 56, 604, 608, 40);
 		for (let j = 0; j < 2; j++) {
-			const o = j ? E(0.74, 0.14) : 1 - E(0.61, 0.13);
+			const o = j ? E(beat(1) + 0.13, 0.14) : 1 - E(beat(1), 0.13);
 			layer(o, () => text(["May 2026", "June 2026"][j], 223, 140 + (j - month) * 60, 40, "Medium"));
 		}
 		move(617, 124, 0, () => line("M6 -12L-6 0L6 12"));
-		scale(702, 124, 1 - 0.1 * (E(0.54, 0.07) - E(0.64, 0.15)), () => {
+		scale(702, 124, 1 - 0.1 * (E(beat(1) - 0.07, 0.07) - E(beat(1) + 0.03, 0.15)), () => {
 			rect(671, 93, 62, 62, 31, ash);
 			move(702, 124, 0, () => line("M-6 -12L6 0L-6 12"));
 		});
@@ -403,14 +405,20 @@ function calendar(t) {
 		c.clip();
 		for (let j = 0; j < 2; j++) {
 			const left = (j - month) * 575;
-			if (j && t > 1.38) {
+			if (j && t > days.start - 0.08) {
 				rect(328, 377, 304 * range + 1, 60, 0, "#eee");
 			}
 			for (let d = 1; d <= (j ? 30 : 31); d++) {
 				const index = d - 1 + (j ? 1 : 5),
 					x = 252 + 76 * (index % 7) + left,
 					y = 271 + 68 * Math.floor(index / 7);
-				const selected = j && (d === 15 ? E(1.38, 0.13) : d === 19 ? E(2.03, 0.14) : 0);
+				const selected =
+					j &&
+					(d === 15
+						? E(days.start - 0.08, 0.13)
+						: d === 19
+							? E(days.start + days.duration - 0.05, 0.14)
+							: 0);
 				if (selected) {
 					rect(
 						x - 31 * selected,
@@ -425,12 +433,12 @@ function calendar(t) {
 			}
 		}
 		c.restore();
-		pointer(dates, t, 1 - E(2.1, 0.15));
+		pointer(dates, t, 1 - E(days.start + days.duration, 0.15));
 	});
 }
 function typography(t) {
 	const k = progress(t, fontSize.start, fontSize.duration),
-		swap = progress(t, 2.13, 0.23),
+		swap = progress(t, beat(4), 0.23),
 		size = 112 + 126 * k;
 	panel(104, 99, 752, 522, 40);
 	text("Typography", 151, 176, 35, "Medium");
@@ -462,7 +470,8 @@ function symbols(t) {
 		if (p < 0.01) {
 			continue;
 		}
-		const chosen = i === 8 ? progress(t, 0.76, 0.12) : i === 12 ? progress(t, 1.58, 0.12) : 0;
+		const chosen =
+			i === 8 ? progress(t, beat(1.5), 0.12) : i === 12 ? progress(t, beat(3), 0.12) : 0;
 		scale(x, y, p * (1 + chosen * 0.035), () => {
 			panel(x - 61, y - 61, 122, 122, 31, chosen > 0.5 ? ink : "white");
 			if (chosen > 0.5) {
@@ -472,10 +481,10 @@ function symbols(t) {
 			c.filter = "none";
 		});
 	}
-	pointer(chooseIcons, t, 1 - progress(t, 1.66, 0.14));
+	pointer(chooseIcons, t, 1 - progress(t, 1.78, 0.16));
 }
 function themeSwitch(t) {
-	const theme = progress(t, 0.8, 0.42),
+	const theme = progress(t, beat(1.5), 0.35),
 		z = 0.96 + 0.04 * progress(t, 0, 0.17, easeOut);
 	function draw(dark) {
 		const col = dark ? "white" : ink,
@@ -517,7 +526,7 @@ function themeSwitch(t) {
 		c.restore();
 	}
 	pointer(appearance, t, 1 - progress(t, 1.05, 0.23));
-	const close = progress(t, 1.36, 0.24, easeOut);
+	const close = progress(t, beat(2.5), 0.24, easeOut);
 	if (close > 0) {
 		c.save();
 		c.beginPath();
@@ -527,17 +536,17 @@ function themeSwitch(t) {
 		c.restore();
 	}
 }
-// Durations in seconds. Begin and end on the gallery, partway through the search shot.
+// Seven bars. Open on the first frame of the Continue close-up.
 const shots = [
-	[2.65, gallery],
-	[1.08, button],
-	[2.2, controls],
-	[2.3, calendar],
-	[2.52, typography],
-	[1.85, symbols],
-	[1.6, themeSwitch],
+	[beat(5), gallery],
+	[beat(2), button],
+	[beat(4), controls],
+	[beat(5), calendar],
+	[beat(5), typography],
+	[beat(4), symbols],
+	[beat(3), themeSwitch],
 ];
-const reel = sequence(shots, 2.45);
+const reel = sequence(shots, shots[0][0]);
 export const duration = reel.duration;
 export function renderFrame(time) {
 	const frame = reel.sample(time);
