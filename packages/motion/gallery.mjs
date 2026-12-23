@@ -82,12 +82,12 @@ function line(path, w = 3, color = ink) {
 	c.lineJoin = "round";
 	c.stroke(new Path2D(path));
 }
-function search(t) {
+function search(t, showButton = true) {
 	const E = (start, duration) => progress(t, start, duration);
-	const result = E(0.46, 0.32) - E(1.37, 0.36),
-		open = E(1.37, 0.36);
+	const result = E(0.46, 0.32) - E(1.37, 0.28),
+		open = E(1.37, 0.28);
 	const hover = E(1.05, 0.12),
-		toggle = E(2.26, 0.18) - E(2.97, 0.18);
+		toggle = 1 - E(2.26, 0.18);
 	const w = 626 + 76 * open,
 		h = 110 + 200 * result + 380 * open,
 		x = (960 - w) / 2,
@@ -146,7 +146,7 @@ function search(t) {
 			text("Typography", x + w - 45, y + 264, 23, "Text", grey, "right");
 		});
 	});
-	layer(E(1.52, 0.17), () => {
+	layer(E(1.43, 0.16), () => {
 		sun(x + 42, y + 39, 47, ink);
 		text("Caelin Design System", x + 108, y + 75, 32, "Medium");
 		rect(x + w - 98, y + 33, 62, 62, 31, ash);
@@ -160,8 +160,8 @@ function search(t) {
 		c.restore();
 		text("Primary", x + 381, y + 188, 26, "Medium", toggle > 0.5 ? grey : ink, "center");
 		text("Secondary", x + 559, y + 188, 26, "Medium", toggle > 0.5 ? ink : grey, "center");
-		layer(E(1.59, 0.16), () => {
-			const sz = 0.87 + 0.13 * E(1.6, 0.23);
+		layer(showButton ? E(1.51, 0.16) : 0, () => {
+			const sz = 0.87 + 0.13 * E(1.51, 0.21);
 			move(480, y + 341, 0, () => {
 				c.scale(sz, sz);
 				const v = Math.round(21 + 216 * toggle),
@@ -180,7 +180,7 @@ function search(t) {
 	c.restore();
 }
 const names =
-	"home-2 camera-1 music-note-circle flash-3 cloud user-circle-single blank-calendar flower heart star-circle bell earth-1 mail-send-envelope link-chain smiley-blessed bookmark sun copy-2 download-arrow phone".split(
+	"home-2 camera-1 music-note-circle flash-3 cloud user-circle-single blank-calendar flower heart star-circle bell earth-1 sun link-chain smiley-blessed bookmark mail-send-envelope copy-2 download-arrow phone".split(
 		" ",
 	);
 const shapes = {};
@@ -254,26 +254,24 @@ const findButton = cursor(
 	{ x: 821, y: 509 },
 	[
 		{ start: 0.58, duration: 0.63, x: 563, y: 368, bend: 38 },
-		{ start: 1.52, duration: 0.59, x: 731, y: 295, bend: -18 },
-		{ start: 2.43, duration: 0.42, x: 546, y: 294, bend: 9 },
+		{ start: 1.52, duration: 0.59, x: 546, y: 294, bend: -16 },
 	],
-	[1.37, 2.26, 2.97],
+	[1.37, 2.26],
 );
 const confirm = cursor(
-	{ x: 544, y: 254 },
+	{ x: 546, y: 294 },
 	[{ start: 0, duration: 0.46, x: 632, y: 385, bend: -16 }],
 	[0.58],
 );
-const radius = { start: 2.18, duration: 0.72, x: 704, y: 515, drag: true };
+const radius = { start: 1.3, duration: 0.72, x: 704, y: 515, drag: true };
 const adjust = cursor(
 	{ x: 453, y: 343 },
 	[
 		{ start: 0.02, duration: 0.42, x: 262, y: 238 },
-		{ start: 0.69, duration: 0.56, x: 748, y: 236, bend: -34 },
-		{ start: 1.48, duration: 0.57, x: 272, y: 515, bend: -27 },
+		{ start: 0.69, duration: 0.48, x: 272, y: 515, bend: -27 },
 		radius,
 	],
-	[0.55, 1.36],
+	[0.55],
 );
 const days = { start: 1.46, duration: 0.62, x: 632, y: 411, drag: true };
 const dates = cursor(
@@ -309,7 +307,7 @@ const appearance = cursor(
 	[0.8],
 );
 function gallery(t) {
-	const zoom = 1 + 0.1 * progress(t, 0.57, 0.62) - 0.1 * progress(t, 1.37, 0.36);
+	const zoom = 1 + 0.1 * progress(t, 0.57, 0.62) - 0.1 * progress(t, 1.37, 0.28);
 	scale(480, 360, zoom, () => {
 		search(t);
 		pointer(findButton, t, progress(t, 0.58, 0.2));
@@ -319,21 +317,28 @@ function button(t) {
 	const E = (s, d) => progress(t, s, d);
 	const k = E(0.59, 0.24),
 		w = 552 - 168 * k;
-	scale(
-		480,
-		360,
-		(0.955 + 0.045 * E(0, 0.24)) * (1 - 0.08 * (E(0.5, 0.08) - E(0.61, 0.15))),
-		() => {
-			panel(480 - w / 2, 266, w, 188, 94, ink);
-			layer(1 - E(0.58, 0.115), () => {
-				text("Continue", 433, 384 - 38 * k, 67, "Medium", "white", "center");
-				move(620, 360, 0, () => line("M0 0H53 M27 -26L53 0L27 26", 7, "white"));
-			});
-			layer(E(0.69, 0.13), () => {
-				text("Done", 438, 384 + 36 * (1 - k), 67, "Medium", "white", "center");
-				move(553, 355, 0, () => line("M0 4L20 24L64 -20", 8, "white"));
-			});
-		},
+	const push = progress(t, 0, 0.24, easeOut);
+	if (push < 1) {
+		search(3, false);
+		layer(push, () => rect(0, 0, 960, 720, 0, "#f7f7f7"));
+	}
+	move(0, 96 * (1 - push), 0, () =>
+		scale(
+			480,
+			360,
+			((316 + 236 * push) / 552) * (1 - 0.08 * (E(0.5, 0.08) - E(0.61, 0.15))),
+			() => {
+				panel(480 - w / 2, 266, w, 188, 94, ink);
+				layer(1 - E(0.58, 0.115), () => {
+					text("Continue", 433, 384 - 38 * k, 67, "Medium", "white", "center");
+					move(620, 360, 0, () => line("M0 0H53 M27 -26L53 0L27 26", 7, "white"));
+				});
+				layer(E(0.66, 0.13), () => {
+					text("Done", 438, 384 + 36 * (1 - k), 67, "Medium", "white", "center");
+					move(553, 355, 0, () => line("M0 4L20 24L64 -20", 8, "white"));
+				});
+			},
+		),
 	);
 	pointer(confirm, t, 1 - E(0.81, 0.22));
 }
@@ -357,20 +362,10 @@ function controls(t) {
 				check(x + 216, y + 73, n);
 			} else if (i === 1) {
 				rect(x + 36, y + 58, 271, 89, 45, ash);
-				const count = E(1.36, 0.17);
 				move(x + 81, y + 103, 0, () => line("M-12 0H12", 4));
-				scale(x + 262, y + 103, 1 - 0.1 * (E(1.29, 0.07) - E(1.38, 0.14)), () => {
-					rect(x + 226, y + 67, 72, 72, 36, ink);
-					move(x + 262, y + 103, 0, () => line("M-14 0H14M0 -14V14", 4, "white"));
-				});
-				c.save();
-				c.beginPath();
-				c.rect(x + 121, y + 75, 94, 56);
-				c.clip();
-				for (let j = 0; j < 2; j++) {
-					text("" + (j + 1), x + 168, y + 116 + (j - count) * 64, 39, "Medium", ink, "center");
-				}
-				c.restore();
+				text("1", x + 168, y + 116, 39, "Medium", ink, "center");
+				rect(x + 226, y + 67, 72, 72, 36, ink);
+				move(x + 262, y + 103, 0, () => line("M-14 0H14M0 -14V14", 4, "white"));
 			} else {
 				const a = E(radius.start, radius.duration);
 				text("Radius", x + 45, y + 74, 34, "Medium");
@@ -382,13 +377,13 @@ function controls(t) {
 			}
 		});
 	}
-	pointer(adjust, t, 1 - E(2.9, 0.18));
+	pointer(adjust, t, 1 - E(radius.start + radius.duration, 0.15));
 }
 function calendar(t) {
 	const E = (s, d) => progress(t, s, d);
 	const month = E(0.61, 0.29),
 		range = E(days.start, days.duration);
-	scale(480, 360, 0.91 + 0.09 * progress(t, -0.02, 0.36, spring) + 0.1 * E(2.12, 0.38), () => {
+	scale(480, 360, 0.91 + 0.09 * progress(t, -0.02, 0.36, spring), () => {
 		panel(178, 56, 604, 608, 40);
 		for (let j = 0; j < 2; j++) {
 			const o = j ? E(0.74, 0.14) : 1 - E(0.61, 0.13);
@@ -430,7 +425,7 @@ function calendar(t) {
 			}
 		}
 		c.restore();
-		pointer(dates, t, 1 - E(2.14, 0.2));
+		pointer(dates, t, 1 - E(2.1, 0.15));
 	});
 }
 function typography(t) {
@@ -460,31 +455,28 @@ function typography(t) {
 	pointer(type, t, 1 - progress(t, 2.3, 0.21));
 }
 function symbols(t) {
-	const zoom = progress(t, 1.86, 0.42);
-	scale(480, 360, 1 + zoom * 1.15, () => {
-		for (let i = 0; i < 20; i++) {
-			const x = 480 + ((i % 5) - 2) * 141,
-				y = 360 + (Math.floor(i / 5) - 1.5) * 140;
-			const p = progress(t, 0.04 * ((i % 5) + Math.floor(i / 5)) - 0.12, 0.4, spring);
-			if (p < 0.01) {
-				continue;
-			}
-			const chosen = i === 8 ? progress(t, 0.76, 0.12) : i === 12 ? progress(t, 1.58, 0.12) : 0;
-			scale(x, y, p * (1 + chosen * 0.035), () => {
-				panel(x - 61, y - 61, 122, 122, 31, chosen > 0.5 ? ink : "white");
-				if (chosen > 0.5) {
-					c.filter = "invert(1)";
-				}
-				icon(names[i], x, y, 60);
-				c.filter = "none";
-			});
+	for (let i = 0; i < 20; i++) {
+		const x = 480 + ((i % 5) - 2) * 141,
+			y = 360 + (Math.floor(i / 5) - 1.5) * 140;
+		const p = progress(t, 0.04 * ((i % 5) + Math.floor(i / 5)) - 0.12, 0.4, spring);
+		if (p < 0.01) {
+			continue;
 		}
-		pointer(chooseIcons, t, 1 - progress(t, 1.71, 0.18));
-	});
+		const chosen = i === 8 ? progress(t, 0.76, 0.12) : i === 12 ? progress(t, 1.58, 0.12) : 0;
+		scale(x, y, p * (1 + chosen * 0.035), () => {
+			panel(x - 61, y - 61, 122, 122, 31, chosen > 0.5 ? ink : "white");
+			if (chosen > 0.5) {
+				c.filter = "invert(1)";
+			}
+			icon(names[i], x, y, 60);
+			c.filter = "none";
+		});
+	}
+	pointer(chooseIcons, t, 1 - progress(t, 1.66, 0.14));
 }
 function themeSwitch(t) {
 	const theme = progress(t, 0.8, 0.42),
-		z = 0.88 + 0.12 * progress(t, -0.05, 0.36, spring);
+		z = 0.96 + 0.04 * progress(t, 0, 0.17, easeOut);
 	function draw(dark) {
 		const col = dark ? "white" : ink,
 			bg = dark ? ink : "#f7f7f7",
@@ -525,7 +517,7 @@ function themeSwitch(t) {
 		c.restore();
 	}
 	pointer(appearance, t, 1 - progress(t, 1.05, 0.23));
-	const close = progress(t, 1.59, 0.47, easeOut);
+	const close = progress(t, 1.36, 0.24, easeOut);
 	if (close > 0) {
 		c.save();
 		c.beginPath();
@@ -537,15 +529,15 @@ function themeSwitch(t) {
 }
 // Durations in seconds. Begin and end on the gallery, partway through the search shot.
 const shots = [
-	[3.2, gallery],
+	[2.65, gallery],
 	[1.08, button],
-	[3.12, controls],
-	[2.5, calendar],
-	[2.64, typography],
-	[2.34, symbols],
-	[2.14, themeSwitch],
+	[2.2, controls],
+	[2.3, calendar],
+	[2.52, typography],
+	[1.85, symbols],
+	[1.6, themeSwitch],
 ];
-const reel = sequence(shots, 1.84);
+const reel = sequence(shots, 2.45);
 export const duration = reel.duration;
 export function renderFrame(time) {
 	const frame = reel.sample(time);
