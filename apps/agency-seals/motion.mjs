@@ -1,5 +1,5 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { beatGrid, progress, mix, easeOut } from "@caelinsutch/reel";
+import { beatGrid, progress, mix } from "@caelinsutch/reel";
 import { renderVideo } from "@caelinsutch/reel/render";
 import sharp from "sharp";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -26,56 +26,57 @@ const marks = seals.filter((s) => s.license === "Public domain" && !heroes.inclu
 function mark(slug, x, y, size) {
 	ctx.drawImage(images.get(slug), x - size / 2, y - size / 2, size, size);
 }
-function text(copy, y, size) {
-	ctx.font = size + 'px "Helvetica Neue", Helvetica, sans-serif';
-	ctx.fillStyle = "#18191b";
-	ctx.textAlign = "center";
-	ctx.fillText(copy, 960, y);
-}
-// Cut on whole frames at both 60 fps and 30 fps.
-const cuts = [1.25, 2, 2.75, 3.25, 3.75].map(beat);
-const reveal = beat(4.5);
-const duration = reveal + beat(16);
-// Peak velocity a quarter of the way through, then coast into the grid.
+// The first and last frames share one camera path through the wide field.
+// Sample the opening as the continuation of the previous lap.
+const cuts = [2, 2.75, 3.5, 4, 4.5].map(beat);
+const reveal = beat(5.25);
+const duration = beat(18);
+const wide = 132;
+const close = 694 / 0.72;
 const pullCurve = (x) => 1 - (1 - x) ** 4 * (1 + 4 * x);
 
 function renderFrame(time) {
 	ctx.globalAlpha = 1;
 	ctx.fillStyle = "#fafafa";
 	ctx.fillRect(0, 0, 1920, 1080);
-	if (time < reveal) {
+	if (time >= cuts[0] && time < reveal) {
 		const index = cuts.filter((cut) => time >= cut).length;
-		const zoom = progress(time, 0, beat(1.25), easeOut);
-		const size = mix(1700, 742, zoom) - (48 * time) / reveal;
-		mark(heroes[index], 960, 540, size);
+		mark(heroes[index], 960, 540, mix(742, 694, (time - cuts[0]) / (reveal - cuts[0])));
 		return;
 	}
-	// Keep the remaining shots timed relative to the start of the pullback.
-	const t = time - reveal;
-	const p = (start, duration) => progress(t, start, duration);
-	const pull = progress(t, 0, beat(4), pullCurve),
-		slide = p(beat(1.5), beat(9));
-	const pitch = 964 * Math.pow(0.235, pull) * Math.pow(0.63, p(beat(4), beat(6)));
-	for (let j = -6; j <= 10; j++)
-		for (let i = -9; i <= 17; i++) {
-			const x = 960 + (i - 7 * slide) * pitch,
-				y = 540 + (j - 3 * slide) * pitch;
-			if (x < -pitch || x > 1920 + pitch || y < -pitch || y > 1080 + pitch) continue;
-			const d = Math.hypot(x - 960, y - 540);
+	const t = (time < cuts[0] ? time + duration : time) - reveal;
+	const lap = duration - reveal;
+	const slide = progress(t, beat(1.5), lap + beat(0.5));
+	const pull = progress(t, 0, beat(4), pullCurve);
+	const push = progress(t, lap, beat(1.75));
+	const pitch =
+		close *
+		Math.pow(0.235, pull) *
+		Math.pow(wide / (close * 0.235), progress(t, beat(4), beat(6))) *
+		Math.pow(742 / (wide * 0.72), push);
+	const cx = 12 * slide,
+		cy = 5 * slide;
+	const columns = Math.ceil(960 / pitch + 0.5),
+		rows = Math.ceil(540 / pitch + 0.5);
+	for (let j = Math.floor(cy) - rows; j <= Math.ceil(cy) + rows; j++)
+		for (let i = Math.floor(cx) - columns; i <= Math.ceil(cx) + columns; i++) {
+			const x = 960 + (i - cx) * pitch,
+				y = 540 + (j - cy) * pitch;
+			if (x < -pitch / 2 || x > 1920 + pitch / 2 || y < -pitch / 2 || y > 1080 + pitch / 2)
+				continue;
+			const start = i === 0 && j === 0,
+				finish = i === 12 && j === 5;
 			ctx.globalAlpha =
-				(i === 0 && j === 0 ? 1 : p(0, beat(0.75))) * (1 - p(beat(9) + d * 0.0005, beat(1.25)));
+				(start ? 1 : progress(t, 0, beat(0.75))) *
+				(finish ? 1 : 1 - progress(t, lap + beat(0.85), beat(0.9)));
 			if (!ctx.globalAlpha) continue;
-			const slug =
-				i === 0 && j === 0 ? "state" : marks[((i + 17 * j + 500) * 37) % marks.length].slug;
+			const slug = start
+				? "state"
+				: finish
+					? "interior"
+					: marks[((i + 17 * j + 500) * 37) % marks.length].slug;
 			mark(slug, x, y, pitch * 0.72);
 		}
-	for (let i = 0; i < 5; i++) {
-		const a = progress(t, beat(10) + i / 30, beat(1), easeOut);
-		ctx.globalAlpha = a;
-		mark(heroes[i], 960 + (i - 2) * 132 * a, 495 + 60 * (1 - a), 108);
-	}
-	ctx.globalAlpha = progress(t, beat(10.75), beat(0.9), easeOut);
-	text("agency-seals.caelinsutch.com", 620, 36);
 }
 const target = new URL("./dist-motion/", import.meta.url);
 mkdirSync(target, { recursive: true });

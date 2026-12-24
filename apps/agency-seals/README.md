@@ -9,7 +9,7 @@ Install with `bun install` at the repository root. Run these commands from this 
 - `bun run dev` serves the field at http://localhost:5173.
 - `bun run build` copies the grid and assets into dist.
 - `bun run deploy` builds and publishes the portfolio Worker.
-- `bun run motion` uses Node 24, FFmpeg and the shared reel package to write an 8.2-second silent film to dist-motion. The gallery uses a smaller 640 × 360 encode and a poster from 2.85 seconds.
+- `bun run motion` uses Node 24, FFmpeg and the shared reel package to write a 7.2-second silent film to dist-motion. The gallery uses a smaller 640 × 360 encode and a poster from 3.15 seconds.
 
 ## Maintaining the collection
 
