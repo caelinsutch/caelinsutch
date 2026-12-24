@@ -63,7 +63,8 @@
 				cursor: pointer;
 				background: none;
 				border: none;
-				padding: 8px 0;
+				padding: 8px 7px;
+				margin-inline: -7px;
 				text-decoration: underline;
 				text-underline-offset: 4px;
 			}
@@ -172,6 +173,10 @@
 				nav {
 					gap: 10px;
 				}
+				footer button {
+					padding-inline: 4px;
+					margin-inline: -4px;
+				}
 				h1 {
 					font-size: 26px;
 				}
@@ -188,7 +193,7 @@
 			}
 			#source {
 				display: inline-block;
-				margin: 0 0 20px;
+				margin-bottom: 20px;
 			}
 			textarea {
 				font-size: clamp(17px, 1.65vw, 23px);
@@ -199,7 +204,8 @@
 					text-align: center;
 				}
 				#source {
-					margin: 0 12px 0 0;
+					margin-bottom: 0;
+					margin-inline-end: 13px;
 				}
 				#edit {
 					display: inline-block;
