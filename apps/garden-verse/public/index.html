@@ -99,14 +99,6 @@
 				place-items: center;
 				overflow: hidden;
 			}
-			label {
-				font: 12px monospace;
-				cursor: pointer;
-			}
-			label input {
-				vertical-align: middle;
-				accent-color: #536244;
-			}
 			.row span {
 				grid-area: 1/1;
 				white-space: pre;
@@ -163,13 +155,6 @@
 					font-size: 17px;
 				}
 			}
-			select {
-				font: 12px monospace;
-				color: inherit;
-				background: transparent;
-				border: 0;
-				cursor: pointer;
-			}
 			@media (min-width: 761px) {
 				section {
 					align-items: start;
@@ -192,11 +177,7 @@
 			<header>
 				<h1>Garden Verse</h1>
 				<nav>
-					<label><input id="rhythm" type="checkbox" checked /> Rhythm</label
-					><select aria-label="Reading" id="reading">
-						<option value="arc">Whole poem</option>
-						<option value="line">Line by line</option></select
-					><a download="GardenVerse.ttf" href="/GardenVerse.ttf">Download font ↓</a>
+					<a download="GardenVerse.ttf" href="/GardenVerse.ttf">Download font ↓</a>
 				</nav>
 			</header>
 			<footer>
@@ -1118,7 +1099,7 @@
 				source.style.display = author ? "inline-block" : "none";
 				source.href = "https://poets.org/poem/" + slug;
 				const lines = input.value.split("\n");
-				const carry = $("#reading").value === "arc" ? arc(lines) : [];
+				const carry = arc(lines);
 				const height = Math.max(84, Math.min(360, (innerHeight * 0.57) / lines.length));
 				const desktop = innerWidth > 760;
 				input.style.setProperty("--step", height + "px");
@@ -1150,9 +1131,8 @@
 					row.firstChild.style.fontSize =
 						Math.min(height * 0.91, (200 * (width - 38)) / widths[i]) + "px";
 				});
-				if ($("#rhythm").checked) rows.map(bends).forEach((apply) => apply?.());
+				rows.map(bends).forEach((apply) => apply?.());
 			}
-			$("#rhythm").onchange = () => draw();
 			for (const [id, d] of [
 				["prev", -1],
 				["next", 1],
@@ -1169,7 +1149,6 @@
 				draw();
 				input.focus();
 			};
-			$("#reading").onchange = () => draw();
 			input.oninput = () => draw();
 			onresize = () => draw();
 			document.fonts.load("200px Garden").then(
