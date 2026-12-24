@@ -69,16 +69,13 @@ function renderFrame(time) {
 				i === 0 && j === 0 ? "state" : marks[((i + 17 * j + 500) * 37) % marks.length].slug;
 			mark(slug, x, y, pitch * 0.72);
 		}
-	const rise = progress(t, beat(10), beat(1.25), easeOut);
 	for (let i = 0; i < 5; i++) {
 		const a = progress(t, beat(10) + i / 30, beat(1), easeOut);
 		ctx.globalAlpha = a;
-		mark(heroes[i], 960 + (i - 2) * 132 * a, 380 + 60 * (1 - a), 108);
+		mark(heroes[i], 960 + (i - 2) * 132 * a, 495 + 60 * (1 - a), 108);
 	}
-	ctx.globalAlpha = rise;
-	text("Agency Seals", 600 + 36 * (1 - rise), 112);
 	ctx.globalAlpha = progress(t, beat(10.75), beat(0.9), easeOut);
-	text("agency-seals.caelinsutch.com", 688, 36);
+	text("agency-seals.caelinsutch.com", 620, 36);
 }
 const target = new URL("./dist-motion/", import.meta.url);
 mkdirSync(target, { recursive: true });
