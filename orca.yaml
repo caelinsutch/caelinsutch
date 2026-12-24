@@ -1,0 +1,9 @@
+scripts:
+  setup: ./scripts/orca-vm/setup.sh
+
+environmentRecipes:
+  - id: mac-mini
+    name: Mac mini (SSH)
+    create: ./scripts/orca-vm/create.sh
+    destroy: none
+    passEnv: [SSH_AUTH_SOCK, WORKSPACE_SSH_TARGET]
