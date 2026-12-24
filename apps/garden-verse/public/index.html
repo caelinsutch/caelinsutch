@@ -106,6 +106,9 @@
 				font-feature-settings: "calt" 1;
 				transform: translateY(5%);
 			}
+			#edit {
+				display: none;
+			}
 			@media (max-width: 760px) {
 				section {
 					display: flex;
@@ -118,7 +121,9 @@
 				}
 				textarea {
 					text-align: center;
-					font-size: 20px;
+					font-size: 17px;
+					max-height: 32svh;
+					margin-top: 12px;
 				}
 				header,
 				footer,
@@ -151,8 +156,26 @@
 					width: 100%;
 					text-align: center;
 				}
-				textarea {
-					font-size: 17px;
+				#source {
+					margin: 0 12px 0 0;
+				}
+				#edit {
+					display: inline-block;
+				}
+				#edit:disabled {
+					opacity: 0.5;
+					cursor: default;
+				}
+				#edit[aria-expanded="false"] + textarea {
+					display: none;
+				}
+				figure p {
+					margin: 4px 0 26px;
+					text-align: center;
+					text-wrap: balance;
+					overflow-wrap: anywhere;
+					font: clamp(17px, 4.7vw, 21px)/1.35 Garden;
+					font-feature-settings: "calt" 0;
 				}
 			}
 			@media (min-width: 761px) {
@@ -190,7 +213,9 @@
 				<article>
 					<h2></h2>
 					<a id="source" target="_blank" rel="noopener"></a
-					><textarea
+					><button id="edit" aria-controls="poem" aria-expanded="false">Edit poem</button>
+					<textarea
+						id="poem"
 						rows="1"
 						aria-label="Poem"
 						placeholder="Write a poem…"
@@ -1089,26 +1114,53 @@
 			];
 			input.value = poems[0][4];
 			let index = 0;
+			const edit = $("#edit");
+			function setEditing(open) {
+				edit.setAttribute("aria-expanded", String(open));
+				edit.textContent = open ? "Done" : "Edit poem";
+			}
+			edit.onclick = () => {
+				const open = edit.getAttribute("aria-expanded") !== "true";
+				setEditing(open);
+				draw();
+				if (open) {
+					input.setSelectionRange(0, 0);
+					input.focus();
+					input.scrollTop = 0;
+				}
+			};
 			function draw() {
 				const [title, author, part, slug, original] = poems[index] || [];
 				$("h2").textContent = title || "Your poem";
+				const desktop = innerWidth > 760;
 				const source = $("#source");
 				source.textContent = author
-					? author + " · " + part + (input.value === original ? "" : " · Edited") + " ↗"
+					? author +
+						(desktop ? " · " + part : "") +
+						(input.value === original ? "" : " · Edited") +
+						" ↗"
 					: "";
 				source.style.display = author ? "inline-block" : "none";
 				source.href = "https://poets.org/poem/" + slug;
 				const lines = input.value.split("\n");
 				const carry = arc(lines);
-				const height = Math.max(84, Math.min(360, (innerHeight * 0.57) / lines.length));
-				const desktop = innerWidth > 760;
+				const paired = !desktop && edit.getAttribute("aria-expanded") === "false";
+				edit.disabled = !input.value.trim() && !paired;
+				bed.setAttribute("aria-hidden", String(!paired));
+				const height = desktop
+					? Math.max(84, Math.min(360, (innerHeight * 0.57) / lines.length))
+					: Math.min(140, bed.clientWidth * 0.27);
 				input.style.setProperty("--step", height + "px");
 				bed.style.setProperty(
 					"--offset",
 					input.getBoundingClientRect().top - $("article").getBoundingClientRect().top + "px",
 				);
-				input.style.height = "auto";
-				input.style.height = input.scrollHeight + 2 + "px";
+				if (!paired) {
+					const scroll = input.scrollTop;
+					input.style.height = "auto";
+					input.style.height = input.scrollHeight + 2 + "px";
+					input.scrollTop = scroll;
+				}
 				$("small").textContent =
 					index < 0 || input.value !== poems[index][4] ? "Draft" : index + 1 + " / " + poems.length;
 
@@ -1117,6 +1169,7 @@
 					const row = document.createElement("div"),
 						text = document.createElement("span");
 					row.className = "row";
+					row.setAttribute("aria-hidden", "true");
 					const cue = carry[i] < 0 ? "\u1E00" : carry[i] > 0 ? "\u1E01" : "";
 					row.dataset.carry = carry[i] || 0;
 					text.textContent = cue + line.trim().replace(/\s+/g, " ");
@@ -1124,7 +1177,15 @@
 					row.append(text);
 					return row;
 				});
-				bed.replaceChildren(...rows);
+				const content = document.createDocumentFragment();
+				rows.forEach((row, i) => {
+					content.append(row);
+					if (!paired || !lines[i].trim()) return;
+					const verse = document.createElement("p");
+					verse.textContent = lines[i];
+					content.append(verse);
+				});
+				bed.replaceChildren(content);
 				const widths = rows.map((r) => r.firstChild.getBoundingClientRect().width);
 				rows.forEach((row, i) => {
 					if (!widths[i]) return;
@@ -1140,11 +1201,13 @@
 				$("#" + id).onclick = () => {
 					index =
 						index < 0 ? (d > 0 ? 0 : poems.length - 1) : (index + d + poems.length) % poems.length;
+					setEditing(false);
 					input.value = poems[index][4];
 					draw();
 				};
 			$("#reset").onclick = () => {
 				index = -1;
+				setEditing(true);
 				input.value = "";
 				draw();
 				input.focus();
