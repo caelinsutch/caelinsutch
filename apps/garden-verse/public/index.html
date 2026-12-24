@@ -67,9 +67,30 @@
 				text-decoration: underline;
 				text-underline-offset: 4px;
 			}
-			button:hover,
-			a:hover {
+			:where(a, button) {
+				-webkit-tap-highlight-color: transparent;
+				border-radius: 3px;
+			}
+			@media (hover: hover) {
+				:where(a, button:enabled):hover {
+					color: #9f4338;
+				}
+			}
+			:where(a, button:enabled):active {
 				color: #9f4338;
+				text-decoration-thickness: 2px;
+			}
+			:is(a, button):focus-visible {
+				color: #f9f6ed;
+				background: #405037;
+				box-shadow: 0 0 0 3px #405037;
+				outline: 2px solid transparent;
+				outline-offset: 3px;
+				text-decoration: none;
+			}
+			::selection {
+				background: #dbe2ca;
+				color: #263320;
 			}
 			section {
 				display: grid;
@@ -87,8 +108,16 @@
 				resize: none;
 				font: clamp(22px, 2.2vw, 30px)/1.55 Garden;
 				font-feature-settings: "calt" 0;
-				outline-offset: 6px;
-				outline-color: #aaa994;
+				caret-color: #9f4338;
+			}
+			textarea:focus {
+				outline: none;
+			}
+			@media (forced-colors: active) {
+				textarea:focus {
+					outline: 2px solid Highlight;
+					outline-offset: 4px;
+				}
 			}
 			figure {
 				margin: 0;
@@ -123,7 +152,20 @@
 					text-align: center;
 					font-size: 17px;
 					max-height: 32svh;
-					margin-top: 12px;
+					max-height: round(down, 32svh, 1lh);
+					margin-block: 24px 12px;
+					padding: 0;
+					line-height: 27px;
+					--rule: #aaa994;
+					box-shadow:
+						0 -11px #f9f6ed,
+						0 var(--top-rule, -12px) var(--rule),
+						0 11px #f9f6ed,
+						0 12px var(--rule);
+				}
+				textarea:focus {
+					--rule: #536244;
+					--top-rule: -13px;
 				}
 				header,
 				footer,
@@ -181,6 +223,21 @@
 			@media (min-width: 761px) {
 				section {
 					align-items: start;
+				}
+				article {
+					position: relative;
+				}
+				article:has(textarea:focus)::after {
+					content: "";
+					position: absolute;
+					left: -15px;
+					top: calc(var(--offset) + (var(--line, 0) + 0.5) * var(--step));
+					transform: translateY(-50%);
+					width: 3px;
+					height: 1.8em;
+					border-radius: 2px;
+					background: #536244;
+					pointer-events: none;
 				}
 				textarea {
 					display: block;
@@ -1150,8 +1207,9 @@
 				const height = desktop
 					? Math.max(84, Math.min(360, (innerHeight * 0.57) / lines.length))
 					: Math.min(140, bed.clientWidth * 0.27);
-				input.style.setProperty("--step", height + "px");
-				bed.style.setProperty(
+				const section = $("section");
+				section.style.setProperty("--step", height + "px");
+				section.style.setProperty(
 					"--offset",
 					input.getBoundingClientRect().top - $("article").getBoundingClientRect().top + "px",
 				);
@@ -1212,6 +1270,14 @@
 				draw();
 				input.focus();
 			};
+			function markLine() {
+				const caret =
+					input.selectionDirection === "backward" ? input.selectionStart : input.selectionEnd;
+				const line = input.value.slice(0, caret).split("\n").length - 1;
+				$("article").style.setProperty("--line", line);
+			}
+			input.addEventListener("focus", markLine);
+			input.addEventListener("selectionchange", markLine);
 			input.oninput = () => draw();
 			onresize = () => draw();
 			document.fonts.load("200px Garden").then(
