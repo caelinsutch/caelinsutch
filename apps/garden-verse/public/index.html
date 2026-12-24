@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Garden Verse — Caelin Sutch</title>
+		<meta
+			name="description"
+			content="A typeface that turns poetry into botanical drawings. Explore how imagery, mood and rhythm shape each garden."
+		/>
+		<link rel="canonical" href="https://garden-verse.caelinsutch.com/" />
+		<meta property="og:image" content="https://caelinsutch.com/experiments/garden-verse.jpg" />
+		<style>
+			@font-face {
+				font-family: Garden;
+				src: url(/GardenVerse.ttf);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: #f9f6ed;
+				color: #313e2b;
+				font:
+					16px Georgia,
+					serif;
+			}
+			main {
+				max-width: 1240px;
+				margin: auto;
+				padding: 4vh 5vw;
+			}
+			header,
+			footer,
+			nav {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 18px;
+				flex-wrap: wrap;
+			}
+			header,
+			footer {
+				padding: 14px 0;
+				border-bottom: 1px solid #aaa994;
+			}
+			footer {
+				border: 0;
+			}
+			h1 {
+				font: normal 36px Georgia;
+				margin: 0;
+			}
+			a,
+			button,
+			small {
+				font: 12px monospace;
+				color: inherit;
+			}
+			button,
+			a {
+				cursor: pointer;
+				background: none;
+				border: none;
+				padding: 8px 0;
+				text-decoration: underline;
+				text-underline-offset: 4px;
+			}
+			button:hover,
+			a:hover {
+				color: #9f4338;
+			}
+			section {
+				display: grid;
+				grid-template-columns: 44% 56%;
+				align-items: center;
+				min-height: 66vh;
+				padding: 24px 0;
+			}
+			textarea {
+				width: 100%;
+				padding: 6px 0;
+				background: none;
+				border: 0;
+				color: inherit;
+				resize: none;
+				font: clamp(22px, 2.2vw, 30px)/1.55 Garden;
+				font-feature-settings: "calt" 0;
+				outline-offset: 6px;
+				outline-color: #aaa994;
+			}
+			figure {
+				margin: 0;
+				overflow: hidden;
+			}
+			.row {
+				display: grid;
+				place-items: center;
+				overflow: hidden;
+			}
+			label {
+				font: 12px monospace;
+				cursor: pointer;
+			}
+			label input {
+				vertical-align: middle;
+				accent-color: #536244;
+			}
+			.row span {
+				grid-area: 1/1;
+				white-space: pre;
+				font: 200px/1 Garden;
+				font-feature-settings: "calt" 1;
+				transform: translateY(5%);
+			}
+			@media (max-width: 760px) {
+				section {
+					display: flex;
+					flex-direction: column;
+					gap: 16px;
+					min-height: 0;
+				}
+				figure {
+					width: 100%;
+				}
+				textarea {
+					text-align: center;
+					font-size: 20px;
+				}
+				header,
+				footer,
+				nav {
+					gap: 10px;
+				}
+				h1 {
+					font-size: 26px;
+				}
+				main {
+					padding: 10px 5vw;
+				}
+			}
+			article {
+				min-width: 0;
+			}
+			h2 {
+				font: normal clamp(22px, 2.2vw, 30px) Georgia;
+				margin: 0 0 8px;
+			}
+			#source {
+				display: inline-block;
+				margin: 0 0 20px;
+			}
+			textarea {
+				font-size: clamp(17px, 1.65vw, 23px);
+			}
+			@media (max-width: 760px) {
+				article {
+					width: 100%;
+					text-align: center;
+				}
+				textarea {
+					font-size: 17px;
+				}
+			}
+			select {
+				font: 12px monospace;
+				color: inherit;
+				background: transparent;
+				border: 0;
+				cursor: pointer;
+			}
+			@media (min-width: 761px) {
+				section {
+					align-items: start;
+				}
+				textarea {
+					display: block;
+					padding: 0;
+					line-height: var(--step);
+					white-space: pre;
+					overflow: auto;
+				}
+				figure {
+					padding-top: var(--offset);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1>Garden Verse</h1>
+				<nav>
+					<label><input id="rhythm" type="checkbox" checked /> Rhythm</label
+					><select aria-label="Reading" id="reading">
+						<option value="arc">Whole poem</option>
+						<option value="line">Line by line</option></select
+					><a download="GardenVerse.ttf" href="/GardenVerse.ttf">Download font ↓</a>
+				</nav>
+			</header>
+			<footer>
+				<nav>
+					<button id="prev">← Previous</button><small></small><button id="next">Next →</button>
+				</nav>
+				<button id="reset">Write your own</button>
+			</footer>
+			<section>
+				<article>
+					<h2></h2>
+					<a id="source" target="_blank" rel="noopener"></a
+					><textarea
+						rows="1"
+						aria-label="Poem"
+						placeholder="Write a poem…"
+						spellcheck="false"
+					></textarea>
+				</article>
+				<figure aria-hidden="true"></figure>
+			</section>
+		</main>
+		<script>
+			const $ = (s) => document.querySelector(s),
+				input = $("textarea"),
+				bed = $("figure");
+			// Share the trained vocabulary and the font's bounded scoring rule.
+			const { weights, neg, contrast } = {
+				weights: {
+					abandoned: -3,
+					abash: -3,
+					able: 2,
+					acted: 1,
+					action: 1,
+					actor: 1,
+					actress: 1,
+					added: 1,
+					adorable: 2,
+					adore: 3,
+					adored: 3,
+					afraid: -2,
+					alive: 3,
+					almost: -1,
+					alone: -2,
+					amazed: 1,
+					amazing: 3,
+					ambience: 1,
+					anger: -3,
+					angry: -3,
+					anguish: -3,
+					annoying: -2,
+					anxiety: -3,
+					anxious: -3,
+					anyone: 1,
+					anything: 1,
+					area: -1,
+					ash: -1,
+					ashes: -1,
+					attentive: 1,
+					audience: -1,
+					average: -2,
+					avoid: -2,
+					awaken: 1,
+					awakens: 1,
+					away: -2,
+					awesome: 3,
+					awful: -3,
+					back: 1,
+					bacon: 1,
+					bad: -2,
+					bar: 1,
+					bargain: 2,
+					basically: -1,
+					battery: -1,
+					beat: -1,
+					beautiful: 3,
+					beautifully: 1,
+					begin: -1,
+					believable: 2,
+					believe: 2,
+					below: -1,
+					bereft: -3,
+					best: 2,
+					beware: -2,
+					bill: -2,
+					billy: -1,
+					bit: -1,
+					bitter: -3,
+					bland: -2,
+					bleak: -3,
+					bleakly: -1,
+					bliss: 3,
+					blissful: 3,
+					bloom: 3,
+					blooming: 3,
+					bore: -1,
+					boring: -2,
+					both: 1,
+					bother: 2,
+					boyfriend: 1,
+					brave: 3,
+					bread: 1,
+					break: -2,
+					breakfast: 1,
+					breaking: -1,
+					bright: 3,
+					brilliance: 1,
+					brilliant: 3,
+					broke: -1,
+					broken: -2,
+					bt: -1,
+					burger: -1,
+					busy: 2,
+					buttons: -2,
+					buy: 2,
+					calm: 3,
+					care: 1,
+					cases: 2,
+					cast: 2,
+					certainly: -1,
+					charge: 1,
+					charging: -1,
+					charles: 1,
+					charming: 2,
+					cheap: -1,
+					check: -1,
+					checked: -1,
+					cheerful: 3,
+					chef: 1,
+					chill: -1,
+					chillest: -1,
+					chips: -1,
+					cinema: 1,
+					clarity: 1,
+					classic: 1,
+					clean: 2,
+					clear: 2,
+					clearly: -1,
+					clich: -1,
+					cold: -1,
+					combination: -1,
+					comedy: 1,
+					comes: -1,
+					comfort: 2,
+					comfortable: 2,
+					comfortably: 1,
+					comforting: 3,
+					coming: 1,
+					company: -1,
+					complain: -1,
+					complaints: -1,
+					complete: -1,
+					completely: -1,
+					computer: 1,
+					conflict: -1,
+					convenient: 1,
+					cool: 2,
+					costs: -1,
+					courage: 3,
+					cover: -1,
+					crap: -2,
+					crazy: 1,
+					created: 1,
+					crisp: 1,
+					cruel: -2,
+					cry: -3,
+					crying: -3,
+					customer: -1,
+					cute: 2,
+					damn: -1,
+					dance: 1,
+					danced: 1,
+					dancing: 1,
+					dark: -2,
+					darkness: -3,
+					data: 1,
+					dead: -2,
+					death: -3,
+					decent: 1,
+					decision: 1,
+					delicious: 2,
+					delight: 3,
+					delightful: 3,
+					delights: 3,
+					depressed: -3,
+					depressing: -2,
+					describe: -1,
+					desolate: -3,
+					despair: -3,
+					despairing: -3,
+					dessert: 1,
+					destroy: -3,
+					destroys: -3,
+					destruction: -3,
+					devastated: -3,
+					device: 1,
+					dialogue: -2,
+					dies: -3,
+					difficult: -2,
+					directing: -2,
+					direction: -1,
+					dirty: -1,
+					disappoint: -2,
+					disappointed: -3,
+					disappointing: -3,
+					disappointment: -2,
+					disgusting: -2,
+					down: -1,
+					dread: -3,
+					dreadful: -3,
+					dreads: -3,
+					drive: -1,
+					dropped: -2,
+					dry: -2,
+					dying: -3,
+					easy: 2,
+					eat: 1,
+					editing: 1,
+					either: 1,
+					else: -1,
+					elsewhere: -2,
+					empty: -2,
+					enjoy: 2,
+					enjoyable: 2,
+					enjoyed: 3,
+					establishment: -1,
+					exactly: 1,
+					excellent: 2,
+					exceptional: 1,
+					excited: 3,
+					exhausted: -3,
+					explain: 1,
+					extremely: -1,
+					fabulous: 1,
+					fade: -1,
+					faded: -1,
+					fades: -1,
+					fading: -1,
+					failed: -3,
+					fails: -1,
+					failure: -3,
+					family: 2,
+					fan: 1,
+					fans: 1,
+					fantastic: 3,
+					fast: 1,
+					favorite: 2,
+					fear: -2,
+					feature: 1,
+					features: 1,
+					final: -1,
+					fine: 1,
+					fit: 1,
+					fits: 2,
+					five: 1,
+					flat: -1,
+					flavor: 1,
+					flick: -1,
+					fluttering: 1,
+					foe: -3,
+					footage: 1,
+					forced: -2,
+					forever: -1,
+					forget: -2,
+					form: 1,
+					forsaken: -1,
+					fresh: 2,
+					friend: 2,
+					friendly: 2,
+					friends: 1,
+					friendship: 3,
+					fries: -1,
+					frozen: -1,
+					frustrating: -3,
+					full: 1,
+					fun: 3,
+					funny: 2,
+					fx: 1,
+					gale: -1,
+					game: 1,
+					gem: 1,
+					gentle: 2,
+					genuine: 1,
+					girl: -1,
+					glad: 2,
+					gladness: 3,
+					glance: 1,
+					gleam: 1,
+					glee: 3,
+					glimmer: 1,
+					glow: 1,
+					glows: 1,
+					gone: -2,
+					good: 2,
+					gorgeous: 3,
+					gotten: 1,
+					grace: 3,
+					gracious: 3,
+					graphics: -1,
+					grateful: 3,
+					gratitude: 3,
+					great: 2,
+					greatest: 1,
+					grief: -3,
+					gross: -2,
+					guess: -2,
+					guys: -1,
+					half: -1,
+					handled: -1,
+					hands: 1,
+					happier: -2,
+					happiness: 3,
+					happy: 3,
+					hate: -3,
+					hated: -3,
+					hates: -3,
+					hating: -3,
+					healing: 3,
+					healthy: 1,
+					heart: 1,
+					heartbroken: -3,
+					helpful: 2,
+					highly: 1,
+					hilarious: 1,
+					holes: -2,
+					honestly: -1,
+					hope: 2,
+					hopeful: 3,
+					hopeless: -3,
+					hoping: -2,
+					horrible: -2,
+					house: 1,
+					howling: -1,
+					hugged: 3,
+					hugs: 3,
+					human: -2,
+					hurt: -2,
+					ice: 1,
+					id: -2,
+					impressed: 2,
+					incredible: 2,
+					incredibly: 1,
+					indeed: 1,
+					inside: 1,
+					instructions: -1,
+					interesting: 3,
+					internet: -1,
+					issues: -2,
+					italian: 1,
+					itself: -1,
+					jabra: 1,
+					jawbone: 1,
+					job: 1,
+					joke: -1,
+					journey: 1,
+					joy: 3,
+					joyful: 3,
+					joyous: 3,
+					joyously: 3,
+					judge: -1,
+					junk: -2,
+					keyboard: 1,
+					kind: 1,
+					kiss: 3,
+					kissed: 3,
+					lacking: -2,
+					lacks: -1,
+					lady: -1,
+					lament: -3,
+					late: 1,
+					laugh: 3,
+					laughter: 3,
+					leave: -1,
+					let: -1,
+					lets: -1,
+					level: 1,
+					lg: 1,
+					liked: 2,
+					likes: 1,
+					line: -1,
+					lines: -1,
+					literally: -1,
+					live: -1,
+					loneliness: -2,
+					lonely: -3,
+					lonelyhearted: -1,
+					looking: -1,
+					lost: -2,
+					love: 2,
+					loved: 3,
+					lovely: 3,
+					loves: 3,
+					loving: 3,
+					lucky: 3,
+					luminous: 1,
+					machine: -1,
+					magical: 3,
+					make: 1,
+					making: 1,
+					management: -1,
+					market: 1,
+					massive: 1,
+					match: 2,
+					maybe: -2,
+					meal: -1,
+					meals: 1,
+					meat: -1,
+					mediocre: -2,
+					menu: 1,
+					merry: 3,
+					mess: -2,
+					mickey: 1,
+					might: -1,
+					mind: -1,
+					minute: -1,
+					minutes: -1,
+					miserable: -3,
+					misery: -3,
+					missed: -3,
+					missing: -3,
+					modern: 1,
+					moist: 1,
+					moment: 1,
+					months: -1,
+					mourn: -3,
+					mourned: -3,
+					mournful: -3,
+					mourning: -3,
+					mourns: -3,
+					mouth: 1,
+					moving: 1,
+					much: -1,
+					nasty: -2,
+					need: 1,
+					needed: -1,
+					needs: -1,
+					nice: 2,
+					nobody: -1,
+					noise: 1,
+					none: -2,
+					nonsense: -2,
+					note: -1,
+					nothing: -2,
+					numb: -3,
+					number: 1,
+					off: -1,
+					offers: 1,
+					ok: -1,
+					old: -2,
+					opened: -1,
+					options: 1,
+					overall: 1,
+					overly: -1,
+					overpriced: -1,
+					paid: -1,
+					pain: -3,
+					painful: -3,
+					parents: 1,
+					particular: -1,
+					parts: 1,
+					party: 1,
+					peace: 3,
+					peaceful: 3,
+					perfect: 2,
+					perfectly: 1,
+					performance: 1,
+					perish: -3,
+					perished: -3,
+					phoenix: 1,
+					picture: -1,
+					piece: -2,
+					pitiful: -1,
+					plain: -1,
+					played: 1,
+					playing: 1,
+					pleasant: 3,
+					please: -2,
+					pleased: 2,
+					pleasure: 3,
+					plug: -1,
+					plus: 2,
+					pm: -1,
+					pocket: 1,
+					pointless: -2,
+					poor: -3,
+					portrayal: 1,
+					possible: -2,
+					potato: 1,
+					premise: -1,
+					pretty: 1,
+					previous: 2,
+					price: 1,
+					prices: 1,
+					pricing: -1,
+					probably: -2,
+					problem: -2,
+					problems: -1,
+					promising: 3,
+					protection: 1,
+					proud: 2,
+					provoking: 1,
+					pull: 1,
+					pure: 1,
+					put: -1,
+					putting: -1,
+					quick: 1,
+					quickly: 1,
+					racial: -1,
+					radiant: 1,
+					range: 1,
+					rapture: 3,
+					rare: -1,
+					rated: -1,
+					rating: -1,
+					ray: 1,
+					ready: 1,
+					real: 1,
+					realized: 1,
+					reasonably: 1,
+					recent: 1,
+					recommend: 2,
+					recommended: 2,
+					redeeming: 2,
+					regret: -3,
+					regular: 1,
+					rejoice: 3,
+					rejoicing: 3,
+					relief: 3,
+					relieved: 3,
+					rent: 1,
+					restaurants: 2,
+					results: -1,
+					review: -1,
+					reviews: -1,
+					rice: -1,
+					ridiculous: -2,
+					right: 1,
+					ringtones: 1,
+					rocks: 2,
+					role: 1,
+					roles: 1,
+					room: 1,
+					rude: -3,
+					ruin: -3,
+					ruined: -3,
+					ruins: -3,
+					run: 1,
+					running: 1,
+					sad: -2,
+					sadness: -3,
+					safe: 3,
+					said: -1,
+					sank: -1,
+					satisfied: 2,
+					save: 1,
+					say: 1,
+					saying: -1,
+					scared: -2,
+					scene: 1,
+					score: 1,
+					script: -1,
+					seafood: 1,
+					seated: 1,
+					second: 1,
+					see: 1,
+					seemed: -1,
+					selection: 1,
+					self: -1,
+					seller: 1,
+					sense: -1,
+					serenity: 3,
+					serious: -1,
+					served: 1,
+					server: 1,
+					servers: -1,
+					set: 1,
+					sharp: 1,
+					shimmering: 1,
+					shine: 1,
+					shines: 1,
+					show: -1,
+					sick: -2,
+					sigh: -1,
+					sighs: -1,
+					sing: 1,
+					singing: 1,
+					sings: 1,
+					slow: -2,
+					smile: 3,
+					smiles: 3,
+					smiling: 3,
+					soggy: -1,
+					solace: 3,
+					someone: -1,
+					something: 1,
+					somewhat: 2,
+					song: 1,
+					soon: 1,
+					sore: -3,
+					sorrow: -3,
+					sorrowful: -3,
+					sounded: 1,
+					soup: -1,
+					spent: -1,
+					spot: 2,
+					sprightly: 3,
+					sprint: -1,
+					stars: 1,
+					started: -1,
+					starts: -2,
+					steaks: 1,
+					stereotypes: -1,
+					stinks: -2,
+					storm: -1,
+					storms: -1,
+					stormy: -1,
+					storyline: -1,
+					strange: -1,
+					strip: 1,
+					strong: 1,
+					struck: -1,
+					stupid: -2,
+					sturdy: 2,
+					subsides: -1,
+					subtle: 1,
+					sucked: -2,
+					sucks: -2,
+					suffer: -3,
+					suffering: -2,
+					sunny: 3,
+					sunshine: 3,
+					super: 1,
+					superb: 1,
+					supposed: -1,
+					sweet: 3,
+					sweetest: 3,
+					tables: -1,
+					take: 1,
+					tale: 1,
+					taste: 1,
+					tasteless: -2,
+					tasty: 3,
+					tea: 1,
+					tears: -2,
+					tell: 1,
+					tender: 3,
+					tenderly: 1,
+					terrible: -2,
+					terrific: 1,
+					terrified: -3,
+					terror: -3,
+					thankful: 3,
+					theyre: 1,
+					thinking: -1,
+					thorn: -1,
+					thorns: -1,
+					thrilled: 3,
+					thriller: 1,
+					thumbs: 1,
+					tinny: -1,
+					took: -1,
+					torment: -3,
+					tormenting: -3,
+					torture: -1,
+					total: -1,
+					totally: -1,
+					towards: -1,
+					town: 1,
+					tragic: -3,
+					tranquil: 3,
+					treated: 1,
+					tremendous: 1,
+					trilogy: 1,
+					trouble: -1,
+					true: 1,
+					turn: -1,
+					turned: -1,
+					tv: 1,
+					twice: 1,
+					ugly: -3,
+					unconvincing: -1,
+					understand: 1,
+					unfortunately: -2,
+					unhappy: -3,
+					unit: -1,
+					unless: -1,
+					unpleasant: -3,
+					unreliable: -2,
+					until: -1,
+					upset: -3,
+					useless: -3,
+					visit: 1,
+					volume: -1,
+					waited: -2,
+					waiter: -1,
+					waiting: -2,
+					wan: -1,
+					warm: 2,
+					warmth: 3,
+					wasted: -1,
+					wasting: -1,
+					watch: 1,
+					watchable: -1,
+					water: 1,
+					way: -1,
+					ways: 1,
+					weak: -2,
+					wear: 1,
+					weary: -1,
+					website: 1,
+					weep: -3,
+					weeping: -3,
+					weeps: -3,
+					welcome: 3,
+					well: 1,
+					went: -1,
+					whether: -1,
+					wilted: -3,
+					wilting: -3,
+					wind: 1,
+					wither: -1,
+					within: -1,
+					woe: -3,
+					wonderful: 2,
+					wooden: -1,
+					work: 1,
+					worked: 1,
+					working: 1,
+					works: 2,
+					worried: -3,
+					worse: -2,
+					worst: -3,
+					worth: 3,
+					worthless: -1,
+					wrath: -3,
+					wrong: -1,
+					yeah: -1,
+					years: 2,
+					youd: 1,
+					youll: 1,
+					yourself: -1,
+					zero: -2,
+				},
+				neg: [
+					"arent",
+					"cannot",
+					"cant",
+					"couldnt",
+					"didnt",
+					"doesnt",
+					"dont",
+					"hardly",
+					"hasnt",
+					"havent",
+					"isnt",
+					"neither",
+					"never",
+					"no",
+					"not",
+					"shouldnt",
+					"wasnt",
+					"werent",
+					"without",
+					"wont",
+					"wouldnt",
+				],
+				contrast: ["but", "however", "yet"],
+			};
+			function score(line) {
+				let n = 0,
+					flip = false;
+				for (const word of line
+					.toLowerCase()
+					.replace(/['’]/g, "")
+					.match(/[a-z]+/g) || []) {
+					if (neg.includes(word)) flip = true;
+					else if (contrast.includes(word)) {
+						n = Math.trunc(n / 2);
+						flip = false;
+					} else if (Object.hasOwn(weights, word)) {
+						n = Math.max(-4, Math.min(4, n + weights[word] * (flip ? -1 : 1)));
+						flip = false;
+					}
+				}
+				return n;
+			}
+			function arc(lines) {
+				const local = lines.map(score);
+				// Decaying context from both ends. A stanza break lets the previous mood recede.
+				function pass(direction) {
+					let memory = 0;
+					const result = [];
+					for (
+						let i = direction > 0 ? 0 : lines.length - 1;
+						i >= 0 && i < lines.length;
+						i += direction
+					) {
+						result[i] = memory;
+						memory = lines[i].trim() ? memory * 0.69 + local[i] * 0.31 : memory * 0.25;
+					}
+					return result;
+				}
+				const before = pass(1),
+					after = pass(-1);
+				return local.map((value, i) => {
+					const context = 0.6 * before[i] + 0.4 * after[i];
+					if (!lines[i].trim() || Math.abs(context) < 0.16) return 0;
+					// Never reverse an explicit local sentiment.
+					if (value && Math.sign(value) !== Math.sign(context)) return 0;
+					return Math.sign(context);
+				});
+			}
+
+			// A syllable proxy, not a metrical dictionary. Ignore spelling when seeding variation.
+			function cadence(text) {
+				let phase = 0,
+					beat = 0,
+					seed = 17;
+				const gestures = [];
+				for (const match of text.matchAll(/[a-zA-Z’']+|[,;:.!?—–]/g)) {
+					const token = match[0];
+					if (!/[a-zA-Z]/.test(token)) {
+						phase += token === "," ? 1.7 : Math.PI;
+						beat = 0;
+						seed = 17;
+						continue;
+					}
+					const word = token.toLowerCase().replace(/['’]/g, "").replace(/e$/, "");
+					const syllables = Math.max(1, (word.match(/[aeiouy]+/g) || []).length);
+					seed = (seed * 31 + syllables) % 997;
+					phase += 0.45 * syllables;
+					const accent = beat % 2 === 0 ? 1 : 0.64;
+					const tilt = accent * 9 * Math.sin(phase) + ((seed % 7) - 3) * 0.55;
+					gestures.push({ start: match.index, end: match.index + token.length, tilt });
+					beat += syllables;
+				}
+				return gestures;
+			}
+			// Preserve the entire shaped run in every slice. Splitting text nodes would
+			// stop OpenType's backwards pass at every word.
+			function bends(row) {
+				const run = row.firstChild,
+					node = run.firstChild;
+				if (!node || node.length > 500) return;
+				const rect = run.getBoundingClientRect();
+				if (!rect.width) return;
+				const range = document.createRange();
+				const anchors = [];
+				for (const g of cadence(node.data)) {
+					range.setStart(node, g.start);
+					range.setEnd(node, g.end);
+					const box = range.getBoundingClientRect();
+					if (box.width < rect.height * 0.3) continue;
+					anchors.push({ x: box.left - rect.left + box.width / 2, w: box.width, tilt: g.tilt });
+				}
+				if (!anchors.length || anchors.length > 24) return;
+				return () => {
+					const pieces = anchors.map(({ x, w, tilt }, i) => {
+						const part = run.cloneNode(true);
+						const prev = anchors[i - 1],
+							next = anchors[i + 1];
+						const left = prev ? (x - w / 2 + prev.x + prev.w / 2) / 2 : -20;
+						const right = next ? (x + w / 2 + next.x - next.w / 2) / 2 : rect.width + 20;
+						part.style.clipPath = "inset(-10% " + (rect.width - right) + "px -10% " + left + "px)";
+						part.style.transformOrigin = x + "px 88%";
+						part.style.transform = "translateY(5%) rotate(" + tilt + "deg)";
+						return part;
+					});
+					row.replaceChildren(...pieces);
+				};
+			}
+
+			const poems = [
+				[
+					"I wandered lonely as a Cloud",
+					"William Wordsworth",
+					"Complete poem",
+					"i-wandered-lonely-cloud/print",
+					"I wandered lonely as a Cloud\n   That floats on high o’er Vales and Hills,\nWhen all at once I saw a crowd,\n   A host of golden Daffodils;\nBeside the Lake, beneath the trees,\nFluttering and dancing in the breeze.\n\nContinuous as the stars that shine\n   And twinkle on the Milky Way,\nThey stretched in never-ending line\n   Along the margin of a bay:\nTen thousand saw I at a glance,\nTossing their heads in sprightly dance.\n\nThe waves beside them danced, but they\n   Out-did the sparkling waves in glee:—\nA Poet could not but be gay\n   In such a jocund company:\nI gazed—and gazed—but little thought\nWhat wealth the show to me had brought:\n\nFor oft when on my couch I lie\n   In vacant or in pensive mood,\nThey flash upon that inward eye\n   Which is the bliss of solitude,\nAnd then my heart with pleasure fills,\nAnd dances with the Daffodils.",
+				],
+				[
+					"Hope is the thing with feathers (254)",
+					"Emily Dickinson",
+					"Complete poem",
+					"hope-thing-feathers-254",
+					"Hope is the thing with feathers\nThat perches in the soul,\nAnd sings the tune without the words,\nAnd never stops at all,\n\nAnd sweetest in the gale is heard;\nAnd sore must be the storm\nThat could abash the little bird\nThat kept so many warm.\n\nI’ve heard it in the chillest land,\nAnd on the strangest sea;\nYet, never, in extremity,\nIt asked a crumb of me.",
+				],
+				[
+					"In a Station of the Metro",
+					"Ezra Pound",
+					"Complete poem",
+					"station-metro",
+					"The apparition of these faces in the crowd;\nPetals on a wet, black bough.",
+				],
+				[
+					"The Sick Rose",
+					"William Blake",
+					"Complete poem",
+					"sick-rose",
+					"O Rose, thou art sick:\nThe invisible worm,\nThat flies in the night\nIn the howling storm,\n\nHas found out thy bed\nOf crimson joy;\nAnd his dark secret love\nDoes thy life destroy.",
+				],
+				[
+					"Nothing Gold Can Stay",
+					"Robert Frost",
+					"Complete poem",
+					"nothing-gold-can-stay",
+					"Nature’s first green is gold,\nHer hardest hue to hold.\nHer early leaf’s a flower;\nBut only so an hour.\nThen leaf subsides to leaf.\nSo Eden sank to grief,\nSo dawn goes down to day.\nNothing gold can stay.",
+				],
+			];
+			input.value = poems[0][4];
+			let index = 0;
+			function draw() {
+				const [title, author, part, slug, original] = poems[index] || [];
+				$("h2").textContent = title || "Your poem";
+				const source = $("#source");
+				source.textContent = author
+					? author + " · " + part + (input.value === original ? "" : " · Edited") + " ↗"
+					: "";
+				source.style.display = author ? "inline-block" : "none";
+				source.href = "https://poets.org/poem/" + slug;
+				const lines = input.value.split("\n");
+				const carry = $("#reading").value === "arc" ? arc(lines) : [];
+				const height = Math.max(84, Math.min(360, (innerHeight * 0.57) / lines.length));
+				const desktop = innerWidth > 760;
+				input.style.setProperty("--step", height + "px");
+				bed.style.setProperty(
+					"--offset",
+					input.getBoundingClientRect().top - $("article").getBoundingClientRect().top + "px",
+				);
+				input.style.height = "auto";
+				input.style.height = input.scrollHeight + 2 + "px";
+				$("small").textContent =
+					index < 0 || input.value !== poems[index][4] ? "Draft" : index + 1 + " / " + poems.length;
+
+				const width = bed.clientWidth;
+				const rows = lines.map((line, i) => {
+					const row = document.createElement("div"),
+						text = document.createElement("span");
+					row.className = "row";
+					const cue = carry[i] < 0 ? "\u1E00" : carry[i] > 0 ? "\u1E01" : "";
+					row.dataset.carry = carry[i] || 0;
+					text.textContent = cue + line.trim().replace(/\s+/g, " ");
+					row.style.height = (desktop || text.textContent ? height : height * 0.34) + "px";
+					row.append(text);
+					return row;
+				});
+				bed.replaceChildren(...rows);
+				const widths = rows.map((r) => r.firstChild.getBoundingClientRect().width);
+				rows.forEach((row, i) => {
+					if (!widths[i]) return;
+					row.firstChild.style.fontSize =
+						Math.min(height * 0.91, (200 * (width - 38)) / widths[i]) + "px";
+				});
+				if ($("#rhythm").checked) rows.map(bends).forEach((apply) => apply?.());
+			}
+			$("#rhythm").onchange = () => draw();
+			for (const [id, d] of [
+				["prev", -1],
+				["next", 1],
+			])
+				$("#" + id).onclick = () => {
+					index =
+						index < 0 ? (d > 0 ? 0 : poems.length - 1) : (index + d + poems.length) % poems.length;
+					input.value = poems[index][4];
+					draw();
+				};
+			$("#reset").onclick = () => {
+				index = -1;
+				input.value = "";
+				draw();
+				input.focus();
+			};
+			$("#reading").onchange = () => draw();
+			input.oninput = () => draw();
+			onresize = () => draw();
+			document.fonts.load("200px Garden").then(
+				() => {
+					draw();
+					bed.dataset.ready = "true";
+				},
+				() => {
+					bed.textContent = "The font could not load. Please reload the page.";
+				},
+			);
+		</script>
+	</body>
+</html>

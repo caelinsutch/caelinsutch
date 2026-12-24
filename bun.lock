@@ -40,6 +40,13 @@
         "wrangler": "catalog:tooling",
       },
     },
+    "apps/garden-verse": {
+      "name": "@caelinsutch/garden-verse",
+      "version": "1.0.0",
+      "devDependencies": {
+        "wrangler": "catalog:tooling",
+      },
+    },
     "apps/short-stack": {
       "name": "@caelinsutch/short-stack",
       "dependencies": {
@@ -338,6 +345,8 @@
     "@caelinsutch/arcade": ["@caelinsutch/arcade@workspace:packages/arcade"],
 
     "@caelinsutch/dust-off": ["@caelinsutch/dust-off@workspace:apps/dust-off"],
+
+    "@caelinsutch/garden-verse": ["@caelinsutch/garden-verse@workspace:apps/garden-verse"],
 
     "@caelinsutch/mac-release": ["@caelinsutch/mac-release@workspace:packages/mac-release"],
 

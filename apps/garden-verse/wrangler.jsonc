@@ -1,0 +1,8 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "garden-verse",
+	"compatibility_date": "2026-08-01",
+	"workers_dev": false,
+	"routes": [{ "pattern": "garden-verse.caelinsutch.com", "custom_domain": true }],
+	"assets": { "directory": "./public" },
+}

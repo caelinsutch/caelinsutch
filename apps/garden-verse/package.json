@@ -1,0 +1,17 @@
+{
+	"name": "@caelinsutch/garden-verse",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "wrangler dev",
+		"build": "wrangler deploy --dry-run",
+		"deploy:publish": "wrangler deploy"
+	},
+	"devDependencies": {
+		"wrangler": "catalog:tooling"
+	},
+	"autoDeploy": {
+		"url": "https://garden-verse.caelinsutch.com"
+	}
+}

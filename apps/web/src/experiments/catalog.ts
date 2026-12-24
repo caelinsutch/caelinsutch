@@ -3,6 +3,12 @@ import { scenes } from "./scenes";
 export const experiments = [
 	...scenes,
 	{
+		slug: "garden-verse",
+		title: "Garden Verse",
+		description: "A typeface that turns poetry into botanical drawings.",
+		href: "https://garden-verse.caelinsutch.com/",
+	},
+	{
 		slug: "agency-seals",
 		title: "Agency Seals",
 		description: "Explore and download seals from 167 U.S. federal agencies.",
