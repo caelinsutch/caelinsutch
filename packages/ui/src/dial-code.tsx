@@ -12,6 +12,7 @@ export default function DialCode({ disabled }: { disabled?: boolean }) {
 	return (
 		<Select
 			aria-label="Country code"
+			className="dial-code"
 			disabled={disabled}
 			options={codes}
 			value={code}

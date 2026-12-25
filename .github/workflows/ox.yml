@@ -34,6 +34,18 @@ jobs:
       - run: bun run astro sync
       - run: bun run check:ox
       - run: bun run test
+      - name: Check gallery layout and interactions
+        working-directory: packages/ui
+        run: |
+          bunx playwright install --with-deps chromium --only-shell
+          bun run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gallery-failures
+          path: packages/ui/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - run: bun run --cwd apps/tools build
       - name: Find affected Cloudflare packages
         id: find

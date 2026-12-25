@@ -50,3 +50,11 @@
 		transition: none;
 	}
 }
+
+.dial-code {
+	flex-shrink: 0;
+	margin-top: calc((var(--button-lg) - var(--button-md)) / 2);
+}
+[data-slot="text-field"] {
+	min-width: 0;
+}

@@ -33,3 +33,5 @@ packages/ui/gallery/fonts/
 packages/ui/gallery/_astro/*.woff*
 packages/ui/gallery/_astro/*.ttf
 /apps/dust-off/public/generated/
+
+/packages/ui/test-results/

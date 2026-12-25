@@ -62,9 +62,11 @@ const styles = stylex.create({
 	},
 	list: {
 		display: "grid",
+		paddingInline: 0,
+		marginBlock: 0,
 		gridTemplateColumns: {
 			default: "1fr",
-			"@media (min-width: 720px)": "repeat(3, 1fr)",
+			"@container (min-width: 640px)": "repeat(3, minmax(0, 1fr))",
 		},
 		gap: "var(--spacing-8)",
 	},

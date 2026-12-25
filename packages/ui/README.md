@@ -20,6 +20,29 @@ Open the URL printed by Portless. Astro serves the gallery at `/` with live relo
 - `bun run lint` runs Cloudflare’s Oxlint preset, custom component rules and CSS checks across all workspaces. Use shared controls from `@caelinsutch/ui` in apps. Define raw color and type values in the UI theme, then reference their CSS variables in components.
 - `bun run format:check` checks Oxfmt formatting. Run `bun run format` to apply it.
 
+## Browser checks
+
+Run the gallery checks from `packages/ui`. Install the Chromium shell once per Playwright version.
+
+```sh
+bunx playwright install chromium --only-shell
+bun run test:e2e
+```
+
+The command builds the static gallery and serves it on port 4679. To rerun one example against the last build, use `bunx playwright test --project 390 -g pagination`. The Ox workflow runs the suite before deployment. Failing tests save screenshots and traces in `test-results/` and CI uploads them as `gallery-failures`. Open a trace with `bunx playwright show-trace <path-to-trace.zip>`.
+
+Every gallery entry runs at 320, 390, 768, 980 and 1280 CSS pixels. The tests wait for hydration and fonts, check for horizontal overflow and collisions, and measure text lines with DOM ranges. The detector compares visible text, controls, icons and media. It skips hidden content and offscreen content deferred by the browser. It cannot judge the shapes painted inside images or the optical weight of a glyph.
+
+When adding a component, register its example in `src/entries.ts` and add a matching key to `e2e/rules.ts`. Each selector sets the maximum number of lines allowed for the sample copy. Use an empty object for media-only examples. A missing entry or selector fails the suite. Add component-specific alignment and spacing checks to `checks` in `e2e/gallery.spec.ts`. The helpers accept Playwright locators and can also check an opened popup or another app.
+
+```ts
+await assertLayout(dialog, { lines: { h2: 2, button: 1 } });
+await centered(closeButton, closeButton.locator("svg"));
+await aligned(dialog.locator("h2, p"), "left");
+```
+
+Use `ignore` only for a deliberate overlap inside the tested region. Keep interaction tests in `e2e/interactions.spec.ts`. The tests observe actual transition events and support reduced motion. Geometry comparisons allow one CSS pixel for rounding.
+
 ## Using components
 
 Add `"@caelinsutch/ui": "workspace:*"` to the consuming app’s dependencies and run `bun install` from the root. The package exports TypeScript source. Enable the StyleX Vite plugin in the consuming app, using `@stylexjs/unplugin` from `catalog:ui`.
