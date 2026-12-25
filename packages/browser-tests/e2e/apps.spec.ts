@@ -72,6 +72,8 @@ test("Garden Verse navigation and editor", async ({ page }) => {
 	await assertLayout(page.locator("footer"), { lines: { button: 1 } });
 });
 test("agency search controls and results", async ({ page }) => {
+	// CI renders the WebGL atlas in software while the search dialog is active.
+	test.slow();
 	await open(page, "seals");
 	const browse = page.locator("#browse");
 	await expect(browse).toBeVisible();
