@@ -8,6 +8,7 @@ import rain from "@iconify-icons/ri/rainy-line";
 import cloud from "@iconify-icons/ri/cloud-line";
 import wind from "@iconify-icons/ri/windy-line";
 import arrowUpRight from "@iconify-icons/ri/arrow-right-up-line";
+import arrowDown from "@iconify-icons/ri/arrow-down-line";
 import arrowLeft from "@iconify-icons/ri/arrow-left-line";
 import linkedin from "@iconify-icons/ri/linkedin-box-fill";
 import xLogo from "@iconify-icons/ri/twitter-x-fill";
@@ -46,6 +47,7 @@ export const TriangleAlert = glyph(warning);
 export const Info = glyph(info);
 
 export const ArrowUpRight = glyph(arrowUpRight);
+export const ArrowDown = glyph(arrowDown);
 export const ArrowLeft = glyph(arrowLeft);
 export const LinkedIn = glyph(linkedin);
 export const XLogo = glyph(xLogo);

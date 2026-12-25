@@ -1,4 +1,5 @@
 import { Button, OverlayCloseButton } from "@caelinsutch/ui";
+import { ArrowDown, ArrowUpRight } from "@caelinsutch/ui/icons";
 import { experiments } from "../experiments/catalog";
 
 export function ExperimentGallery() {
@@ -55,7 +56,17 @@ export function ExperimentGallery() {
 								src={`/experiments/${slug}.mp4`}
 							/>
 						)}
-						{download && <span className="mac-download">↓ Download for Mac</span>}
+						{href && (
+							<span className="experiment-badge" aria-hidden="true">
+								{download ? (
+									<>
+										Download for Mac <ArrowDown ssr size={18} />
+									</>
+								) : (
+									<ArrowUpRight ssr size={18} />
+								)}
+							</span>
+						)}
 					</Button>
 				);
 			})}

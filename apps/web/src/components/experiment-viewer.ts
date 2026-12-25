@@ -24,6 +24,7 @@ export function mountExperiments(gallery: HTMLElement) {
 	let timeout = 0;
 	let transition: Animation | undefined;
 	let buttonFade: Animation | undefined;
+	let handoff: Animation | undefined;
 	const fadeCloseButton = (hide: boolean) => {
 		const opacity = hide ? getComputedStyle(dismiss).opacity : "0";
 		buttonFade?.cancel();
@@ -70,7 +71,7 @@ export function mountExperiments(gallery: HTMLElement) {
 
 	// Keep media and WebGL at their final layout size. Scale uniformly and
 	// reveal the crop independently so a change of aspect ratio never stretches the image.
-	const morph = (reverse: boolean) => {
+	const morph = (reverse: boolean, relief = false) => {
 		if (!reverse) {
 			fadeCloseButton(false);
 		}
@@ -83,19 +84,34 @@ export function mountExperiments(gallery: HTMLElement) {
 		// Sample the inverse scale so the visible edges travel in a straight line,
 		// even when a wide thumbnail opens into a tall viewport.
 		const steps = 30;
+		const previewFrames: Array<Keyframe> = [];
+		// Relief fits its carving to the viewport height. The recording is 4:3
+		// and normally covers the viewport, so it needs a separate crop during exit.
+		const previewHeight = relief ? still.offsetHeight : 0;
+		// Match the width cap in relief.glsl on narrow phones.
+		const carvingHeight = Math.min(full.height, (full.width * 0.88) / 0.454);
+		const duration = motion.matches ? (reverse ? 420 : 540) : 0;
+		const easing = relief ? "cubic-bezier(.28,0,.18,1)" : "cubic-bezier(.32,0,.12,1)";
 		const frames = Array.from({ length: steps + 1 }, (_, i) => {
 			const remaining = reverse ? i / steps : 1 - i / steps;
 			const zoom = 1 + (scale - 1) * remaining;
 			const cropX = (Math.max(0, full.width * scale - thumb.width) * remaining) / (2 * zoom);
 			const cropY = (Math.max(0, full.height * scale - thumb.height) * remaining) / (2 * zoom);
+			if (relief) {
+				const visibleHeight = Math.min(full.height - 2 * cropY, carvingHeight);
+				previewFrames.push({ transform: `scale(${visibleHeight / previewHeight})` });
+			}
 			return {
 				transform: `translate3d(${dx * remaining}px,${dy * remaining}px,0) scale(${zoom})`,
 				clipPath: `inset(${cropY}px ${cropX}px round ${radius / zoom}px)`,
 			};
 		});
+		if (relief) {
+			handoff = still.animate(previewFrames, { duration, easing, fill: "both" });
+		}
 		return dialog.animate(frames, {
-			duration: motion.matches ? (reverse ? 420 : 540) : 0,
-			easing: "cubic-bezier(.32,0,.12,1)",
+			duration,
+			easing,
 			fill: reverse ? "both" : "backwards",
 		});
 	};
@@ -108,12 +124,20 @@ export function mountExperiments(gallery: HTMLElement) {
 		clearTimeout(timeout);
 		status.textContent = "";
 		dialog.classList.add("closing");
+		const relief =
+			motion.matches &&
+			dialog.classList.contains("ready") &&
+			source.closest('[data-experiment="relief"]') !== null;
+		if (relief) {
+			stage.querySelector("iframe")?.contentDocument?.dispatchEvent(new Event("relief-close"));
+			dialog.classList.add("returning-relief");
+		}
 		dialog.classList.remove("ready");
 		if (transition?.playState === "running") {
 			transition.effect?.updateTiming({ fill: "both" });
 			transition.reverse();
 		} else {
-			transition = morph(true);
+			transition = morph(true, relief);
 		}
 		transition.onfinish = () => {
 			dialog.close();
@@ -127,7 +151,9 @@ export function mountExperiments(gallery: HTMLElement) {
 			opener?.focus({ preventScroll: true });
 			media?.remove();
 			media = undefined;
-			dialog.classList.remove("media", "closing");
+			handoff?.cancel();
+			handoff = undefined;
+			dialog.classList.remove("media", "closing", "returning-relief");
 			dialog.style.removeProperty("--ratio");
 			stage.querySelector("iframe")?.remove();
 			closing = false;
@@ -318,6 +344,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		document.removeEventListener("visibilitychange", playback);
 		clearTimeout(timeout);
 		transition?.cancel();
+		handoff?.cancel();
 		dialog.close();
 		document.documentElement.classList.remove("lightbox-open");
 		buttonFade?.cancel();

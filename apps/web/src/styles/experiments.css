@@ -15,22 +15,31 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
-.experiment-card[download] {
+.experiment-card:is([download], [target="_blank"]) {
 	/* Reserve the preview without laying out the medium-weight label offscreen. */
 	aspect-ratio: 4 / 3;
 	content-visibility: auto;
 	position: relative;
 }
-.experiment-card .mac-download {
+.experiment-card .experiment-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--spacing-1);
+	line-height: 1;
+	pointer-events: none;
 	position: absolute;
 	right: var(--spacing-3);
 	bottom: var(--spacing-3);
 	width: auto;
-	padding: var(--spacing-2) var(--spacing-3);
+	padding: var(--spacing-2);
 	border-radius: var(--radius-24);
 	background: var(--background-dark);
 	color: var(--text-on-dark);
 	font-size: var(--text-label-compact);
+}
+.experiment-card[download] .experiment-badge {
+	padding-inline: var(--spacing-3);
 }
 .experiment-card > span {
 	width: 100%;
@@ -175,6 +184,15 @@ html.lightbox-open {
 			opacity 180ms,
 			filter 300ms,
 			transform 300ms;
+	}
+	#lightbox.returning-relief canvas {
+		transition: opacity 140ms 155ms ease-in-out;
+	}
+	/* In portrait the preview and the scene match at the start of the crop. */
+	@media (max-aspect-ratio: 4/3) {
+		#lightbox.returning-relief canvas {
+			transition: opacity 85ms 35ms ease-in-out;
+		}
 	}
 	#lightbox.ready canvas {
 		transition:

@@ -67,6 +67,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			ty = y,
 			intensity = 0,
 			target = 0;
+		let frozen = false;
 		let frame = 0,
 			last = 0;
 		const draw = (now: number) => {
@@ -85,7 +86,7 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			frame = moving ? requestAnimationFrame(draw) : 0;
 		};
 		function schedule() {
-			if (frame) {
+			if (frozen || frame) {
 				return;
 			}
 			last = performance.now() - 8;
@@ -161,6 +162,16 @@ export function mountRelief(canvas: HTMLCanvasElement, revealStart?: Element) {
 			schedule();
 		};
 		if (!mural) {
+			// Keep the last lit frame on the compositor while the viewer shrinks.
+			document.addEventListener(
+				"relief-close",
+				() => {
+					frozen = true;
+					cancelAnimationFrame(frame);
+					observer.disconnect();
+				},
+				{ once: true },
+			);
 			canvas.tabIndex = 0;
 			canvas.setAttribute(
 				"aria-label",
