@@ -1,19 +1,6 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
-import { assertLayout, box, centered, near } from "./layout";
 
-// Capture real transitions, even when they finish before the next assertion.
-async function observeMotion(page: Page, selector: string) {
-	return page.evaluateHandle((target) => {
-		const events: Array<string> = [];
-		document.addEventListener("transitionrun", (event) => {
-			if (Array.from(document.querySelectorAll(target)).some((el) => el === event.target)) {
-				events.push(event.propertyName);
-			}
-		});
-		return events;
-	}, selector);
-}
+import { observeMotion, assertLayout, box, centered, near } from "@caelinsutch/browser-tests";
 
 test("search opens with motion, aligns text and restores focus", async ({ page, viewport }) => {
 	await page.goto("/");

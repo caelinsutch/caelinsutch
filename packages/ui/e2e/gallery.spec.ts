@@ -2,7 +2,16 @@ import { test, expect } from "@playwright/test";
 import { entries, url } from "../src/entries";
 import { iconSizes } from "../src/icon-sizes";
 import { lineLimits } from "./rules";
-import { assertLayout, aligned, box, centered, gap, iconSize, near, nestedCorners } from "./layout";
+import {
+	assertLayout,
+	aligned,
+	box,
+	centered,
+	gap,
+	iconSize,
+	near,
+	nestedCorners,
+} from "@caelinsutch/browser-tests";
 import type { Locator } from "@playwright/test";
 
 type Example = { root: Locator; preview: Locator };

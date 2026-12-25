@@ -38,6 +38,7 @@
 				"@cloudflare/vite-plugin": "2.2.2"
 			},
 			"tooling": {
+				"@playwright/test": "1.66.1",
 				"prettier": "3.10.3",
 				"turbo": "2.11.17",
 				"wrangler": "4.176.2",
@@ -54,6 +55,8 @@
 		"build": "turbo run build",
 		"preview": "turbo run preview",
 		"astro": "bun run --cwd apps/web astro",
+		"test:e2e": "bun run --cwd packages/ui test:e2e && bun run test:e2e:apps",
+		"test:e2e:apps": "bun run --cwd apps/web build && bun run --cwd apps/tools build && bun run --cwd apps/agency-seals build && bun run --cwd apps/dust-off build-client.js && npm --prefix paper-browser run build && bun run --cwd packages/browser-tests test:e2e",
 		"test": "node --test tools/oxlint/design.test.mjs && turbo run test",
 		"lint": "turbo run lint",
 		"lint:fix": "turbo run lint:fix",

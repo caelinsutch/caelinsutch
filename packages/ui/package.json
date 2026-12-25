@@ -44,9 +44,10 @@
 	},
 	"devDependencies": {
 		"@astrojs/react": "catalog:web",
+		"@caelinsutch/browser-tests": "workspace:*",
 		"@caelinsutch/reel": "workspace:*",
 		"@napi-rs/canvas": "1.2.1",
-		"@playwright/test": "1.66.1",
+		"@playwright/test": "catalog:tooling",
 		"@stylexjs/unplugin": "catalog:ui",
 		"@types/react": "catalog:react",
 		"@types/react-dom": "catalog:react",

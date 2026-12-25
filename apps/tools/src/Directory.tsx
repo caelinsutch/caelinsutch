@@ -71,6 +71,7 @@ export function Directory() {
 									nativeButton={false}
 									render={
 										<a
+											role="link"
 											href={web ? tool.url : "https://github.com/caelinsutch/" + tool.id}
 											target="_blank"
 											rel="noreferrer"

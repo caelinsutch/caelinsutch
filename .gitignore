@@ -35,3 +35,4 @@ packages/ui/gallery/_astro/*.ttf
 /apps/dust-off/public/generated/
 
 /packages/ui/test-results/
+/packages/browser-tests/test-results/

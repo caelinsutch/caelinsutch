@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 // Compare CSS pixels, allowing subpixel rounding across browsers and fonts.
 export function near(label: string, actual: number, expected: number, tolerance = 1) {
@@ -116,7 +116,14 @@ export function layoutIssues(root: Locator, rules: LayoutRules = {}) {
 				continue;
 			}
 			range.selectNodeContents(node);
-			for (const rect of range.getClientRects()) {
+			// Font metrics can extend outside the CSS line box. Keep at least
+			// one em so a genuinely compressed line height still fails.
+			const style = getComputedStyle(el);
+			const em = Number.parseFloat(style.fontSize);
+			const line = Math.max(em, Number.parseFloat(style.lineHeight) || em);
+			for (const raw of range.getClientRects()) {
+				const height = Math.min(raw.height, line);
+				const rect = new DOMRect(raw.left, raw.top + (raw.height - height) / 2, raw.width, height);
 				if (rect.width < 1 || rect.height < 1) {
 					continue;
 				}
@@ -158,9 +165,11 @@ export function layoutIssues(root: Locator, rules: LayoutRules = {}) {
 			if (!visible(el)) {
 				continue;
 			}
-			const rect = el.getBoundingClientRect();
-			if (rect.width && rect.height) {
-				fragments.push({ owner: el, rect, name: describe(el) });
+			// A wrapped inline link has a separate hit area on each line.
+			for (const rect of el.getClientRects()) {
+				if (rect.width && rect.height) {
+					fragments.push({ owner: el, rect, name: describe(el) });
+				}
 			}
 		}
 		// Sweep from top to bottom to avoid comparing every pair in large galleries.
@@ -193,4 +202,17 @@ export function layoutIssues(root: Locator, rules: LayoutRules = {}) {
 
 export async function assertLayout(root: Locator, rules?: LayoutRules) {
 	expect(await layoutIssues(root, rules), String(root)).toEqual([]);
+}
+
+// Capture real transitions, even when they finish before the next assertion.
+export async function observeMotion(page: Page, selector: string) {
+	return page.evaluateHandle((target) => {
+		const events: Array<string> = [];
+		document.addEventListener("transitionrun", (event) => {
+			if (Array.from(document.querySelectorAll(target)).some((el) => el === event.target)) {
+				events.push(event.propertyName);
+			}
+		});
+		return events;
+	}, selector);
 }

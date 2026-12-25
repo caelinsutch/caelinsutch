@@ -1,0 +1,22 @@
+{
+	"name": "@caelinsutch/browser-tests",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./static": "./src/static.ts",
+		"./config": "./src/config.ts"
+	},
+	"scripts": {
+		"test": "tsc --noEmit",
+		"lint": "oxlint -c ../../oxlint.config.ts .",
+		"test:e2e": "playwright test"
+	},
+	"dependencies": {
+		"@playwright/test": "catalog:tooling"
+	},
+	"devDependencies": {
+		"@types/node": "24.19.5",
+		"typescript": "catalog:tooling"
+	}
+}
