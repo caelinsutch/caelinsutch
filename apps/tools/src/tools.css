@@ -59,15 +59,11 @@ h1 {
 	justify-content: space-between;
 }
 .search {
-	position: relative;
 	flex: 1;
 	max-width: 30rem;
 }
 kbd {
-	position: absolute;
-	right: var(--spacing-4);
-	top: 50%;
-	transform: translateY(-50%);
+	flex: none;
 	border: var(--border-width) solid var(--border-tertiary);
 	padding: 0 var(--spacing-2);
 	border-radius: var(--radius-4);

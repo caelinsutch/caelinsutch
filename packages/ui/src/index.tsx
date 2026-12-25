@@ -387,10 +387,16 @@ export function FieldMessage({
 export function TextField({
 	label,
 	leading,
+	trailing,
 	error,
 	className,
 	...props
-}: ComponentProps<"input"> & { label: string; leading?: ReactNode; error?: string }) {
+}: ComponentProps<"input"> & {
+	label: string;
+	leading?: ReactNode;
+	trailing?: ReactNode;
+	error?: string;
+}) {
 	const id = useId();
 	const invalid = !!error || props["aria-invalid"] === true || props["aria-invalid"] === "true";
 	const [focused, setFocused] = useState(false);
@@ -413,6 +419,7 @@ export function TextField({
 				onValueChange={(value) => setFilled(!!value)}
 				{...stylex.props(interaction.base, styles.input, props.disabled && styles.muted)}
 			/>
+			{trailing}
 		</>
 	);
 	const surface = fieldProps({ invalid, disabled: props.disabled, leading: !!leading });

@@ -37,10 +37,10 @@ export function Directory() {
 						type="search"
 						aria-keyshortcuts="/"
 						label="Search tools"
+						trailing={!query && <kbd aria-hidden="true">/</kbd>}
 						value={query}
 						onChange={(event) => setQuery(event.currentTarget.value)}
 					/>
-					{!query && <kbd aria-hidden="true">/</kbd>}
 				</div>
 				<SegmentedControl<Filter>
 					options={filters}
