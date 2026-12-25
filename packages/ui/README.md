@@ -2,7 +2,7 @@
 
 `@caelinsutch/ui` is the shared React 19 package for the Caelin design system. It provides StyleX styles, Base UI controls, theme tokens, Streamline icons and a gallery of 34 examples.
 
-[Browse the design system](https://ui.caelinsutch.com). Run `bun run deploy:ui` from the repository root to publish only the gallery.
+[Browse the design system](https://ui.caelinsutch.com). The shared Ox workflow builds and publishes the gallery to Cloudflare when changes to `packages/ui` or shared build inputs land on `main`. To redeploy just the gallery, run the workflow manually with directory `packages/ui`.
 
 ## Local development
 

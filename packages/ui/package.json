@@ -23,8 +23,9 @@
 		"lint:fix": "oxlint -c ../../oxlint.config.ts --fix . && node ../../tools/oxlint/styles.mjs",
 		"format": "oxfmt --write .",
 		"format:check": "oxfmt --check .",
-		"deploy": "bun run build && wrangler deploy",
-		"render:gallery": "sh restore-fonts.sh && node reel/render.mjs"
+		"deploy": "bun run build && bun run deploy:publish",
+		"render:gallery": "sh restore-fonts.sh && node reel/render.mjs",
+		"deploy:publish": "wrangler deploy"
 	},
 	"dependencies": {
 		"@base-ui/react": "catalog:ui",
@@ -56,5 +57,8 @@
 	"peerDependencies": {
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
+	},
+	"autoDeploy": {
+		"url": "https://ui.caelinsutch.com"
 	}
 }
