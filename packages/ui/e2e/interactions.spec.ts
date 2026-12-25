@@ -45,6 +45,7 @@ test("search opens with motion, aligns text and restores focus", async ({ page, 
 
 test("accordion animates and aligns open content", async ({ page }) => {
 	await page.goto("/accordion");
+	await expect(page.locator("#preview astro-island[ssr]")).toHaveCount(0);
 	const card = page.locator(".example-content [data-slot=accordion-card]").first();
 	const trigger = card.getByRole("button");
 	const events = await observeMotion(page, "[data-slot=accordion-panel]");
@@ -63,6 +64,7 @@ test("accordion animates and aligns open content", async ({ page }) => {
 test("reduced motion disables search and accordion transitions", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/accordion");
+	await expect(page.locator("#preview astro-island[ssr]")).toHaveCount(0);
 	await page.locator(".example-content [data-slot=accordion-card] button").first().click();
 	await expect(page.locator(".example-content [data-slot=accordion-panel]").first()).toHaveCSS(
 		"transition-duration",
@@ -145,6 +147,7 @@ for (const slug of [
 
 test("tall dialog keeps heading and close action visible while scrolling", async ({ page }) => {
 	await page.goto("/modal");
+	await expect(page.locator("#preview astro-island[ssr]")).toHaveCount(0);
 	await page.getByRole("button", { name: "Open tall dialog" }).click();
 	const dialog = page.getByRole("dialog");
 	await expect(dialog).toHaveCSS("transform", "none");
