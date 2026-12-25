@@ -1,5 +1,13 @@
 ---
+import theme from "./theme.css?raw";
 const { slug } = Astro.props;
+// Keep the scale and its semantic examples in sync with the source tokens.
+const scale = (prefix: string) =>
+	Array.from(theme.matchAll(new RegExp("--(" + prefix + "-[0-9-]+):", "g")), (match) => match[1]);
+const radii = Array.from(
+	theme.matchAll(/--radius-([a-z-]+):\s*var\(--radius-([0-9]+|full)\)/g),
+	([, name, size]) => ({ name, size }),
+);
 const colors = {
 	Brand: ["caelin-ink", "caelin-paper", "caelin-gold"],
 	Text: [
@@ -38,7 +46,7 @@ const colors = {
 	),
 };
 const scales = {
-	radius: [4, 8, 12, 16, 20, 24, 32, 40, 48, "full"].map((v) => "radius-" + v),
+	radius: [...scale("radius"), "radius-full"],
 	shadows: [
 		"elevation-1",
 		"elevation-2",
@@ -47,7 +55,7 @@ const scales = {
 		"slider-thumb",
 		"glass-toast",
 	].map((v) => "shadow-" + v),
-	spacing: [1, 2, 3, 4, 6, 12, 24].map((v) => "spacing-" + v),
+	spacing: scale("spacing"),
 };
 const types = [
 	["heading-l", "A workspace for your team"],
@@ -105,16 +113,8 @@ const types = [
 	<section class="palette">
 		<h2>Semantic</h2>
 		<div class="ui-grid tiles">
-			{Object.entries({
-				pill: "full",
-				surface: 40,
-				popover: 24,
-				field: 16,
-				item: 12,
-				control: 8,
-				chip: 4,
-			}).map(([name, size]) => (
-				<figure class="scale" style={{ borderRadius: "var(--radius-" + size + ")" }}>
+			{radii.map(({ name, size }) => (
+				<figure class="scale" style={{ borderRadius: "var(--radius-" + name + ")" }}>
 					<code>
 						{name} · {size}
 					</code>

@@ -35,7 +35,7 @@ a:not([data-slot]):hover {
 	text-underline-offset: 0.25em;
 }
 a:focus-visible {
-	outline: 2px solid var(--focus-ring);
+	outline: var(--control-outline);
 	outline-offset: 4px;
 }
 h1,
@@ -46,7 +46,7 @@ p {
 h1 {
 	font: var(--weight-display) var(--text-cover-mark)/var(--leading-display) var(--display-face);
 	text-align: center;
-	margin-top: clamp(24px, 4vw, 64px);
+	margin-top: clamp(var(--spacing-6), 4vw, var(--spacing-16));
 }
 .intro {
 	font-size: var(--text-body-l);
@@ -68,7 +68,7 @@ kbd {
 	right: var(--spacing-4);
 	top: 50%;
 	transform: translateY(-50%);
-	border: 1px solid var(--border-tertiary);
+	border: var(--border-width) solid var(--border-tertiary);
 	padding: 0 var(--spacing-2);
 	border-radius: var(--radius-4);
 	pointer-events: none;
@@ -120,7 +120,7 @@ h2 {
 }
 @media (prefers-reduced-motion: no-preference) {
 	.print > g {
-		transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+		transition: transform var(--duration-tool-preview) var(--ease-tool-preview);
 	}
 	article:is(:focus-within, :hover) .print > g {
 		transform: scale(1.08);

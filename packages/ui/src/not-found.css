@@ -22,7 +22,7 @@ body:has(> .not-found) {
 	color: var(--accent-brand);
 }
 .not-found h1 {
-	margin: clamp(36px, 6vh, 72px) 0 var(--spacing-3);
+	margin: clamp(var(--spacing-9), 6vh, var(--spacing-18)) 0 var(--spacing-3);
 	font: var(--weight-display) var(--text-heading-m)/var(--leading-display) var(--display-face);
 }
 .not-found a {
@@ -38,12 +38,12 @@ body:has(> .not-found) {
 	color: var(--text-primary);
 }
 .not-found a:focus-visible {
-	outline: 2px solid var(--focus-ring);
+	outline: var(--control-outline);
 	outline-offset: var(--spacing-1);
 }
 @media (prefers-reduced-motion: no-preference) {
 	.not-found a svg {
-		transition: translate 0.2s ease-out;
+		transition: translate var(--duration-standard) ease-out;
 	}
 	.not-found a:is(:hover, :focus-visible) svg {
 		translate: -4px;

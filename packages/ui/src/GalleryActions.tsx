@@ -16,7 +16,7 @@ export function HeaderActions() {
 				aria-haspopup="dialog"
 				aria-controls="finder"
 			>
-				<Search ssr size={18} />
+				<Search ssr size="action" />
 			</Button>
 			<div id="mobile-actions">
 				<Button
@@ -47,28 +47,25 @@ export function ThemeActions() {
 					data-mode={theme}
 					aria-label={theme + " theme"}
 				>
-					{theme === "light" ? <Sun ssr size={18} /> : <Moon ssr size={18} />}
+					{theme === "light" ? <Sun ssr size="action" /> : <Moon ssr size="action" />}
 				</Button>
 			))}
 		</div>
 	);
 }
 
-export function PreviewActions({ slug }: { slug: string }) {
+export function PreviewLink({ slug }: { slug: string }) {
 	return (
-		<div className="tools">
-			<input aria-label="Preview width" type="range" min="320" max="1440" defaultValue="1440" />
-			<Button
-				size="sm"
-				variant="tertiary"
-				iconOnly
-				nativeButton={false}
-				render={<a href={"/dev/components/" + slug} target="_blank" rel="noreferrer" />}
-				aria-label="Open standalone example"
-				title="Open standalone example"
-			>
-				<ArrowUpRight ssr size={20} />
-			</Button>
-		</div>
+		<Button
+			size="md"
+			variant="tertiary"
+			iconOnly
+			nativeButton={false}
+			render={<a href={"/dev/components/" + slug} target="_blank" rel="noreferrer" />}
+			aria-label="Open standalone example"
+			title="Open standalone example"
+		>
+			<ArrowUpRight ssr size="action" />
+		</Button>
 	);
 }

@@ -78,7 +78,7 @@ export function SquareStudies() {
 						size="md"
 						style={{ background: "transparent" }}
 					>
-						<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+						<svg data-artwork="logo" width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
 							<path d={path} />
 						</svg>
 					</Button>

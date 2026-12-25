@@ -1,3 +1,4 @@
+import { interaction } from "./patterns";
 import * as stylex from "@stylexjs/stylex";
 import { Accordion } from "@base-ui/react/accordion";
 import { Tooltip as Tip } from "@base-ui/react/tooltip";
@@ -10,6 +11,7 @@ import {
 	ChevronDown,
 	ChevronLeft,
 	ChevronRight,
+	More,
 } from "./streamline";
 import { clsx } from "clsx";
 import type { ReactElement, ReactNode, ComponentProps } from "react";
@@ -28,26 +30,19 @@ const icons = {
 };
 
 const styles = stylex.create({
-	base: {
-		fontFamily: "var(--body-face)",
-		fontSize: "var(--text-body-m)",
-		color: "var(--text-primary)",
-		letterSpacing: "var(--tracking-body)",
-		lineHeight: "var(--leading-compact)",
-	},
-	row: { display: "flex", alignItems: "center", gap: 12 },
+	row: { display: "flex", alignItems: "center", gap: "var(--spacing-3)" },
 	badge: {
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
 		boxSizing: "border-box",
 		minHeight: 28,
-		paddingBlock: 4,
-		paddingInline: 12,
-		borderRadius: 8,
+		paddingBlock: "var(--spacing-1)",
+		paddingInline: "var(--spacing-3)",
+		borderRadius: "var(--radius-control)",
 		fontWeight: 500,
 		fontSize: "var(--text-label-s)",
-		gap: 4,
+		gap: "var(--spacing-1)",
 		whiteSpace: "nowrap",
 	},
 	icon: { width: 28, height: 28, paddingInline: 0 },
@@ -57,7 +52,7 @@ const styles = stylex.create({
 		backgroundColor: "var(--interactive-primary)",
 	},
 	secondary: { backgroundColor: "var(--background-tertiary)" },
-	tertiary: { boxShadow: "inset 0 0 0 1px var(--border-tertiary)" },
+	tertiary: { boxShadow: "inset 0 0 0 var(--border-width) var(--border-tertiary)" },
 	neutral: { backgroundColor: "var(--background-tertiary)" },
 	success: {
 		color: "var(--status-success-primary)",
@@ -75,24 +70,28 @@ const styles = stylex.create({
 		color: "var(--status-info-primary)",
 		backgroundColor: "var(--status-info-background)",
 	},
-	callout: { paddingBlock: 16, paddingInline: 22, borderRadius: 32 },
+	callout: {
+		paddingBlock: "var(--spacing-4)",
+		paddingInline: "var(--space-callout-inline)",
+		borderRadius: "var(--radius-callout)",
+	},
 	tooltip: {
 		backgroundColor: "var(--text-primary)",
 		color: "var(--text-primary-invert)",
-		paddingBlock: 6,
-		paddingInline: 12,
-		borderRadius: 10,
+		paddingBlock: "var(--spacing-1-5)",
+		paddingInline: "var(--spacing-3)",
+		borderRadius: "var(--radius-tooltip)",
 		fontSize: "var(--text-label-compact)",
 		maxWidth: 280,
 	},
-	long: { padding: 16, borderRadius: 16 },
-	stack: { display: "flex", flexDirection: "column", gap: 12 },
+	long: { padding: "var(--spacing-4)", borderRadius: "var(--radius-16)" },
+	stack: { display: "flex", flexDirection: "column", gap: "var(--spacing-3)" },
 	card: {
-		transition: "box-shadow 160ms ease-out",
-		borderRadius: 24,
+		transition: "var(--control-transition)",
+		borderRadius: "var(--radius-popover)",
 		boxShadow: {
-			default: "inset 0 0 0 1px var(--border-tertiary)",
-			":hover": "inset 0 0 0 1px var(--border-primary)",
+			default: "inset 0 0 0 var(--border-width) var(--border-tertiary)",
+			":hover": "inset 0 0 0 var(--border-width) var(--border-primary)",
 		},
 		backgroundColor: "var(--background-primary)",
 	},
@@ -105,40 +104,25 @@ const styles = stylex.create({
 		cursor: "pointer",
 		backgroundColor: "transparent",
 		borderWidth: 0,
-		paddingInline: 20,
-		paddingBlock: 16,
-		borderRadius: 24,
+		paddingInline: "var(--spacing-5)",
+		paddingBlock: "var(--spacing-4)",
+		borderRadius: "var(--radius-popover)",
 	},
 	panel: {
-		paddingInline: 20,
-		paddingBottom: 20,
+		paddingInline: "var(--spacing-5)",
+		paddingBottom: "var(--spacing-5)",
 		color: "var(--text-secondary)",
 	},
+	pageGroup: { display: "inline-flex", alignItems: "center", gap: "var(--page-gap)" },
 	page: {
-		transition: "color 160ms ease-out,background-color 160ms ease-out",
-		display: "inline-flex",
-		alignItems: "center",
-		justifyContent: "center",
 		width: "clamp(24px, 9cqw, var(--button-sm))",
 		height: "clamp(24px, 9cqw, var(--button-sm))",
-		borderRadius: "var(--radius-full)",
-		cursor: "pointer",
-		backgroundColor: {
-			default: "transparent",
-			":hover": "var(--interactive-hover)",
-		},
-		color: "inherit",
-		borderWidth: 0,
-	},
-	current: {
-		backgroundColor: "var(--interactive-primary)",
-		color: "var(--interactive-on-primary)",
 	},
 	disabled: { color: "var(--text-disabled)", cursor: "default" },
 	pages: {
 		maxWidth: "100%",
 		whiteSpace: "nowrap",
-		gap: "clamp(2px, 1cqw, 4px)",
+		gap: "var(--page-gap)",
 		fontSize: "var(--text-label-compact)",
 	},
 	summary: { marginInlineEnd: "auto" },
@@ -146,7 +130,7 @@ const styles = stylex.create({
 	step: { flex: 1, fontSize: "var(--text-label-compact)" },
 	bar: {
 		height: 4,
-		borderRadius: 4,
+		borderRadius: "var(--radius-chip)",
 		overflow: "hidden",
 		backgroundColor: "var(--border-tertiary)",
 	},
@@ -155,7 +139,7 @@ const styles = stylex.create({
 		height: "100%",
 		backgroundColor: "var(--interactive-primary)",
 		transformOrigin: "left",
-		transition: "transform .3s var(--ease-out-quint)",
+		transition: "transform var(--duration-smooth) var(--ease-out-quint)",
 	},
 	compact: { backgroundColor: "var(--text-primary)" },
 	muted: { color: "var(--text-secondary)" },
@@ -182,14 +166,14 @@ export function Badge({
 		<span
 			data-slot="badge"
 			{...stylex.props(
-				styles.base,
+				interaction.base,
 				styles.badge,
 				styles[status ?? tone ?? variant],
 				wrap && styles.wrap,
 				iconOnly && styles.icon,
 			)}
 		>
-			{Icon && <Icon ssr size={14} />}
+			{Icon && <Icon ssr size="compact" />}
 			{children}
 		</span>
 	);
@@ -201,9 +185,9 @@ export function Callout({ children, tone }: { children: ReactNode; tone: Tone })
 	return (
 		<div
 			data-slot="callout"
-			{...stylex.props(styles.base, styles.row, styles.callout, styles[tone])}
+			{...stylex.props(interaction.base, styles.row, styles.callout, styles[tone])}
 		>
-			<Icon ssr size={24} style={{ flexShrink: 0 }} />
+			<Icon ssr size="status" style={{ flexShrink: 0 }} />
 			{children}
 		</div>
 	);
@@ -229,7 +213,7 @@ export function Tooltip({
 				<Tip.Positioner side={side} sideOffset={8}>
 					<Tip.Popup
 						data-slot="tooltip"
-						{...stylex.props(styles.base, styles.tooltip, size === "text" && styles.long)}
+						{...stylex.props(interaction.base, styles.tooltip, size === "text" && styles.long)}
 					>
 						{label}
 					</Tip.Popup>
@@ -243,7 +227,7 @@ export function AccordionCards({ className, ...props }: ComponentProps<typeof Ac
 	return (
 		<Accordion.Root
 			{...props}
-			className={clsx(stylex.props(styles.base, styles.stack).className, className)}
+			className={clsx(stylex.props(interaction.base, styles.stack).className, className)}
 		/>
 	);
 }
@@ -260,9 +244,17 @@ export function AccordionCard({
 	return (
 		<Accordion.Item data-slot="accordion-card" value={value} {...stylex.props(styles.card)}>
 			<Accordion.Header style={{ margin: 0 }}>
-				<Accordion.Trigger {...stylex.props(styles.base, styles.row, styles.trigger)}>
+				<Accordion.Trigger
+					{...stylex.props(
+						interaction.base,
+						styles.row,
+						interaction.focus,
+						interaction.motion,
+						styles.trigger,
+					)}
+				>
 					{title}
-					<ChevronDown ssr size={18} style={{ flexShrink: 0 }} />
+					<ChevronDown ssr style={{ flexShrink: 0 }} />
 				</Accordion.Trigger>
 			</Accordion.Header>
 			<Accordion.Panel data-slot="accordion-panel">
@@ -304,26 +296,41 @@ export function Pagination({
 		<nav
 			data-slot="pagination"
 			aria-label={label}
-			className={clsx(className, stylex.props(styles.base, styles.row, styles.pages).className)}
+			className={clsx(
+				className,
+				stylex.props(interaction.base, styles.row, styles.pages).className,
+			)}
 		>
 			{summary && <span {...stylex.props(styles.summary)}>{summary}</span>}
 			<Button
 				aria-label={previousLabel}
 				disabled={page === 1}
 				onClick={() => onPageChange(page - 1)}
-				{...stylex.props(styles.page, page === 1 && styles.disabled)}
+				{...stylex.props(
+					interaction.iconAction,
+					interaction.focus,
+					interaction.motion,
+					styles.page,
+					page === 1 && styles.disabled,
+				)}
 			>
-				<ChevronLeft size={18} />
+				<ChevronLeft ssr />
 			</Button>
 			{!summary &&
 				pages.map((number, index) => (
-					<span key={number}>
-						{number - pages[index - 1] > 1 && "…"}
+					<span key={number} {...stylex.props(styles.pageGroup)}>
+						{number - pages[index - 1] > 1 && <More ssr size="compact" />}
 						<Button
 							aria-label={"Page " + number}
 							aria-current={page === number ? "page" : undefined}
 							onClick={() => onPageChange(number)}
-							{...stylex.props(styles.page, page === number && styles.current)}
+							{...stylex.props(
+								interaction.iconAction,
+								interaction.focus,
+								interaction.motion,
+								styles.page,
+								page === number && interaction.selected,
+							)}
 						>
 							{number}
 						</Button>
@@ -333,9 +340,15 @@ export function Pagination({
 				aria-label={nextLabel}
 				disabled={page === pageCount}
 				onClick={() => onPageChange(page + 1)}
-				{...stylex.props(styles.page, page === pageCount && styles.disabled)}
+				{...stylex.props(
+					interaction.iconAction,
+					interaction.focus,
+					interaction.motion,
+					styles.page,
+					page === pageCount && styles.disabled,
+				)}
 			>
-				<ChevronRight size={18} />
+				<ChevronRight ssr />
 			</Button>
 		</nav>
 	);
@@ -358,7 +371,7 @@ export function StatusTracker({
 		<ol
 			data-slot="status-tracker"
 			aria-label={label}
-			{...stylex.props(styles.base, styles.row, styles.tracker, compact && styles.pages)}
+			{...stylex.props(interaction.base, styles.row, styles.tracker, compact && styles.pages)}
 		>
 			{steps.map((step, index) => (
 				<li

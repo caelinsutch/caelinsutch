@@ -16,7 +16,13 @@
 			"dependsOn": ["build"]
 		},
 		"test": {},
-		"lint": {},
+		"lint": {
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/packages/ui/src/theme.css",
+				"$TURBO_ROOT$/packages/ui/src/icon-sizes.ts"
+			]
+		},
 		"lint:fix": {
 			"cache": false
 		},

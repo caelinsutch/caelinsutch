@@ -1,9 +1,9 @@
+import { fieldProps, iconActionProps, menuProps, optionClass } from "./patterns";
 import { useId } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { NumberField } from "@base-ui/react/number-field";
 import { FieldMessage } from "./index";
 import { Check, ChevronDown, Minus, Plus } from "./streamline";
-import "./fields.css";
 
 interface FieldProps {
 	label: string;
@@ -42,27 +42,30 @@ export function ComboboxSelect({
 				required={required}
 				autoHighlight
 			>
-				<Combobox.InputGroup className="ui-field">
+				<Combobox.InputGroup {...fieldProps({ kind: "group", disabled, invalid: !!error })}>
 					<Combobox.Input
 						placeholder={label}
 						aria-label={label}
 						aria-invalid={!!error}
 						aria-describedby={error ? id : undefined}
 					/>
-					<Combobox.Trigger aria-label={"Show " + label.toLowerCase() + " options"}>
-						<ChevronDown ssr size={16} />
+					<Combobox.Trigger
+						{...iconActionProps()}
+						aria-label={"Show " + label.toLowerCase() + " options"}
+					>
+						<ChevronDown ssr />
 					</Combobox.Trigger>
 				</Combobox.InputGroup>
 				<Combobox.Portal>
 					<Combobox.Positioner sideOffset={6} className="ui-positioner">
-						<Combobox.Popup className="ui-options">
-							<Combobox.Empty>No results</Combobox.Empty>
+						<Combobox.Popup {...menuProps()}>
+							<Combobox.Empty className="ui-options-empty">No results</Combobox.Empty>
 							<Combobox.List>
 								{(option: string) => (
-									<Combobox.Item key={option} value={option}>
+									<Combobox.Item className={optionClass} key={option} value={option}>
 										{option}
 										<Combobox.ItemIndicator>
-											<Check ssr size={14} />
+											<Check ssr size="inline" />
 										</Combobox.ItemIndicator>
 									</Combobox.Item>
 								)}
@@ -115,10 +118,16 @@ function NumericField({
 				locale={locale}
 				format={currency ? { style: "currency", currency } : undefined}
 			>
-				<NumberField.Group className="ui-field" data-stepper={!currency || undefined}>
+				<NumberField.Group
+					{...fieldProps({ kind: "group", disabled, invalid: !!error })}
+					data-stepper={!currency || undefined}
+				>
 					{!currency && (
-						<NumberField.Decrement aria-label={"Decrease " + label.toLowerCase()}>
-							<Minus ssr size={16} />
+						<NumberField.Decrement
+							{...iconActionProps()}
+							aria-label={"Decrease " + label.toLowerCase()}
+						>
+							<Minus ssr size="inline" />
 						</NumberField.Decrement>
 					)}
 					<NumberField.Input
@@ -128,8 +137,11 @@ function NumericField({
 						aria-describedby={error ? id : undefined}
 					/>
 					{!currency && (
-						<NumberField.Increment aria-label={"Increase " + label.toLowerCase()}>
-							<Plus ssr size={16} />
+						<NumberField.Increment
+							{...iconActionProps()}
+							aria-label={"Increase " + label.toLowerCase()}
+						>
+							<Plus ssr size="inline" />
 						</NumberField.Increment>
 					)}
 				</NumberField.Group>

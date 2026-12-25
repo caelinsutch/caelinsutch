@@ -28,7 +28,7 @@ export const BlogPost: FC<BlogPostProps> = ({ title, date, children }) => (
 		</header>
 		<div className="prose">{children}</div>
 		<a target="_blank" rel="noreferrer" className="back" href="/#writing">
-			<ArrowLeft ssr size={18} /> All writing
+			<ArrowLeft ssr size="inline" /> All writing
 		</a>
 	</article>
 );

@@ -33,6 +33,7 @@ export default defineConfig({
 		"jsx-a11y/aria-role": "error",
 		"oxc/no-accumulating-spread": "error",
 		"design/shared-controls": "error",
+		"design/shared-icons": "error",
 		"design/theme-values": "error",
 	},
 });

@@ -1,15 +1,15 @@
 [data-slot="card"],
 [data-slot="option-card"] {
 	--inset: var(--spacing-4);
-	--media-radius: var(--radius-12);
+	--media-radius: var(--radius-item);
 	box-sizing: border-box;
 	min-width: 0;
 	padding: var(--inset);
 	font: var(--font-label-l);
 	color: var(--text-primary);
 	background: var(--surface-elevated);
-	border: 1px solid var(--border-tertiary);
-	border-radius: calc(var(--media-radius) + var(--inset) + 1px);
+	border: var(--border-width) solid var(--border-tertiary);
+	border-radius: calc(var(--media-radius) + var(--inset) + var(--border-width));
 }
 [data-slot="card"] > :is(img, video) {
 	display: block;
@@ -34,10 +34,8 @@
 	align-items: center;
 	gap: var(--spacing-3);
 	cursor: pointer;
-	border-radius: var(--radius-20);
-	transition:
-		box-shadow 160ms ease-out,
-		border-color 160ms ease-out;
+	border-radius: var(--radius-option);
+	transition: var(--control-transition);
 }
 [data-slot="option-card"] + [data-slot="option-card"] {
 	margin-top: var(--spacing-3);
@@ -46,51 +44,26 @@
 	flex: 1;
 }
 [data-slot="option-card"]:has([data-disabled]) {
-	opacity: 0.5;
+	background: var(--interactive-disabled);
+	color: var(--text-secondary);
 	cursor: default;
 }
-[data-slot="option-card"]:has([data-checked]) {
+[data-slot="option-card"]:has([data-checked]):not(:has([data-disabled])) {
 	border-color: var(--interactive-primary);
-	box-shadow: inset 0 0 0 1px var(--interactive-primary);
+	box-shadow: inset 0 0 0 var(--border-width) var(--interactive-primary);
 }
 [data-slot="option-card"]:has(:focus-visible) {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 3px;
-}
-[data-slot="option-card"] :is([role="radio"], [role="checkbox"]) {
-	box-sizing: border-box;
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: 20px;
-	height: 20px;
-	border: 1px solid var(--border-secondary);
-	border-radius: var(--radius-full);
-	background: transparent;
-	padding: 0;
-	cursor: inherit;
-	outline: none;
-}
-[data-slot="option-card"] [role="checkbox"] {
-	border-radius: var(--radius-4);
-}
-[data-slot="option-card"] [data-checked] {
-	background: var(--interactive-primary);
-	color: var(--interactive-on-primary);
-	border-color: transparent;
+	outline: var(--control-outline);
+	outline-offset: var(--control-outline-offset);
 }
 [data-slot="option-card"] [role="radio"] > span {
 	width: 8px;
 	height: 8px;
-	border-radius: var(--radius-full);
+	border-radius: var(--radius-pill);
 	background: var(--interactive-on-primary);
 }
-[data-slot="option-card"] [role="checkbox"] > span {
-	display: grid;
-	place-items: center;
-}
 @media (hover: hover) {
-	[data-slot="option-card"]:hover {
+	[data-slot="option-card"]:hover:not(:has([data-disabled], [data-checked])) {
 		border-color: var(--border-primary);
 	}
 }

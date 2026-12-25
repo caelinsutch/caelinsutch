@@ -77,13 +77,13 @@ export function Directory() {
 											aria-label={action + " — " + tool.name}
 										/>
 									}
-									endIcon={<ArrowUpRight ssr size={16} />}
+									endIcon={<ArrowUpRight ssr size="inline" />}
 								>
 									{action}
 								</Button>
 								{"preview" in tool && (
 									<a href={tool.preview} target="_blank" rel="noreferrer">
-										Open preview <ArrowUpRight ssr size={16} />
+										Open preview <ArrowUpRight ssr size="inline" />
 									</a>
 								)}
 							</div>

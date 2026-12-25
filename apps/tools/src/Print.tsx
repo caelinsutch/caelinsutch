@@ -117,7 +117,13 @@ function motif(id: Id) {
 }
 export function Print({ id }: { id: Id }) {
 	return (
-		<svg className="print" viewBox="-120 -80 240 160" aria-hidden="true" fill="currentColor">
+		<svg
+			data-artwork="illustration"
+			className="print"
+			viewBox="-120 -80 240 160"
+			aria-hidden="true"
+			fill="currentColor"
+		>
 			<g>{motif(id)}</g>
 		</svg>
 	);

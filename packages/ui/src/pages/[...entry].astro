@@ -1,6 +1,7 @@
 ---
+import { ScrollFade } from "../ScrollFade";
 import { ChevronDown } from "../streamline";
-import { HeaderActions, ThemeActions, PreviewActions } from "../GalleryActions";
+import { HeaderActions, ThemeActions, PreviewLink } from "../GalleryActions";
 import { groups, entries, url } from "../entries";
 import Demo from "../Demo";
 import Icons from "../Icons.astro";
@@ -78,12 +79,12 @@ const Static = rendered[slug];
 					<HeaderActions />
 				</header>
 				<aside id="sidebar">
-					<nav>
+					<ScrollFade as="nav">
 						{Object.entries(groups).map(([heading, items]) => (
 							<details open>
 								<summary>
 									{heading}
-									<ChevronDown ssr size={14} />
+									<ChevronDown ssr />
 								</summary>
 								{Object.entries(items).map(([id, label]) => (
 									<a aria-current={id === slug ? "page" : undefined} href={url(id)}>
@@ -92,7 +93,7 @@ const Static = rendered[slug];
 								))}
 							</details>
 						))}
-					</nav>
+					</ScrollFade>
 					<ThemeActions />
 				</aside>
 			</>
@@ -101,7 +102,7 @@ const Static = rendered[slug];
 			{!standalone && (
 				<div class="heading">
 					<h1>{title}</h1>
-					{group !== "Foundations" && <PreviewActions slug={slug} />}
+					{group !== "Foundations" && <PreviewLink slug={slug} />}
 				</div>
 			)}
 			<div id="preview" class="ui-grid-container">

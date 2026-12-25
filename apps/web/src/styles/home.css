@@ -30,14 +30,14 @@
 }
 .intro {
 	min-height: 70vh;
-	padding-block: clamp(36px, 8vh, 112px);
+	padding-block: clamp(var(--spacing-9), 8vh, var(--spacing-28));
 	/* Leave the section title and the first 30% of the photo in view. */
 	--photo-width: min(1180px, 100cqi - 2 * var(--page-margin));
 	--preview-height: calc(var(--photo-width) * 0.3 / var(--feature-ratio));
 	min-height: calc(
 		100svh - var(--preview-height) - var(--leading-body) * var(--text-heading-s) - var(--spacing-6)
 	);
-	padding-block: clamp(36px, 8svh, 112px);
+	padding-block: clamp(var(--spacing-9), 8svh, var(--spacing-28));
 	align-content: center;
 	justify-items: center;
 	text-align: center;
@@ -86,22 +86,22 @@
 @media (prefers-reduced-motion: no-preference) {
 	.intro p a svg {
 		transition:
-			opacity 180ms,
-			transform 260ms var(--ease-out-quint);
+			opacity var(--duration-quick),
+			transform var(--duration-link-shift) var(--ease-out-quint);
 	}
 }
 .gilded-mark {
 	width: 56px;
 	height: 56px;
 	background: url("../assets/marble.png?inline") center / contain no-repeat;
-	filter: drop-shadow(0 1px 0.7px color-mix(in srgb, var(--gilt-shadow) 42%, transparent))
-		drop-shadow(0 2px 3px color-mix(in srgb, var(--gilt-shadow) 14%, transparent));
+	filter: drop-shadow(0 1px 0.7px var(--shadow-gilt-key))
+		drop-shadow(0 2px 3px var(--shadow-gilt-ambient));
 }
 .gilded-mark.lit {
 	background: none;
 }
 .writing {
-	padding-block: clamp(88px, 11vw, 168px);
+	padding-block: clamp(var(--space-section-wide), 11vw, var(--space-writing-block));
 }
 .portfolio h2 {
 	font: var(--font-heading-s);
@@ -163,13 +163,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
 	.archive-list {
-		transition: height 680ms cubic-bezier(0.33, 0, 0.15, 1);
+		transition: height var(--duration-archive-expand) var(--ease-archive);
 	}
 	.archive-list .essay {
 		transition:
-			opacity 340ms,
-			translate 440ms var(--ease-out-quint);
-		transition-delay: calc(60ms + var(--row) * 45ms);
+			opacity var(--duration-archive-fade),
+			translate var(--duration-archive-shift) var(--ease-out-quint);
+		transition-delay: calc(
+			var(--duration-archive-delay) + var(--row) * var(--duration-archive-stagger)
+		);
 	}
 	.archive-list:is([data-starting-style], [data-ending-style]) .essay {
 		opacity: 0;
@@ -178,12 +180,12 @@
 	}
 	.archive button span span {
 		transition:
-			opacity 200ms 110ms,
-			translate 300ms 110ms;
+			opacity var(--duration-standard) var(--duration-archive-toggle-delay),
+			translate var(--duration-smooth) var(--duration-archive-toggle-delay);
 	}
 }
 .essay {
-	border-top: 1px solid var(--border-tertiary);
+	border-top: var(--border-width) solid var(--border-tertiary);
 	padding-block: var(--spacing-6);
 	font: var(--font-body-l);
 	letter-spacing: var(--tracking-body);
@@ -195,7 +197,7 @@
 	text-decoration-color: var(--accent-brand);
 }
 .experiments {
-	padding-top: clamp(72px, 9vw, 150px);
+	padding-top: clamp(var(--spacing-18), 9vw, var(--space-experiments-start));
 	color: var(--text-primary-invert);
 	view-timeline-name: --experiments;
 }
@@ -212,21 +214,21 @@
 	display: grid;
 	place-items: center;
 	width: 100%;
-	background: color-mix(in srgb, var(--background-dark) 90%, var(--marble-face));
+	background: var(--surface-marble-dark);
 }
 .study-board canvas {
 	grid-area: 1/1;
 	width: clamp(132px, 20vw, 250px);
 	aspect-ratio: 1;
 	height: auto;
-	filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--background-dark) 45%, transparent));
+	filter: drop-shadow(0 3px 4px var(--shadow-relief));
 	opacity: 0;
 	transform: scale(0.9);
 }
 .study-picker {
 	display: grid;
 	grid-template-columns: repeat(9, 1fr);
-	gap: clamp(0px, 1vw, 12px);
+	gap: clamp(0px, 1vw, var(--spacing-3));
 }
 @media (max-width: 700px) {
 	.study-picker {
@@ -251,20 +253,21 @@
 @media (prefers-reduced-motion: no-preference) {
 	.study-board canvas {
 		transition:
-			opacity 0.28s,
-			transform 0.48s var(--ease-out-quint);
+			opacity var(--duration-reveal),
+			transform var(--duration-expand) var(--ease-out-quint);
 	}
 	.intro > * {
-		animation: arrive 0.95s var(--ease-out-quint) backwards;
+		animation: arrive var(--duration-intro) var(--ease-out-quint) backwards;
 	}
 	.intro > p {
-		animation-delay: 0.16s;
+		animation-delay: var(--duration-fast);
 	}
 	.intro > .social {
-		animation-delay: 0.3s;
+		animation-delay: var(--duration-smooth);
 	}
 	.work {
-		animation: arrive 1.25s 0.42s var(--ease-out-quint) backwards;
+		animation: arrive var(--duration-work-arrival) var(--duration-slow) var(--ease-out-quint)
+			backwards;
 	}
 	/* Reveal focused content without restarting the entrance when focus leaves. */
 	.intro:focus-within > *,
@@ -291,13 +294,14 @@
 			}
 			to {
 				transform: scale(0.92);
-				border-radius: 0 0 44px 44px;
+				border-radius: 0 0 var(--radius-44) var(--radius-44);
 			}
 		}
 	}
 }
 #photographs {
-	padding-block: clamp(84px, 10vw, 132px) clamp(80px, 10vw, 152px);
+	padding-block: clamp(var(--space-photos-start-min), 10vw, var(--space-photos-start-max))
+		clamp(var(--spacing-20), 10vw, var(--space-photos-end));
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -319,16 +323,16 @@
 	opacity: 0;
 }
 .photographs {
-	--bleed: 112px;
+	--bleed: var(--spacing-28);
 	margin-inline: calc(-1 * var(--bleed));
 	--slide-width: min(56vw, clamp(210px, 25vw, 350px), max(180px, (100svh - 310px) / 1.5));
 	display: flex;
-	gap: clamp(8px, 1vw, 16px);
+	gap: clamp(var(--spacing-2), 1vw, var(--spacing-4));
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	overflow-anchor: none;
 	scrollbar-width: none;
-	padding: 24px calc((100% - var(--slide-width)) / 2 + var(--bleed));
+	padding: var(--spacing-6) calc((100% - var(--slide-width)) / 2 + var(--bleed));
 }
 .photographs .slide {
 	flex: 0 0 var(--slide-width);
@@ -337,7 +341,7 @@
 	aspect-ratio: 2 / 3;
 }
 .slide > span {
-	background: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
+	background: var(--surface-dark-highlight);
 }
 .filmstrip.rendered .slide > span:has(.textured) {
 	background: none;
@@ -375,7 +379,7 @@
 	--focus-ring: var(--text-on-dark);
 }
 .experiments :is(.experiment-card, .slide, .study-picker button):focus-visible {
-	outline: 3px solid var(--text-on-dark);
+	outline: var(--border-strong-width) solid var(--text-on-dark);
 	outline-offset: 3px;
 }
 .archive .essay:focus-visible {

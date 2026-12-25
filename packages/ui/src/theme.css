@@ -131,8 +131,6 @@
 	--border-quaternary: var(--neutral-100);
 	--border-secondary: var(--neutral-500);
 	--border-tertiary: var(--neutral-200);
-	/* Focus */
-	--focus-ring: var(--text-primary);
 	/* Interactive */
 	--interactive-accent: var(--gold-dark);
 	--interactive-disabled: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
@@ -242,9 +240,17 @@
 	--text-primary-invert: var(--caelin-ink);
 }
 
-/* Resolve the glass tint in the local theme. */
+/* Resolve derived interaction tokens in the local theme. */
 :root,
 [data-theme] {
+	--focus-ring: var(--text-primary);
+	--shadow-selected: 0 2px 6px var(--shadow-ambient);
+	--control-outline: 2px solid var(--focus-ring);
+	--control-outline-offset: 2px;
+	--control-transition:
+		background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out,
+		border-color var(--duration-fast) ease-out,
+		transform var(--duration-short) var(--ease-out-quint), box-shadow var(--duration-fast) ease-out;
 	--glass-background: color-mix(in srgb, var(--background-primary) 76%, transparent);
 	--glass-emphasis: color-mix(in srgb, var(--background-primary) 82%, transparent);
 }
@@ -272,15 +278,66 @@
 	--button-xl: 64px;
 	--tracking-body: normal;
 	--radius-4: 4px;
+	--radius-6: 6px;
 	--radius-8: 8px;
+	--radius-10: 10px;
 	--radius-12: 12px;
+	--radius-14: 14px;
 	--radius-16: 16px;
 	--radius-20: 20px;
 	--radius-24: 24px;
 	--radius-32: 32px;
 	--radius-40: 40px;
+	--radius-44: 44px;
 	--radius-48: 48px;
 	--radius-full: 9999px;
+	--radius-choice: var(--radius-6);
+	--radius-tooltip: var(--radius-10);
+	--radius-option: var(--radius-20);
+	--radius-callout: var(--radius-32);
+	--radius-pill: var(--radius-full);
+	--radius-surface: var(--radius-40);
+	--radius-popover: var(--radius-24);
+	--radius-field: var(--radius-16);
+	--radius-item: var(--radius-12);
+	--radius-control: var(--radius-8);
+	--radius-chip: var(--radius-4);
+	--duration-relief-delay-compact: 35ms;
+	--duration-archive-stagger: 45ms;
+	--duration-archive-delay: 60ms;
+	--duration-relief-return-compact: 85ms;
+	--duration-archive-toggle-delay: 110ms;
+	--duration-dialog-exit: 130ms;
+	--duration-short: 140ms;
+	--duration-relief-return-delay: 155ms;
+	--duration-fast: 160ms;
+	--duration-disclosure-fade: 170ms;
+	--duration-quick: 180ms;
+	--duration-standard: 200ms;
+	--duration-disclosure: 220ms;
+	--duration-dialog-enter: 230ms;
+	--duration-dock-fade: 240ms;
+	--duration-dock-filter: 250ms;
+	--duration-link-shift: 260ms;
+	--duration-reveal: 280ms;
+	--duration-smooth: 300ms;
+	--duration-long: 320ms;
+	--duration-archive-fade: 340ms;
+	--duration-lightbox: 360ms;
+	--duration-scene-fade: 400ms;
+	--duration-slow: 420ms;
+	--duration-dock-link-delay: 430ms;
+	--duration-archive-shift: 440ms;
+	--duration-tool-preview: 450ms;
+	--duration-expand: 480ms;
+	--duration-pulse: 600ms;
+	--duration-archive-expand: 680ms;
+	--duration-intro: 950ms;
+	--duration-work-arrival: 1250ms;
+	--ease-dialog: cubic-bezier(0.2, 0.75, 0.25, 1);
+	--ease-tool-preview: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-archive: cubic-bezier(0.33, 0, 0.15, 1);
+	--ease-dock: cubic-bezier(0.22, 0.9, 0.25, 1.04);
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--shadow-elevation-1: 0 10px 40px 0 rgba(21, 21, 21, 0.08);
 	--breakpoint-mobile: 768px;
@@ -324,13 +381,48 @@
 	--tracking-normal: normal;
 	--tracking-sans-display: normal;
 
+	--border-width: 1px;
+	--border-strong-width: 3px;
+	--spacing-0-5: 2px;
 	--spacing-1: 4px;
+	--spacing-1-5: 6px;
 	--spacing-2: 8px;
+	--spacing-2-5: 10px;
 	--spacing-3: 12px;
+	--spacing-3-5: 14px;
 	--spacing-4: 16px;
+	--spacing-4-5: 18px;
+	--spacing-5: 20px;
 	--spacing-6: 24px;
+	--spacing-7: 28px;
+	--spacing-8: 32px;
+	--spacing-9: 36px;
+	--spacing-10: 40px;
 	--spacing-12: 48px;
+	--spacing-15: 60px;
+	--spacing-16: 64px;
+	--spacing-18: 72px;
+	--spacing-20: 80px;
 	--spacing-24: 96px;
+	--spacing-28: 112px;
+	--spacing-30: 120px;
+	--space-nav-label: calc(var(--spacing-3) - var(--border-width));
+	--space-icon-scroll: 135px;
+	--space-banner: clamp(var(--spacing-6), 5cqw, var(--spacing-16));
+	--space-callout-inline: 22px;
+	--space-nav-section-end: 30px;
+	--space-gallery-header: 34px;
+	--space-select-icon: 38px;
+	--space-experiment-inline: 54px;
+	--space-about-start: 70px;
+	--space-section-wide: 88px;
+	--space-experiment-start: 108px;
+	--space-experiments-start: 150px;
+	--space-page-end: 156px;
+	--space-writing-block: 168px;
+	--space-photos-start-min: 84px;
+	--space-photos-start-max: 132px;
+	--space-photos-end: 152px;
 	--glass-filter: blur(26px) saturate(150%);
 	--shadow-elevation-card: var(--shadow-elevation-1), 0 0 0 1px var(--shadow-edge);
 	--shadow-modal:
@@ -363,36 +455,70 @@
 	height: var(--accordion-panel-height);
 	overflow: hidden;
 	transition:
-		height 220ms var(--ease-out-quint),
-		opacity 170ms ease-out;
+		height var(--duration-disclosure) var(--ease-out-quint),
+		opacity var(--duration-disclosure-fade) ease-out;
 }
 [data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
 	height: 0;
 	opacity: 0;
 }
 [data-slot="accordion-card"] button > svg {
-	transition: transform 220ms var(--ease-out-quint);
+	transition: transform var(--duration-disclosure) var(--ease-out-quint);
 }
 [data-slot="accordion-card"] button[aria-expanded="true"] > svg {
 	transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
+	:root,
+	[data-theme] {
+		--control-transition: none;
+	}
 	[data-slot="accordion-panel"],
-	[data-slot="accordion-card"],
 	[data-slot="accordion-card"] button > svg,
-	[data-slot="button"],
-	[data-slot="select"],
-	[data-slot="checkbox"],
-	[data-slot="switch"],
+	[data-field-surface="input"] > span,
 	[data-slot="switch"] > * {
 		transition: none !important;
 	}
 }
 :root {
+	--text-contact: clamp(1.25rem, 2.3vw, 2rem);
+	--leading-contact: 1.1;
+	--leading-measure: 14px;
 	--text-measure: 0.6875rem;
 	--inspection-padding: #be157e;
 	--inspection-size: #c33911;
 	--inspection-selection: #076bd9;
 	--inspection-distance: #c32858;
 	--inspection-label: var(--caelin-paper);
+}
+
+/* Composed colors resolve against the active theme. */
+:root,
+[data-theme] {
+	--surface-marble: var(--marble-face);
+	--swatch-label-light: color-mix(in srgb, var(--caelin-paper) 60%, transparent);
+	--swatch-label-dark: color-mix(in srgb, var(--caelin-ink) 40%, transparent);
+	--inspection-grid-fill: color-mix(in srgb, var(--inspection-distance) 7%, transparent);
+	--inspection-grid-line: color-mix(in srgb, var(--inspection-distance) 16%, transparent);
+	--inspection-band-fill: color-mix(in srgb, currentColor 10%, transparent);
+	--inspection-band-line: color-mix(in srgb, currentColor 55%, transparent);
+	--border-overlay: color-mix(in srgb, var(--text-primary) 28%, transparent);
+	--halo-subtle: color-mix(in srgb, currentColor 25%, transparent);
+	--halo-emphasis: color-mix(in srgb, currentColor 40%, transparent);
+	--backdrop-light: color-mix(in srgb, var(--background-light) 32%, transparent);
+	--backdrop-dark: color-mix(in srgb, var(--background-dark) 44%, transparent);
+	--backdrop-strong: color-mix(in srgb, var(--background-dark) 72%, transparent);
+	--surface-accent-muted: color-mix(in srgb, var(--surface-muted) 95%, var(--accent-brand));
+	--text-engraved: color-mix(in srgb, var(--gilt-shadow) 40%, var(--text-on-brand));
+	--text-engraved-edge: color-mix(in srgb, var(--gilt-shadow) 65%, var(--text-on-brand));
+	--shadow-engraved-highlight: color-mix(in srgb, var(--marble-face) 19%, transparent);
+	--shadow-gilt-key: color-mix(in srgb, var(--gilt-shadow) 42%, transparent);
+	--shadow-gilt-ambient: color-mix(in srgb, var(--gilt-shadow) 14%, transparent);
+	--surface-marble-dark: color-mix(in srgb, var(--background-dark) 90%, var(--marble-face));
+	--shadow-relief: color-mix(in srgb, var(--background-dark) 45%, transparent);
+	--surface-dark-highlight: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
+}
+
+[data-slot="pagination"] {
+	--page-gap: clamp(var(--spacing-0-5), 1cqw, var(--spacing-1));
 }

@@ -1,3 +1,5 @@
+import { saveSidebar, restoreSidebar } from "./sidebar";
+import { attachScrollFade } from "./scroll-fade";
 import { createInspector } from "./inspection";
 import type { mountOverlays } from "./GalleryOverlays";
 function required<T extends HTMLElement = HTMLElement>(selector: string): T {
@@ -10,10 +12,9 @@ function required<T extends HTMLElement = HTMLElement>(selector: string): T {
 export function setup() {
 	const sidebar = required("#sidebar");
 	const nav = required("#sidebar nav");
-	const active = required("#sidebar [aria-current]");
-	if (active.offsetTop > nav.clientHeight - 48) {
-		nav.scrollTop = active.offsetTop - nav.clientHeight / 2;
-	}
+	restoreSidebar(nav);
+	window.addEventListener("pagehide", () => saveSidebar(nav));
+	attachScrollFade(nav);
 	let overlays: Promise<ReturnType<typeof mountOverlays>> | undefined;
 	let current = "";
 	async function toggle(next: string) {
@@ -29,6 +30,8 @@ export function setup() {
 	matchMedia("(max-width: 767px)").addEventListener("change", () => {
 		if (current === "menu") {
 			void toggle("");
+		} else {
+			restoreSidebar(nav);
 		}
 	});
 	document.addEventListener("keydown", (event) => {
@@ -96,28 +99,4 @@ export function setup() {
 			applyMode();
 		};
 	}
-	const width = document.querySelector<HTMLInputElement>(".tools input");
-	if (!width) {
-		return;
-	}
-	width.value = params.get("width") || width.max;
-	function resize() {
-		if (!width) {
-			return;
-		}
-		const full = width.value === width.max;
-		preview.style.maxWidth = full ? "" : width.value + "px";
-		width.title = full ? "Full width" : width.value + "px";
-	}
-	resize();
-	width.oninput = () => {
-		resize();
-		const next = new URL(location.href);
-		if (width.value === width.max) {
-			next.searchParams.delete("width");
-		} else {
-			next.searchParams.set("width", width.value);
-		}
-		history.replaceState(null, "", next);
-	};
 }

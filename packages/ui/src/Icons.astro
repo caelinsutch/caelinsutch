@@ -1,5 +1,5 @@
 ---
-import { ChevronDown } from "./streamline";
+import { ChevronDown, iconSizes } from "./streamline";
 import { catalog } from "./catalog";
 ---
 
@@ -7,11 +7,11 @@ import { catalog } from "./catalog";
 	<label>
 		Size
 		<select id="icon-size">
-			{[16, 20, 24].map((size) => (
-				<option selected={size === 24}>{size}</option>
+			{Object.values(iconSizes).map((size) => (
+				<option selected={size === iconSizes.status}>{size}</option>
 			))}
 		</select>
-		<ChevronDown ssr size={14} />
+		<ChevronDown ssr />
 	</label>
 	<p>
 		<a href="https://www.streamlinehq.com/discover/flex">Streamline Flex</a> and Core by Streamline
@@ -28,8 +28,8 @@ import { catalog } from "./catalog";
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
-				width="24"
-				height="24"
+				width={iconSizes.status}
+				height={iconSizes.status}
 				viewBox={`0 0 ${data.width} ${data.height}`}
 				aria-hidden="true"
 				set:html={data.body}
@@ -44,7 +44,7 @@ import { catalog } from "./catalog";
 	if (grid && size) {
 		const params = new URLSearchParams(location.search);
 		const initial = params.get("size");
-		if (initial && ["16", "20", "24"].includes(initial)) {
+		if (initial && Array.from(size.options).some((option) => option.value === initial)) {
 			size.value = initial;
 		}
 		function resize() {
@@ -86,29 +86,29 @@ import { catalog } from "./catalog";
 	#icon-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
-		gap: 16px;
+		gap: var(--spacing-4);
 	}
 	button {
-		transition: background-color 160ms ease-out;
+		transition: background-color var(--duration-fast) ease-out;
 		content-visibility: auto;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		aspect-ratio: 1;
-		gap: 12px;
+		gap: var(--spacing-3);
 		border-radius: var(--radius-16);
-		border: 1px solid var(--border-tertiary);
-		padding: 12px;
-		scroll-margin-top: 135px;
+		border: var(--border-width) solid var(--border-tertiary);
+		padding: var(--spacing-3);
+		scroll-margin-top: var(--space-icon-scroll);
 	}
 	button:hover,
 	button:target {
 		background: var(--background-tertiary);
 	}
 	#icon-grid svg {
-		width: var(--icon-size, 24px);
-		height: var(--icon-size, 24px);
+		width: var(--icon-size, revert);
+		height: var(--icon-size, revert);
 	}
 	code {
 		font-size: var(--text-label-s);

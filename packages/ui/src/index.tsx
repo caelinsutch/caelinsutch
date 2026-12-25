@@ -1,4 +1,12 @@
 import "./theme.css";
+import {
+	choiceClass,
+	indicatorProps,
+	fieldProps,
+	interaction,
+	menuProps,
+	optionClass,
+} from "./patterns";
 import * as stylex from "@stylexjs/stylex";
 import { Button as Press } from "@base-ui/react/button";
 import { Switch as Track } from "@base-ui/react/switch";
@@ -10,10 +18,11 @@ import { Input } from "@base-ui/react/input";
 import { clsx } from "clsx";
 import { useId, useState } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert, Close } from "./streamline";
+import { Check, ChevronDown, CircleAlert, Close, More } from "./streamline";
 
 export * from "./feedback";
 export * from "./Grid";
+export * from "./ScrollFade";
 export * from "./InspectionTools";
 export * from "./inspection";
 export * from "./fields";
@@ -28,29 +37,14 @@ export { Collapsible } from "@base-ui/react/collapsible";
 const pulse = stylex.keyframes({ from: { opacity: 0.3 }, to: { opacity: 1 } });
 
 const styles = stylex.create({
-	base: {
-		boxSizing: "border-box",
-		fontFamily: "var(--body-face)",
-		fontSize: "var(--text-body-m)",
-		letterSpacing: "var(--tracking-body)",
-		color: "var(--text-primary)",
-		lineHeight: "var(--leading-compact)",
-	},
 	control: {
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
 		borderWidth: 0,
 		borderStyle: "solid",
-		borderRadius: "var(--radius-full)",
+		borderRadius: "var(--radius-pill)",
 		cursor: "pointer",
-		transition:
-			"background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out, transform 140ms var(--ease-out-quint), box-shadow 160ms ease-out",
-		outline: {
-			default: "none",
-			":focus-visible": "2px solid var(--focus-ring)",
-		},
-		outlineOffset: 2,
 	},
 	buttonLabel: {
 		display: "inline-flex",
@@ -63,11 +57,11 @@ const styles = stylex.create({
 		fontWeight: 500,
 		transform: { default: "none", ":active": "scale(.97)" },
 	},
-	xl: { height: "var(--button-xl)", paddingInline: 32 },
-	lg: { height: "var(--button-lg)", paddingInline: 24 },
-	md: { height: "var(--button-md)", paddingInline: 20 },
-	sm: { height: "var(--button-sm)", paddingInline: 12 },
-	compact: { height: "var(--button-compact)", paddingInline: 16 },
+	xl: { height: "var(--button-xl)", paddingInline: "var(--spacing-8)" },
+	lg: { height: "var(--button-lg)", paddingInline: "var(--spacing-6)" },
+	md: { height: "var(--button-md)", paddingInline: "var(--spacing-5)" },
+	sm: { height: "var(--button-sm)", paddingInline: "var(--spacing-3)" },
+	compact: { height: "var(--button-compact)", paddingInline: "var(--spacing-4)" },
 	iconOnly: { aspectRatio: "1", paddingInline: 0, fontWeight: "inherit" },
 	glass: {
 		backgroundColor: { default: "var(--glass-background)", ":hover": "var(--glass-emphasis)" },
@@ -85,7 +79,7 @@ const styles = stylex.create({
 	},
 	"primary-elevated": {
 		backgroundColor: "var(--background-primary)",
-		borderWidth: 1,
+		borderWidth: "var(--border-width)",
 		borderColor: {
 			default: "var(--border-tertiary)",
 			":hover": "var(--border-primary)",
@@ -98,26 +92,13 @@ const styles = stylex.create({
 			":hover": "var(--background-secondary)",
 		},
 	},
-	tertiary: {
-		backgroundColor: {
-			default: "transparent",
-			":hover": "var(--interactive-hover)",
-		},
-	},
 	frost: { backdropFilter: "blur(12px)" },
-	disabled: {
-		cursor: "default",
-		color: "var(--text-disabled)",
-		backgroundColor: "var(--interactive-disabled)",
-		boxShadow: "none",
-		pointerEvents: "none",
-	},
 	hidden: { visibility: "hidden" },
 	dots: {
 		position: "absolute",
-		fontSize: "var(--text-loading)",
+		display: "inline-flex",
 		animationName: pulse,
-		animationDuration: ".6s",
+		animationDuration: "var(--duration-pulse)",
 		animationDirection: "alternate",
 		animationIterationCount: "infinite",
 	},
@@ -131,9 +112,9 @@ const styles = stylex.create({
 	track: {
 		width: 40,
 		height: 24,
-		padding: 4,
+		padding: "var(--spacing-1)",
 		justifyContent: "flex-start",
-		backgroundColor: "var(--text-tertiary)",
+		backgroundColor: "var(--interactive-track-off)",
 	},
 	on: {
 		backgroundColor: "var(--interactive-primary)",
@@ -145,95 +126,22 @@ const styles = stylex.create({
 		height: 16,
 		borderRadius: "50%",
 		backgroundColor: "var(--interactive-knob)",
-		transition: "transform .3s var(--ease-out-quint)",
+		transition: "transform var(--duration-smooth) var(--ease-out-quint)",
 	},
 	offThumb: { backgroundColor: "var(--interactive-knob-disabled)" },
 	shift: { transform: "translateX(16px)" },
-	indicator: { display: "grid", placeItems: "center", lineHeight: 0 },
-	box: {
-		padding: 0,
-		flexShrink: 0,
-		boxSizing: "border-box",
-		width: 20,
-		height: 20,
-		borderRadius: 6,
-		borderWidth: 1,
-		borderColor: "var(--border-secondary)",
-		backgroundColor: "var(--background-primary)",
-	},
-	field: {
-		transition:
-			"border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out",
-		borderRadius: "var(--radius-16)",
-		borderWidth: 1,
-		borderStyle: "solid",
-		borderColor: {
-			default: "var(--border-secondary)",
-			":hover": "var(--border-primary)",
-			":focus-within": "var(--focus-ring)",
-		},
-		backgroundColor: "var(--background-primary)",
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		position: "relative",
-		paddingInline: 16,
-		minHeight: 48,
-		textAlign: "start",
-		boxShadow: {
-			default: "none",
-			":focus-within": "inset 0 0 0 1px var(--focus-ring)",
-		},
-	},
-	invalid: {
-		borderColor: "var(--status-error-primary)",
-		boxShadow: "inset 0 0 0 1px var(--status-error-primary)",
-	},
-	small: { minHeight: 44, borderRadius: 12, paddingInline: 12 },
-	compactSelect: {
-		width: "auto",
-		gap: 8,
-		minHeight: "var(--button-md)",
-		borderRadius: "var(--radius-full)",
-		backgroundColor: "var(--background-tertiary)",
-		borderColor: "transparent",
-		fontWeight: 500,
-		fontSize: "var(--text-label-compact)",
-	},
-	menu: {
-		backgroundColor: "var(--surface-elevated)",
-		borderRadius: 16,
-		padding: 6,
-		minWidth: "var(--anchor-width)",
-		boxShadow: "var(--shadow-elevation-1)",
-		maxHeight: "var(--available-height)",
-		overflowY: "auto",
-	},
-	item: {
-		transition: "background-color 140ms ease-out",
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		cursor: "pointer",
-		padding: 12,
-		borderRadius: 10,
-		outline: "none",
-	},
-	highlight: { backgroundColor: "var(--interactive-hover)" },
 	message: {
 		display: "flex",
 		alignItems: "flex-start",
-		gap: 6,
+		gap: "var(--spacing-1-5)",
 		color: "var(--status-error-primary)",
 		fontSize: "var(--text-label-compact)",
-
 		paddingInline: "var(--message-inset, 0px)",
 	},
 	warning: { color: "var(--status-warning-primary)" },
 	flush: { paddingInline: 0 },
-	select: { gap: 8, maxWidth: "100%" },
 	wide: { width: "100%" },
-	inputWrap: { height: 56 },
+	muted: { color: "var(--text-secondary)" },
 	input: {
 		borderWidth: 0,
 		backgroundColor: "transparent",
@@ -246,7 +154,7 @@ const styles = stylex.create({
 		position: "absolute",
 		pointerEvents: "none",
 		color: "var(--text-secondary)",
-		transition: "transform .2s",
+		transition: "transform var(--duration-standard)",
 		transformOrigin: "left",
 	},
 	raised: { transform: "translateY(-11px) scale(.75)" },
@@ -255,9 +163,9 @@ const styles = stylex.create({
 		gridAutoFlow: "column",
 		gridAutoColumns: "1fr",
 		backgroundColor: "var(--background-tertiary)",
-		borderRadius: 40,
-		padding: 6,
-		gap: 6,
+		borderRadius: "var(--radius-surface)",
+		padding: "var(--spacing-1-5)",
+		gap: "var(--spacing-1-5)",
 		height: 64,
 	},
 	short: { height: 48 },
@@ -265,12 +173,12 @@ const styles = stylex.create({
 		backgroundColor: "transparent",
 		fontSize: "var(--text-label-compact)",
 		fontWeight: 500,
-		paddingInline: 12,
+		paddingInline: "var(--spacing-3)",
 	},
 	selected: {
 		backgroundColor: "var(--surface-elevated-high)",
 		color: "var(--text-primary)",
-		boxShadow: "0 2px 6px var(--shadow-ambient)",
+		boxShadow: "var(--shadow-selected)",
 	},
 });
 
@@ -306,15 +214,19 @@ export function Button({
 			aria-busy={loading}
 			className={clsx(
 				stylex.props(
-					styles.base,
+					interaction.base,
 					styles.control,
+					interaction.motion,
+					interaction.focus,
 					styles.button,
 					styles[size],
-					styles[variant === "quaternary" ? "secondary" : variant],
+					variant === "tertiary"
+						? interaction.subtle
+						: styles[variant === "quaternary" ? "secondary" : variant],
 					variant === "quaternary" && styles.frost,
 					iconOnly && styles.iconOnly,
 					frosted && styles.glass,
-					disabled && styles.disabled,
+					disabled && interaction.disabled,
 				).className,
 				className,
 			)}
@@ -327,7 +239,7 @@ export function Button({
 			</span>
 			{loading && (
 				<span aria-label="Loading" {...stylex.props(styles.dots)}>
-					•••
+					<More ssr size="action" />
 				</span>
 			)}
 		</Press>
@@ -346,7 +258,7 @@ export function CloseButton({
 			variant={props.frosted ? "secondary" : "tertiary"}
 			iconOnly
 		>
-			<Close ssr size={22} />
+			<Close ssr size="action" />
 		</Button>
 	);
 }
@@ -361,7 +273,7 @@ export function OverlayCloseButton({ label, className }: { label: string; classN
 				position: "absolute",
 				width: "var(--button-compact)",
 				height: "var(--button-compact)",
-				borderRadius: "var(--radius-full)",
+				borderRadius: "var(--radius-pill)",
 			}}
 		/>
 	);
@@ -379,7 +291,7 @@ export function Switch({ label, checked, onChange, disabled, readOnly }: ToggleP
 	const id = useId();
 
 	return (
-		<span {...stylex.props(styles.base, styles.row)}>
+		<span {...stylex.props(interaction.base, styles.row)}>
 			<label htmlFor={id}>{label}</label>
 			<Track.Root
 				id={id}
@@ -388,7 +300,14 @@ export function Switch({ label, checked, onChange, disabled, readOnly }: ToggleP
 				disabled={disabled}
 				readOnly={readOnly}
 				onCheckedChange={onChange}
-				{...stylex.props(styles.control, styles.track, checked && styles.on)}
+				{...stylex.props(
+					styles.control,
+					interaction.motion,
+					interaction.focus,
+					styles.track,
+					checked && styles.on,
+					disabled && interaction.disabled,
+				)}
 			>
 				<Track.Thumb
 					{...stylex.props(
@@ -404,7 +323,7 @@ export function Switch({ label, checked, onChange, disabled, readOnly }: ToggleP
 
 export function Checkbox({ label, checked, onChange, disabled, invalid, readOnly }: ToggleProps) {
 	return (
-		<label {...stylex.props(styles.base, styles.row)}>
+		<label {...stylex.props(interaction.base, styles.row)}>
 			<Box.Root
 				data-slot="checkbox"
 				checked={checked}
@@ -412,16 +331,10 @@ export function Checkbox({ label, checked, onChange, disabled, invalid, readOnly
 				disabled={disabled}
 				readOnly={readOnly}
 				aria-invalid={invalid}
-				{...stylex.props(
-					styles.control,
-					styles.box,
-					checked && styles.on,
-					invalid && styles.invalid,
-					disabled && styles.disabled,
-				)}
+				className={choiceClass({ checked, invalid, disabled })}
 			>
-				<Box.Indicator {...stylex.props(styles.indicator)}>
-					<Check ssr size={12} />
+				<Box.Indicator {...indicatorProps()}>
+					<Check ssr size="mark" />
 				</Box.Indicator>
 			</Box.Root>
 			{label}
@@ -446,13 +359,13 @@ export function FieldMessage({
 			data-slot="field-message"
 			role={id ? "alert" : undefined}
 			{...stylex.props(
-				styles.base,
+				interaction.base,
 				styles.message,
 				tone === "warning" && styles.warning,
 				flush && styles.flush,
 			)}
 		>
-			<CircleAlert ssr size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+			<CircleAlert ssr size="inline" style={{ flexShrink: 0, marginTop: "var(--spacing-0-5)" }} />
 			{children}
 		</div>
 	);
@@ -465,20 +378,14 @@ export function TextField({
 	...props
 }: ComponentProps<"input"> & { label: string; error?: string }) {
 	const id = useId();
+	const invalid = !!error || props["aria-invalid"] === true || props["aria-invalid"] === "true";
 	const [focused, setFocused] = useState(false);
 	const [filled, setFilled] = useState(Boolean(props.defaultValue));
 
 	return (
 		<div data-slot="text-field" className={clsx(stylex.props(styles.wide).className, className)}>
 			<label
-				{...stylex.props(
-					styles.base,
-					styles.field,
-					styles.wide,
-					styles.inputWrap,
-					!!error && styles.invalid,
-					props.disabled && styles.disabled,
-				)}
+				{...fieldProps({ invalid, disabled: props.disabled })}
 				onFocus={() => setFocused(true)}
 				onBlur={() => setFocused(false)}
 			>
@@ -493,10 +400,10 @@ export function TextField({
 				</span>
 				<Input
 					{...props}
-					aria-invalid={!!error}
+					aria-invalid={error ? true : props["aria-invalid"]}
 					aria-describedby={error ? id : props["aria-describedby"]}
 					onValueChange={(value) => setFilled(!!value)}
-					{...stylex.props(styles.base, styles.input)}
+					{...stylex.props(interaction.base, styles.input, props.disabled && styles.muted)}
 				/>
 			</label>
 			{error && <FieldMessage id={id}>{error}</FieldMessage>}
@@ -526,6 +433,13 @@ export function Select<Value extends string>({
 	"aria-invalid"?: boolean;
 	"aria-describedby"?: string;
 }) {
+	const surface = fieldProps({
+		kind: "select",
+		size,
+		disabled,
+		invalid: props["aria-invalid"],
+		autoWidth: !!className,
+	});
 	return (
 		<List.Root<Value>
 			items={options}
@@ -541,38 +455,20 @@ export function Select<Value extends string>({
 				{...props}
 				data-slot="select"
 				data-size={size ?? "md"}
-				className={clsx(
-					className,
-					stylex.props(
-						styles.base,
-						styles.control,
-						styles.field,
-						styles.select,
-						!className && styles.wide,
-						size === "sm" && styles.small,
-						size === "compact" && styles.compactSelect,
-						props["aria-invalid"] && styles.invalid,
-						disabled && styles.disabled,
-					).className,
-				)}
+				{...surface}
+				className={clsx(className, surface.className)}
 			>
 				<List.Value />
-				<ChevronDown ssr size={size === "compact" ? 14 : 18} />
+				<ChevronDown ssr />
 			</List.Trigger>
 			<List.Portal>
-				<List.Positioner sideOffset={6}>
-					<List.Popup {...stylex.props(styles.base, styles.menu)}>
+				<List.Positioner sideOffset={6} className="ui-positioner">
+					<List.Popup {...menuProps()}>
 						{options.map((option) => (
-							<List.Item
-								key={option.value}
-								value={option.value}
-								className={(state) =>
-									stylex.props(styles.item, state.highlighted && styles.highlight).className
-								}
-							>
+							<List.Item key={option.value} value={option.value} className={optionClass}>
 								<List.ItemText>{option.label}</List.ItemText>
 								<List.ItemIndicator>
-									<Check size={16} />
+									<Check size="inline" />
 								</List.ItemIndicator>
 							</List.Item>
 						))}
@@ -612,12 +508,12 @@ export function SegmentedControl<Value extends string>({
 				aria-invalid={!!error}
 				aria-describedby={error ? id : undefined}
 				{...stylex.props(
-					styles.base,
+					interaction.base,
 					styles.segments,
 					size === "compact" && styles.lg,
 					size === "small" && styles.short,
-					!!error && styles.invalid,
-					props.disabled && styles.disabled,
+					!!error && interaction.invalid,
+					props.disabled && interaction.disabled,
 				)}
 			>
 				{options.map((option) => (
@@ -626,7 +522,10 @@ export function SegmentedControl<Value extends string>({
 						key={option.value}
 						{...stylex.props(
 							styles.control,
+							interaction.motion,
+							interaction.focus,
 							styles.segment,
+							!props.disabled && interaction.subtle,
 							value === option.value && styles.selected,
 						)}
 					>

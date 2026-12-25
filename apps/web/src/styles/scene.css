@@ -56,7 +56,7 @@ nav {
 	backdrop-filter: var(--glass-filter);
 	box-shadow: var(--shadow-elevation-2);
 	border-radius: var(--radius-full);
-	transition: opacity 0.4s;
+	transition: opacity var(--duration-scene-fade);
 }
 nav.hide:not(:focus-within) {
 	opacity: 0;
@@ -140,7 +140,7 @@ nav.hide:focus-within {
 	pointer-events: auto;
 }
 body :is(canvas, button):focus-visible {
-	outline: 3px solid var(--background-light);
+	outline: var(--border-strong-width) solid var(--background-light);
 	outline-offset: 1px;
 	box-shadow: 0 0 0 5px var(--background-dark);
 }

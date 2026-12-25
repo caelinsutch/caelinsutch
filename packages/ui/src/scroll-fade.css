@@ -1,0 +1,11 @@
+[data-scroll-fade] {
+	overflow-y: auto;
+	scroll-padding-block: var(--fade-size, 0px);
+	mask-image: linear-gradient(
+		to bottom,
+		transparent calc(var(--fade-top) - var(--fade-size)),
+		currentColor var(--fade-top),
+		currentColor calc(100% - var(--fade-bottom)),
+		transparent calc(100% - var(--fade-bottom) + var(--fade-size))
+	);
+}

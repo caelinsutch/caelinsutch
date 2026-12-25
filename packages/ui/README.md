@@ -47,6 +47,42 @@ The root `package.json` defines four named Bun catalogs under `workspaces.catalo
 
 Change versions in the root catalog, run `bun install`, and keep the root `bun.lock` with the manifest changes. Verify a reproducible install with `bun install --frozen-lockfile`.
 
+## Theme and lint rules
+
+Define palette colors in the primitives section of `src/theme.css` and use semantic names in components. Put derived colors in the shared theme block so nested themes resolve them correctly. The gallery builds its spacing and radius scales from those definitions.
+
+Use `--spacing-*` for fixed spacing, `--radius-*` for corners and `--duration-*` for interaction timing. Relative layout units, zero resets and computed geometry remain available. Keep a card’s outer radius equal to its inner radius plus inset and border width.
+
+Run `bun run check:ox` and `bun run test` from the root. The StyleX and CSS checks share rules in `tools/oxlint/tokens.ts`. The checks cover static declarations, including nested StyleX states and Astro style blocks. Runtime-computed values still need browser review.
+
+## Shared interaction patterns
+
+Use the existing components for forms. When adding a new Base UI primitive, compose the StyleX helpers from `@caelinsutch/ui/patterns`. Keep dimensions specific to the component and put shared interaction rules in `src/patterns.ts`. Theme colors, focus outlines and reduced-motion timing live in `src/theme.css`.
+
+| Pattern                                   | Used for                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `fieldProps({ kind, invalid, disabled })` | Text labels, grouped inputs and select triggers. Set `kind` to `input`, `group` or `select`. |
+| `menuProps()` and `optionClass`           | Select and combobox popups and options. Command results use the command variant.             |
+| `iconActionProps()`                       | Inline actions such as the combobox trigger and stepper buttons.                             |
+| `choiceClass` and `indicatorProps()`      | Checkboxes and radio indicators, including option cards.                                     |
+| `interaction`                             | Composable typography, keyboard focus, selected state, disabled state and transitions.       |
+
+Focus takes precedence over hover. An invalid field retains its error border and adds a separate outline on focus. Disabled fields suppress hover and focus styling. Keep the semantic state on the underlying Base UI control, including its accessible name and error description.
+
+## Scroll fades
+
+`ScrollFade` fades the top and bottom of a vertical scroll region only where content is clipped. Set a height or max-height to constrain the region. The default fade is 32px.
+
+```tsx
+import { ScrollFade } from "@caelinsutch/ui";
+
+<ScrollFade as="nav" aria-label="Sections" style={{ maxHeight: 400 }} fadeSize={24}>
+	{links}
+</ScrollFade>;
+```
+
+For Base UI, use `<Autocomplete.List render={<ScrollFade />}>` to keep scrolling and focus on the list itself. For static HTML, add `data-scroll-fade="32"` to the scrolling element and call `attachScrollFade(element)` from `@caelinsutch/ui/scroll-fade`. It returns a cleanup function.
+
 ## Layout inspection
 
 Use `InspectionTools` in a React app or hydrate it with `client:load` in Astro. Give each inspected region a unique ID. Keep the controls outside that region so they remain clickable while measuring.
@@ -98,7 +134,18 @@ Astro generates a static page for each entry in `src/entries.ts`. Colors is the 
 
 Edit the page shell in `src/pages/[...entry].astro`, navigation and search in `src/navigation.ts`, and examples in `src/Foundations.astro`, `src/CardEntries.tsx`, `src/FieldEntries.tsx`, `src/Icons.astro`, `src/gallery.tsx` and `src/marcom.tsx`. Static React specimens render at build time. Only interactive React demos listed in `src/Demo.tsx` hydrate. Search and mobile navigation load React when opened. The original export is archived in `gallery`. The build uses its font files but none of its compiled scripts, HTML or stylesheets.
 
-The icon gallery loads [Streamline Flex](https://www.streamlinehq.com/discover/flex) on demand. Use individual imports from `@iconify-icons/streamline-flex` in components. The check, plus and chevrons in `src/streamline.tsx` come from Streamline Core. Both sets are by [Streamline](https://github.com/webalys-hq/streamline-vectors) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Use the named `size` prop on shared icons. The gallery reads the same `iconSizes` scale from `@caelinsutch/ui/icons`.
+
+| Size      | Pixels | Use                                             |
+| --------- | ------ | ----------------------------------------------- |
+| `mark`    | 12     | Checkbox and option indicators                  |
+| `compact` | 14     | Chevrons (their default), pagination and badges |
+| `inline`  | 16     | Text links, field messages and steppers         |
+| `action`  | 20     | Standalone actions and toolbar icons (default)  |
+| `status`  | 24     | Callouts                                        |
+| `feature` | 40     | Illustrated steps                               |
+
+The icon gallery loads [Streamline Flex](https://www.streamlinehq.com/discover/flex) on demand. Import control icons from `@caelinsutch/ui/icons`. Register new icons in `src/streamline.tsx`. The shared icon checks flag direct icon library imports, standalone symbol text, CSS content glyphs and inline SVGs. Mark genuine artwork with `data-artwork="logo"` or `data-artwork="illustration"`. The check, plus and chevrons in `src/streamline.tsx` come from Streamline Core. Both sets are by [Streamline](https://github.com/webalys-hq/streamline-vectors) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Gallery reel
 

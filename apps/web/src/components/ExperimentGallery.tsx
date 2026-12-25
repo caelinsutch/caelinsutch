@@ -60,10 +60,10 @@ export function ExperimentGallery() {
 							<span className="experiment-badge" aria-hidden="true">
 								{download ? (
 									<>
-										Download for Mac <ArrowDown ssr size={18} />
+										Download for Mac <ArrowDown ssr size="inline" />
 									</>
 								) : (
-									<ArrowUpRight ssr size={18} />
+									<ArrowUpRight ssr size="inline" />
 								)}
 							</span>
 						)}

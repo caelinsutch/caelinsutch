@@ -65,6 +65,7 @@ export function Introduction() {
 				<a target="_blank" rel="noreferrer" href={profile.organizationUrl}>
 					{profile.organization}
 					<svg
+						data-artwork="logo"
 						aria-hidden="true"
 						fill="none"
 						viewBox="0 0 35 24"

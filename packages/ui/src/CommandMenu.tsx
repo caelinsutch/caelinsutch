@@ -1,3 +1,5 @@
+import { optionClass } from "./patterns";
+import { ScrollFade } from "./ScrollFade";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useRef, useState } from "react";
 import { ResponsiveDialog } from "./ResponsiveDialog";
@@ -45,9 +47,10 @@ export function CommandMenu({ items, ...dialog }: Props) {
 				}
 			>
 				<Autocomplete.Empty>No results</Autocomplete.Empty>
-				<Autocomplete.List>
+				<Autocomplete.List render={<ScrollFade fadeSize={24} />}>
 					{(item: CommandItem, index: number) => (
 						<Autocomplete.Item
+							className={(state) => optionClass(state, "command")}
 							key={item.label}
 							index={index}
 							value={item}

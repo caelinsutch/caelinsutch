@@ -10,7 +10,7 @@ type RuleParent = CSSStyleSheet | CSSGroupingRule | CSSStyleRule;
 // Escaped colons belong to class names such as `.focus-visible\:outline-2`, not pseudo-classes.
 function forcedText(cssText: string): string {
 	return cssText
-		.replaceAll(/(?<!\\):focus-within/g, `:has([${FOCUS_ATTR}])`)
+		.replaceAll(/(?<!\\):focus-within/g, `:is([${FOCUS_ATTR}],:has([${FOCUS_ATTR}]))`)
 		.replaceAll(/(?<!\\):focus(?:-visible)?(?![-\w])/g, `[${FOCUS_ATTR}]`);
 }
 

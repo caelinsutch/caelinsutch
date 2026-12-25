@@ -91,17 +91,17 @@ html.lightbox-open {
 }
 #lightbox::backdrop {
 	background: var(--background-overlay);
-	background: color-mix(in srgb, var(--background-light) 32%, transparent);
+	background: var(--backdrop-light);
 	backdrop-filter: blur(20px);
 }
 @media (prefers-color-scheme: dark) {
 	#lightbox::backdrop {
-		background: color-mix(in srgb, var(--background-dark) 44%, transparent);
+		background: var(--backdrop-dark);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	#lightbox::backdrop {
-		transition: opacity 360ms;
+		transition: opacity var(--duration-lightbox);
 	}
 	@starting-style {
 		#lightbox[open]::backdrop {
@@ -131,7 +131,7 @@ html.lightbox-open {
 	inset: 50% auto auto 50%;
 	translate: -50% -50%;
 	background: var(--background-dark);
-	background: color-mix(in srgb, var(--background-dark) 72%, transparent);
+	background: var(--backdrop-strong);
 	color: var(--text-on-dark);
 	backdrop-filter: blur(12px);
 	padding: var(--spacing-3) var(--spacing-4);
@@ -141,7 +141,7 @@ html.lightbox-open {
 }
 @media (prefers-reduced-motion: no-preference) {
 	.scene-status:not(:empty) {
-		animation: appear 200ms 160ms backwards;
+		animation: appear var(--duration-standard) var(--duration-fast) backwards;
 	}
 	@keyframes appear {
 		from {
@@ -181,24 +181,25 @@ html.lightbox-open {
 	}
 	#lightbox canvas {
 		transition:
-			opacity 180ms,
-			filter 300ms,
-			transform 300ms;
+			opacity var(--duration-quick),
+			filter var(--duration-smooth),
+			transform var(--duration-smooth);
 	}
 	#lightbox.returning-relief canvas {
-		transition: opacity 140ms 155ms ease-in-out;
+		transition: opacity var(--duration-short) var(--duration-relief-return-delay) ease-in-out;
 	}
 	/* In portrait the preview and the scene match at the start of the crop. */
 	@media (max-aspect-ratio: 4/3) {
 		#lightbox.returning-relief canvas {
-			transition: opacity 85ms 35ms ease-in-out;
+			transition: opacity var(--duration-relief-return-compact) var(--duration-relief-delay-compact)
+				ease-in-out;
 		}
 	}
 	#lightbox.ready canvas {
 		transition:
-			opacity 360ms,
-			filter 360ms,
-			transform 360ms;
+			opacity var(--duration-lightbox),
+			filter var(--duration-lightbox),
+			transform var(--duration-lightbox);
 	}
 }
 
@@ -220,7 +221,7 @@ html.lightbox-open {
 }
 #lightbox.media .campaign {
 	position: relative;
-	background: color-mix(in srgb, var(--surface-muted) 95%, var(--accent-brand));
+	background: var(--surface-accent-muted);
 }
 #lightbox.media .campaign picture img {
 	width: 100%;

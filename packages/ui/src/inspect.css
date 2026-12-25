@@ -28,8 +28,8 @@
 .ui-spec-tag {
 	color: var(--inspection-label);
 	background: var(--inspection-selection);
-	border-radius: var(--radius-4);
-	padding: 2px 4px;
+	border-radius: var(--radius-chip);
+	padding: var(--spacing-0-5) var(--spacing-1);
 	z-index: 2;
 	white-space: nowrap;
 }
@@ -52,15 +52,15 @@
 	box-sizing: border-box;
 	background: var(--interactive-primary);
 	color: var(--interactive-on-primary);
-	border-radius: var(--radius-12);
-	padding: 10px 14px;
+	border-radius: var(--radius-item);
+	padding: var(--spacing-2-5) var(--spacing-3-5);
 	width: max-content;
 	max-width: 92vw;
 	text-align: center;
 	box-shadow: var(--shadow-elevation-2);
 }
 .ui-spec-layer {
-	font: 500 var(--text-measure)/14px var(--body-face);
+	font: 500 var(--text-measure)/var(--leading-measure) var(--body-face);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -68,8 +68,8 @@
 	position: absolute;
 	box-sizing: border-box;
 	color: var(--inspection-selection);
-	background: color-mix(in srgb, currentColor 10%, transparent);
-	outline: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
+	background: var(--inspection-band-fill);
+	outline: var(--border-width) dashed var(--inspection-band-line);
 	outline-offset: -1px;
 }
 .ui-spec-band.padding {
@@ -79,7 +79,7 @@
 	background: var(--inspection-padding);
 }
 .ui-spec-box {
-	outline: 1px solid var(--inspection-size);
+	outline: var(--border-width) solid var(--inspection-size);
 }
 .ui-spec-tag.dimension,
 .ui-spec-line.dimension,

@@ -66,8 +66,8 @@ export const prerender = true;
 		position: relative;
 	}
 	header {
-		padding: clamp(60px, 10vh, 108px) var(--spacing-4) 0;
-		padding: clamp(60px, 10dvh, 108px) var(--spacing-4) 0;
+		padding: clamp(var(--spacing-15), 10vh, var(--space-experiment-start)) var(--spacing-4) 0;
+		padding: clamp(var(--spacing-15), 10dvh, var(--space-experiment-start)) var(--spacing-4) 0;
 	}
 	h1 {
 		margin: 0;
@@ -89,16 +89,16 @@ export const prerender = true;
 		cursor: grabbing;
 	}
 	canvas:focus-visible {
-		outline: 2px solid var(--focus-ring);
+		outline: var(--control-outline);
 		outline-offset: -4px;
 	}
 	#pad {
 		width: clamp(144px, 24dvh, 204px);
 		aspect-ratio: 1.65;
 		margin: var(--spacing-2) auto var(--spacing-3);
-		background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-		border: 1px solid color-mix(in srgb, var(--text-primary) 28%, transparent);
-		border-radius: 14px;
+		background: var(--interactive-hover);
+		border: var(--border-width) solid var(--border-overlay);
+		border-radius: var(--radius-14);
 		position: relative;
 		cursor: grab;
 		touch-action: none;
@@ -112,13 +112,13 @@ export const prerender = true;
 		height: 14px;
 		border-radius: 50%;
 		background: currentColor;
-		box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent);
+		box-shadow: 0 0 0 4px var(--halo-subtle);
 		translate: -50% -50%;
 		pointer-events: none;
 	}
 	#pad :global(span.active) {
 		box-shadow:
-			0 0 0 6px color-mix(in srgb, currentColor 40%, transparent),
+			0 0 0 6px var(--halo-emphasis),
 			0 0 0 7px currentColor;
 	}
 	.mac {
@@ -162,7 +162,7 @@ export const prerender = true;
 			margin-block: 0;
 		}
 		header {
-			padding: var(--spacing-3) 54px 0;
+			padding: var(--spacing-3) var(--space-experiment-inline) 0;
 		}
 		h1 {
 			font-size: var(--text-heading-m-compact);

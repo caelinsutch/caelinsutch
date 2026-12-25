@@ -55,7 +55,7 @@ export function Calendar({
 					aria-label="Previous month"
 					onClick={() => setCursor(shiftMonth(cursor, -1))}
 				>
-					<ChevronLeft ssr size={16} />
+					<ChevronLeft ssr />
 				</Button>
 				<strong id={heading} aria-live="polite">
 					{cursor.toLocaleDateString(locale, { month: "long", year: "numeric" })}
@@ -67,7 +67,7 @@ export function Calendar({
 					aria-label="Next month"
 					onClick={() => setCursor(shiftMonth(cursor, 1))}
 				>
-					<ChevronRight ssr size={16} />
+					<ChevronRight ssr />
 				</Button>
 			</div>
 			<div className="ui-days">

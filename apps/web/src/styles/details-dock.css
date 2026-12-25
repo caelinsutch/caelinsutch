@@ -9,10 +9,10 @@
 	filter: blur(8px);
 	visibility: hidden;
 	transition:
-		opacity 0.24s,
-		filter 0.32s,
-		transform 0.42s var(--ease-out-quint),
-		visibility 0s 0.42s;
+		opacity var(--duration-dock-fade),
+		filter var(--duration-long),
+		transform var(--duration-slow) var(--ease-out-quint),
+		visibility 0s var(--duration-slow);
 }
 .work-dock:not([inert]) {
 	visibility: visible;
@@ -23,9 +23,9 @@
 }
 .work-panel {
 	position: relative;
-	--duration: 480ms;
+	--duration: var(--duration-expand);
 	--panel-width: min(400px, 100vw - 40px);
-	--spring: cubic-bezier(0.22, 0.9, 0.25, 1.04);
+	--spring: var(--ease-dock);
 	width: var(--pill-width, 150px);
 	height: var(--button-compact);
 	overflow: hidden;
@@ -37,7 +37,7 @@
 	transition:
 		width var(--duration) var(--spring),
 		height var(--duration) var(--spring),
-		background 0.3s;
+		background var(--duration-smooth);
 }
 .work-dock.expanded .work-panel {
 	width: var(--panel-width);
@@ -71,9 +71,9 @@
 	perspective: 240px;
 	transition:
 		width var(--duration) var(--spring),
-		opacity 0.2s,
-		filter 0.25s,
-		transform 0.28s;
+		opacity var(--duration-standard),
+		filter var(--duration-dock-filter),
+		transform var(--duration-reveal);
 }
 .work-labels span {
 	position: absolute;
@@ -96,14 +96,14 @@
 	max-height: 80svh;
 	overflow: auto;
 	visibility: hidden;
-	transition: visibility 0s 0.2s;
+	transition: visibility 0s var(--duration-standard);
 }
 #work-details:not([inert]) {
 	visibility: visible;
 	transition-delay: 0s;
 }
 #work-details > div {
-	padding: 60px var(--spacing-6) var(--spacing-6);
+	padding: var(--spacing-15) var(--spacing-6) var(--spacing-6);
 }
 #work-details .work-close {
 	position: absolute;
@@ -130,21 +130,21 @@
 	opacity: 0;
 	translate: 0 8px;
 	transition:
-		opacity 0.14s,
-		translate 0.2s;
+		opacity var(--duration-short),
+		translate var(--duration-standard);
 }
 #work-details:not([inert]) :is(p, a, .work-close) {
 	opacity: 1;
 	translate: 0;
 	transition:
-		opacity 0.28s ease-out 0.32s,
-		translate 0.42s var(--ease-out-quint) 0.32s;
+		opacity var(--duration-reveal) ease-out var(--duration-long),
+		translate var(--duration-slow) var(--ease-out-quint) var(--duration-long);
 }
 #work-details:not([inert]) a {
-	transition-delay: 0.43s;
+	transition-delay: var(--duration-dock-link-delay);
 }
 #work-details:not([inert]) .work-close {
-	transition-delay: 0.2s;
+	transition-delay: var(--duration-standard);
 }
 @media (prefers-reduced-motion: reduce) {
 	.work-dock,

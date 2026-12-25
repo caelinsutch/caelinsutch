@@ -188,7 +188,7 @@ export function ButtonEntry(): ReactElement {
 				<CloseButton label="Close overlay" frosted />
 			</Specimen>
 			<Specimen label="Trailing icon">
-				<Button size="md" endIcon={<ArrowUpRight size={18} />}>
+				<Button size="md" endIcon={<ArrowUpRight size="inline" />}>
 					Get in touch
 				</Button>
 			</Specimen>
@@ -474,7 +474,7 @@ export function BadgeEntry(): ReactElement {
 				<Specimen key={value} label={label}>
 					<Badge {...BADGE_LOOKS[value]}>Label</Badge>
 					<Badge iconOnly {...BADGE_LOOKS[value]}>
-						<PlusIcon ssr size={14} aria-hidden data-icon="only" />
+						<PlusIcon ssr size="compact" aria-hidden data-icon="only" />
 						<span className="sr-only">Add</span>
 					</Badge>
 				</Specimen>

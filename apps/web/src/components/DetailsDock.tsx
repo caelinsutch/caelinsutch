@@ -52,7 +52,7 @@ export function DetailsDock({ items, scene = false }: { items: Array<Item>; scen
 								aria-label={scene ? linkLabel : `${linkLabel ?? "Explore"} ${name}`}
 							>
 								{linkLabel ?? "Explore"}
-								<ArrowUpRight ssr size={16} />
+								<ArrowUpRight ssr size="inline" />
 							</a>
 						</div>
 					))}

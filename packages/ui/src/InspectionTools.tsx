@@ -1,3 +1,4 @@
+import { iconActionProps } from "./patterns";
 import { Toggle } from "@base-ui/react/toggle";
 import { useEffect, useRef } from "react";
 import { GridIcon, Ruler } from "./streamline";
@@ -46,6 +47,7 @@ export function InspectionTools({
 		<div className="ui-inspection-tools" role="group" aria-label="Layout inspection">
 			{(["grid", "specs"] as const).map((mode) => (
 				<Toggle
+					{...iconActionProps()}
 					key={mode}
 					id={idPrefix === undefined ? undefined : idPrefix + mode}
 					aria-controls={targetId}
@@ -59,7 +61,7 @@ export function InspectionTools({
 							: "Specs · Select an element and hold Option or Alt to measure"
 					}
 				>
-					{mode === "grid" ? <GridIcon ssr size={18} /> : <Ruler ssr size={19} />}
+					{mode === "grid" ? <GridIcon ssr size="action" /> : <Ruler ssr size="action" />}
 				</Toggle>
 			))}
 		</div>

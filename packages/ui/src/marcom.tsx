@@ -1,17 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
-import { Icon } from "@iconify/react";
-import layers from "@iconify-icons/streamline-flex/layers-1";
-import flower from "@iconify-icons/streamline-flex/flower";
-import landscape from "@iconify-icons/streamline-flex/landscape-2";
-import { AccordionCards, AccordionCard } from "./index";
-import { ChevronRight } from "./streamline";
+import { Button, AccordionCards, AccordionCard } from "./index";
+import { ChevronRight, Layers, Flower, Landscape } from "./streamline";
 
 const styles = stylex.create({
 	frame: {
 		marginInline: "auto",
 		width: "min(100%, 76rem)",
-		paddingInline: "clamp(16px, 4vw, 48px)",
-		paddingBlock: "clamp(24px, 5vw, 72px)",
+		paddingBlock: "clamp(var(--spacing-4), 3cqw, var(--spacing-8))",
 		fontFamily: "var(--body-face)",
 		letterSpacing: "var(--tracking-body)",
 		color: "var(--text-primary)",
@@ -26,19 +21,22 @@ const styles = stylex.create({
 		margin: 0,
 	},
 	body: {
+		margin: 0,
 		fontSize: "var(--text-body-l)",
 		lineHeight: 1.5,
 		color: "var(--text-secondary)",
 		maxWidth: "38ch",
-		textWrap: "pretty",
+		textWrap: "balance",
 	},
 	stack: {
 		display: "flex",
 		flexDirection: "column",
 		alignItems: "flex-start",
-		gap: 24,
+		gap: "var(--spacing-6)",
 	},
 	center: { alignItems: "center", textAlign: "center" },
+	copy: { gap: "var(--spacing-3)" },
+	heroLayout: { gap: "clamp(var(--spacing-8), 5cqw, var(--spacing-12))" },
 	hero: { fontSize: "var(--text-heading-l)" },
 	image: {
 		display: "block",
@@ -48,35 +46,19 @@ const styles = stylex.create({
 		borderRadius: "var(--radius-24)",
 	},
 	square: { aspectRatio: "5 / 4" },
-	link: {
-		transition: "background-color 160ms ease-out",
-		backgroundColor: {
-			default: "var(--interactive-primary)",
-			":hover": "var(--interactive-primary-hover)",
-		},
-		color: "var(--interactive-on-primary)",
-		display: "inline-flex",
-		alignItems: "center",
-		gap: 12,
-		minHeight: 52,
-		paddingInline: 24,
-		borderRadius: 40,
-		fontWeight: 500,
-		textDecoration: "none",
-	},
 	split: {
 		display: "grid",
 		gridTemplateColumns: {
 			default: "1fr",
-			"@media (min-width: 720px)": "1fr 1fr",
+			"@container (min-width: 640px)": "minmax(0, 1fr) minmax(0, 1fr)",
 		},
-		gap: "clamp(32px, 6vw, 88px)",
+		gap: "var(--space-banner)",
 		alignItems: "center",
 	},
 	banner: {
 		backgroundColor: "var(--background-tertiary)",
-		borderRadius: "calc(var(--radius-24) + clamp(24px, 5cqw, 64px))",
-		padding: "clamp(24px, 5cqw, 64px)",
+		borderRadius: "calc(var(--radius-24) + var(--space-banner))",
+		padding: "var(--space-banner)",
 	},
 	list: {
 		display: "grid",
@@ -84,34 +66,44 @@ const styles = stylex.create({
 			default: "1fr",
 			"@media (min-width: 720px)": "repeat(3, 1fr)",
 		},
-		gap: 32,
+		gap: "var(--spacing-8)",
 	},
-	step: { borderTop: "1px solid var(--border-tertiary)", paddingTop: 24 },
+	step: {
+		borderTop: "var(--border-width) solid var(--border-tertiary)",
+		paddingTop: "var(--spacing-6)",
+	},
 	heading: {
 		fontSize: "var(--text-heading-s)",
 		fontWeight: 500,
 		lineHeight: 1.1,
 		letterSpacing: "var(--tracking-tight)",
 	},
-	narrow: { maxWidth: "52rem", display: "grid", gap: 36 },
+	narrow: { maxWidth: "52rem", display: "grid", gap: "var(--spacing-9)" },
 	player: { backgroundColor: "var(--background-video)" },
 });
 
 function Action({ slug, children }: { slug: string; children: string }) {
 	return (
-		<a {...stylex.props(styles.link)} target="_top" href={"/" + slug}>
+		<Button
+			nativeButton={false}
+			render={<a target="_top" href={"/" + slug} />}
+			endIcon={<ChevronRight ssr />}
+		>
 			{children}
-			<ChevronRight size={14} />
-		</a>
+		</Button>
 	);
 }
 
 export function HeroEntry() {
 	return (
-		<section {...stylex.props(styles.frame, styles.stack, styles.center)}>
-			<h1 {...stylex.props(styles.display, styles.hero)}>Field Notes</h1>
-			<p {...stylex.props(styles.body)}>A collection of quiet places, photographed on foot.</p>
-			<Action slug="feature-row">Explore the collection</Action>
+		<section {...stylex.props(styles.frame, styles.stack, styles.center, styles.heroLayout)}>
+			<div {...stylex.props(styles.stack, styles.center)}>
+				<div {...stylex.props(styles.stack, styles.center, styles.copy)}>
+					<h1 {...stylex.props(styles.display, styles.hero)}>Field Notes</h1>
+					<p {...stylex.props(styles.body)}>A collection of quiet places, photographed on foot.</p>
+				</div>
+				<Action slug="feature-row">Explore the collection</Action>
+			</div>
 			<img
 				{...stylex.props(styles.image)}
 				src="/river.webp"
@@ -145,8 +137,10 @@ export function BannerEntry() {
 		<div {...stylex.props(styles.frame)}>
 			<section {...stylex.props(styles.split, styles.banner)}>
 				<div {...stylex.props(styles.stack)}>
-					<h2 {...stylex.props(styles.display)}>Field Notes in motion</h2>
-					<p {...stylex.props(styles.body)}>A short film in four photographs.</p>
+					<div {...stylex.props(styles.stack, styles.copy)}>
+						<h2 {...stylex.props(styles.display)}>Field Notes in motion</h2>
+						<p {...stylex.props(styles.body)}>A short film in four photographs.</p>
+					</div>
 					<Action slug="about-video">Watch now</Action>
 				</div>
 				<img
@@ -194,17 +188,17 @@ export function FaqEntry() {
 }
 
 const steps = [
-	[landscape, "Find a view", "Choose a spot you can return to as the light changes."],
-	[flower, "Look closer", "Photograph a detail that gives the place its character."],
-	[layers, "Make a series", "Arrange your images in the order you noticed each detail."],
+	[Landscape, "Find a view", "Choose a spot you can return to as the light changes."],
+	[Flower, "Look closer", "Photograph a detail that gives the place its character."],
+	[Layers, "Make a series", "Arrange your images in the order you noticed each detail."],
 ] as const;
 
 export function StepsEntry() {
 	return (
 		<ol {...stylex.props(styles.frame, styles.list)}>
-			{steps.map(([icon, title, description], index) => (
+			{steps.map(([Icon, title, description], index) => (
 				<li key={title} {...stylex.props(styles.stack, styles.step)}>
-					<Icon ssr icon={icon} width={40} height={40} aria-hidden />
+					<Icon ssr size="feature" />
 					<h3 {...stylex.props(styles.heading)}>
 						{index + 1}. {title}
 					</h3>

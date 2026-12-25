@@ -1,3 +1,4 @@
+import { saveSidebar, restoreSidebar } from "./sidebar";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { CommandMenu } from "./CommandMenu";
@@ -53,12 +54,17 @@ function placeNav(host: HTMLDivElement | null) {
 	sidebar.before(marker);
 	host.append(sidebar);
 	const nav = sidebar.querySelector("nav");
-	const active = sidebar.querySelector<HTMLElement>("[aria-current]");
-	if (nav && active) {
-		nav.scrollTop = active.offsetTop - nav.clientHeight / 2;
+	if (nav) {
+		restoreSidebar(nav);
 	}
 	return () => {
+		if (nav) {
+			saveSidebar(nav);
+		}
 		marker.replaceWith(sidebar);
+		if (nav) {
+			restoreSidebar(nav);
+		}
 	};
 }
 export function mountOverlays() {

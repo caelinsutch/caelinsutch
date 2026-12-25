@@ -33,8 +33,8 @@
 	pointer-events: none;
 }
 .ui-grid-overlay > * {
-	background: color-mix(in srgb, var(--inspection-distance) 7%, transparent);
-	border-inline: 1px solid color-mix(in srgb, var(--inspection-distance) 16%, transparent);
+	background: var(--inspection-grid-fill);
+	border-inline: var(--border-width) solid var(--inspection-grid-line);
 }
 .ui-grid-overlay[hidden] {
 	display: none;

@@ -8,6 +8,8 @@
 		"./fonts/body": "./gallery/_astro/helvetica-now-text-400.DgICZbSh.woff2",
 		"./fonts/display": "./fonts/newsreader-regular.woff2",
 		"./grid.css": "./src/grid.css",
+		"./scroll-fade": "./src/scroll-fade.ts",
+		"./patterns": "./src/patterns.ts",
 		"./inspection": "./src/inspection.ts",
 		"./theme.css": "./src/theme.css",
 		"./icons": "./src/streamline.tsx",

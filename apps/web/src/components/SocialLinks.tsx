@@ -9,9 +9,9 @@ export function SocialLinks({ plain = false }: { plain?: boolean } = {}) {
 				{
 					name: "LinkedIn",
 					href: profiles.LinkedIn,
-					icon: <LinkedIn ssr size={24} />,
+					icon: <LinkedIn ssr size="action" />,
 				},
-				{ name: "X", href: profiles.X, icon: <XLogo ssr size={20} /> },
+				{ name: "X", href: profiles.X, icon: <XLogo ssr size="action" /> },
 			].map(({ name, href, icon }) => (
 				<Button
 					key={name}

@@ -1,3 +1,7 @@
+import more from "@iconify-icons/ri/more-fill";
+import layers from "@iconify-icons/streamline-flex/layers-1";
+import flower from "@iconify-icons/streamline-flex/flower";
+import landscape from "@iconify-icons/streamline-flex/landscape-2";
 import grid from "@iconify-icons/ri/layout-grid-line";
 import minus from "@iconify-icons/streamline/subtract-1";
 import moon from "@iconify-icons/ri/moon-line";
@@ -33,12 +37,20 @@ import warning from "@iconify-icons/streamline-flex/warning-diamond";
 import error from "@iconify-icons/streamline-flex/warning-diamond-solid";
 import info from "@iconify-icons/streamline-flex/information-circle";
 
-function glyph(icon: IconifyIcon) {
+import { iconSizes } from "./icon-sizes";
+import type { IconSize } from "./icon-sizes";
+export { iconSizes, type IconSize };
+
+function glyph(icon: IconifyIcon, defaultSize: IconSize = "action") {
 	return function Glyph({
-		size = 20,
+		size = defaultSize,
 		...props
-	}: Omit<ComponentProps<typeof Icon>, "icon"> & { size?: number }) {
-		return <Icon icon={icon} width={size} height={size} aria-hidden {...props} />;
+	}: Omit<ComponentProps<typeof Icon>, "icon" | "width" | "height" | "size"> & {
+		size?: IconSize;
+	}) {
+		return (
+			<Icon icon={icon} width={iconSizes[size]} height={iconSizes[size]} aria-hidden {...props} />
+		);
 	};
 }
 
@@ -46,9 +58,9 @@ export const Check = glyph(check);
 export const Close = glyph(close);
 export const Minus = glyph(minus);
 export const Plus = glyph(plus);
-export const ChevronDown = glyph(down);
-export const ChevronLeft = glyph(left);
-export const ChevronRight = glyph(right);
+export const ChevronDown = glyph(down, "compact");
+export const ChevronLeft = glyph(left, "compact");
+export const ChevronRight = glyph(right, "compact");
 export const CircleCheck = glyph(success);
 export const CircleAlert = glyph(error);
 export const TriangleAlert = glyph(warning);
@@ -75,3 +87,7 @@ export const Sun = glyph(sun);
 export const Moon = glyph(moon);
 
 export const GridIcon = glyph(grid);
+export const More = glyph(more);
+export const Layers = glyph(layers);
+export const Flower = glyph(flower);
+export const Landscape = glyph(landscape);

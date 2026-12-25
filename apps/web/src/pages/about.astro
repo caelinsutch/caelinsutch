@@ -48,7 +48,7 @@ export const prerender = true;
 				))}
 			</nav>
 			<a class="back" href="/" target="_self">
-				<ArrowLeft ssr size={18} /> Back to home
+				<ArrowLeft ssr size="inline" /> Back to home
 			</a>
 		</div>
 	</article>
@@ -59,10 +59,10 @@ export const prerender = true;
 		display: grid;
 		grid-template-columns: 34% 1fr;
 		align-items: start;
-		column-gap: clamp(36px, 6vw, 80px);
+		column-gap: clamp(var(--spacing-9), 6vw, var(--spacing-20));
 		width: min(100%, 900px);
 		margin: auto;
-		padding-top: clamp(28px, 6vh, 70px);
+		padding-top: clamp(var(--spacing-7), 6vh, var(--space-about-start));
 	}
 	nav {
 		display: flex;
@@ -71,7 +71,7 @@ export const prerender = true;
 		font-size: var(--text-label-compact);
 		flex-wrap: wrap;
 		gap: var(--spacing-4);
-		margin-top: 32px;
+		margin-top: var(--spacing-8);
 	}
 	img {
 		width: 100%;
@@ -115,7 +115,7 @@ export const prerender = true;
 			margin-bottom: var(--spacing-4);
 		}
 		nav {
-			gap: 12px;
+			gap: var(--spacing-3);
 		}
 	}
 </style>

@@ -1,3 +1,4 @@
+import { choiceClass, indicatorProps } from "./patterns";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Radio } from "@base-ui/react/radio";
 import { Checkbox } from "@base-ui/react/checkbox";
@@ -28,16 +29,23 @@ export function OptionCard(props: OptionProps) {
 		<label data-slot="option-card">
 			{props.multiple ? (
 				<Checkbox.Root
+					className={({ checked, disabled }) => choiceClass({ checked, disabled, card: true })}
 					disabled={props.disabled}
 					checked={props.checked}
 					onCheckedChange={props.onChange}
 				>
-					<Checkbox.Indicator>
-						<Check ssr size={12} />
+					<Checkbox.Indicator {...indicatorProps()}>
+						<Check ssr size="mark" />
 					</Checkbox.Indicator>
 				</Checkbox.Root>
 			) : (
-				<Radio.Root disabled={props.disabled} value={props.value}>
+				<Radio.Root
+					className={({ checked, disabled }) =>
+						choiceClass({ checked, disabled, card: true, radio: true })
+					}
+					disabled={props.disabled}
+					value={props.value}
+				>
 					<Radio.Indicator />
 				</Radio.Root>
 			)}

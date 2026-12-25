@@ -177,7 +177,7 @@ export function Work() {
 						rel="noreferrer"
 						aria-describedby={id + "-description"}
 					>
-						{linkLabel ?? "Explore"} {name} <ArrowUpRight ssr size={16} />
+						{linkLabel ?? "Explore"} {name} <ArrowUpRight ssr size="inline" />
 					</a>
 					{media.map(({ image, preview, alt, wide, clip, cutouts }) => (
 						<figure
