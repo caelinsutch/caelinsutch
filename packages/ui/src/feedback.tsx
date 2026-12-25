@@ -40,15 +40,17 @@ const styles = stylex.create({
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		minHeight: 20,
-		paddingInline: 8,
+		boxSizing: "border-box",
+		minHeight: 28,
+		paddingBlock: 4,
+		paddingInline: 12,
 		borderRadius: 8,
 		fontWeight: 500,
 		fontSize: "var(--text-label-s)",
 		gap: 4,
 		whiteSpace: "nowrap",
 	},
-	icon: { paddingInline: 2 },
+	icon: { width: 28, height: 28, paddingInline: 0 },
 	wrap: { whiteSpace: "normal" },
 	primary: {
 		color: "var(--interactive-on-primary)",
@@ -86,7 +88,7 @@ const styles = stylex.create({
 	long: { padding: 16, borderRadius: 16 },
 	stack: { display: "flex", flexDirection: "column", gap: 12 },
 	card: {
-		padding: 20,
+		transition: "box-shadow 160ms ease-out",
 		borderRadius: 24,
 		boxShadow: {
 			default: "inset 0 0 0 1px var(--border-tertiary)",
@@ -97,25 +99,28 @@ const styles = stylex.create({
 	trigger: {
 		width: "100%",
 		justifyContent: "space-between",
-		minHeight: 36,
+		minHeight: 64,
+		textAlign: "start",
 		fontWeight: 500,
 		cursor: "pointer",
 		backgroundColor: "transparent",
 		borderWidth: 0,
-		padding: 0,
+		paddingInline: 20,
+		paddingBlock: 16,
+		borderRadius: 24,
 	},
 	panel: {
-		marginTop: 16,
-		borderTop: "1px solid var(--border-tertiary)",
-		paddingTop: 16,
+		paddingInline: 20,
+		paddingBottom: 20,
 		color: "var(--text-secondary)",
 	},
 	page: {
+		transition: "color 160ms ease-out,background-color 160ms ease-out",
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "var(--button-sm)",
-		height: "var(--button-sm)",
+		width: "clamp(24px, 9cqw, var(--button-sm))",
+		height: "clamp(24px, 9cqw, var(--button-sm))",
 		borderRadius: "var(--radius-full)",
 		cursor: "pointer",
 		backgroundColor: {
@@ -130,7 +135,12 @@ const styles = stylex.create({
 		color: "var(--interactive-on-primary)",
 	},
 	disabled: { color: "var(--text-disabled)", cursor: "default" },
-	pages: { gap: 4, fontSize: "var(--text-label-compact)" },
+	pages: {
+		maxWidth: "100%",
+		whiteSpace: "nowrap",
+		gap: "clamp(2px, 1cqw, 4px)",
+		fontSize: "var(--text-label-compact)",
+	},
 	summary: { marginInlineEnd: "auto" },
 	tracker: { width: "100%", listStyle: "none", padding: 0, margin: 0 },
 	step: { flex: 1, fontSize: "var(--text-label-compact)" },
@@ -156,12 +166,14 @@ export function Badge({
 	status,
 	tone,
 	variant = "primary",
+	iconOnly,
 	wrap,
 }: {
 	children: ReactNode;
 	status?: Tone;
 	tone?: BadgeTone;
 	variant?: BadgeVariant;
+	iconOnly?: boolean;
 	wrap?: boolean;
 }) {
 	const Icon = status && icons[status];
@@ -174,10 +186,10 @@ export function Badge({
 				styles.badge,
 				styles[status ?? tone ?? variant],
 				wrap && styles.wrap,
-				Array.isArray(children) && styles.icon,
+				iconOnly && styles.icon,
 			)}
 		>
-			{Icon && <Icon size={14} />}
+			{Icon && <Icon ssr size={14} />}
 			{children}
 		</span>
 	);
@@ -191,7 +203,7 @@ export function Callout({ children, tone }: { children: ReactNode; tone: Tone })
 			data-slot="callout"
 			{...stylex.props(styles.base, styles.row, styles.callout, styles[tone])}
 		>
-			<Icon size={24} style={{ flexShrink: 0 }} />
+			<Icon ssr size={24} style={{ flexShrink: 0 }} />
 			{children}
 		</div>
 	);
@@ -250,10 +262,12 @@ export function AccordionCard({
 			<Accordion.Header style={{ margin: 0 }}>
 				<Accordion.Trigger {...stylex.props(styles.base, styles.row, styles.trigger)}>
 					{title}
-					<ChevronDown size={20} />
+					<ChevronDown ssr size={18} style={{ flexShrink: 0 }} />
 				</Accordion.Trigger>
 			</Accordion.Header>
-			<Accordion.Panel {...stylex.props(styles.panel)}>{children}</Accordion.Panel>
+			<Accordion.Panel data-slot="accordion-panel">
+				<div {...stylex.props(styles.panel)}>{children}</div>
+			</Accordion.Panel>
 		</Accordion.Item>
 	);
 }

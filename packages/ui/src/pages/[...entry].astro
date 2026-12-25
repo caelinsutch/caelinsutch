@@ -1,0 +1,129 @@
+---
+import { ChevronDown } from "../streamline";
+import { HeaderActions, ThemeActions, PreviewActions } from "../GalleryActions";
+import { groups, entries, url } from "../entries";
+import Demo from "../Demo";
+import Icons from "../Icons.astro";
+import { CalloutEntry, FieldMessageEntry } from "../gallery";
+import { HeroEntry, BannerEntry, FeatureEntry, StepsEntry, VideoEntry } from "../marcom";
+import Foundations from "../Foundations.astro";
+import { SectionIntro } from "../marcom";
+import "../theme.css";
+import "../site.css";
+
+export function getStaticPaths() {
+	const pages = entries.flatMap((item) =>
+		[item.slug, "dev/components/" + item.slug].map((entry) => ({ params: { entry }, props: item })),
+	);
+	return [
+		...pages,
+		...[undefined, "dev/components"].map((entry) => ({ params: { entry }, props: entries[0] })),
+	];
+}
+const { group, slug, title } = Astro.props;
+const standalone = Astro.params.entry?.startsWith("dev/components/");
+const legacy = !Astro.params.entry || Astro.params.entry === "dev/components";
+const rendered: Record<string, typeof CalloutEntry> = {
+	callout: CalloutEntry,
+	"section-intro": SectionIntro,
+	"field-message": FieldMessageEntry,
+	"home-hero": HeroEntry,
+	"home-banner": BannerEntry,
+	"feature-row": FeatureEntry,
+	"step-list": StepsEntry,
+	"about-video": VideoEntry,
+};
+const Static = rendered[slug];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>{title} — Caelin Design System</title>
+		<link rel="canonical" href={new URL(url(slug), Astro.site)} />
+		{standalone && <meta name="robots" content="noindex" />}
+		{legacy && (
+			<script is:inline data-ids={entries.map((item) => item.slug).join(",")}>
+				const params = new URLSearchParams(location.search);
+				const entry = params.get("entry");
+				if (document.currentScript.dataset.ids.split(",").includes(entry) && entry !== "colors") {
+					params.delete("entry");
+					location.replace("/" + entry + (params.size ? "?" + params : "") + location.hash);
+				}
+			</script>
+		)}
+		<script is:inline>
+			try {
+				const theme = localStorage.getItem("caelin:theme");
+				if (theme === "dark" || theme === "light") {
+					document.documentElement.dataset.theme = theme;
+				}
+			} catch {
+				/* Storage may be unavailable. */
+			}
+			if (!document.documentElement.dataset.theme) {
+				document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
+					? "dark"
+					: "light";
+			}
+		</script>
+	</head>
+	<body class:list={{ standalone }}>
+		{!standalone && (
+			<>
+				<header>
+					<a href="/">Caelin Design System</a>
+					<HeaderActions />
+				</header>
+				<aside id="sidebar">
+					<nav>
+						{Object.entries(groups).map(([heading, items]) => (
+							<details open>
+								<summary>
+									{heading}
+									<ChevronDown ssr size={14} />
+								</summary>
+								{Object.entries(items).map(([id, label]) => (
+									<a aria-current={id === slug ? "page" : undefined} href={url(id)}>
+										{label}
+									</a>
+								))}
+							</details>
+						))}
+					</nav>
+					<ThemeActions />
+				</aside>
+			</>
+		)}
+		<main>
+			{!standalone && (
+				<div class="heading">
+					<h1>{title}</h1>
+					{group !== "Foundations" && <PreviewActions slug={slug} />}
+				</div>
+			)}
+			<div id="preview" class="ui-grid-container">
+				{slug === "icons" ? (
+					<Icons />
+				) : group === "Foundations" ? (
+					<Foundations slug={slug} />
+				) : Static ? (
+					<Static />
+				) : slug === "calendar" ? (
+					<Demo slug={slug} client:only="react" />
+				) : (
+					<Demo slug={slug} client:load />
+				)}
+			</div>
+			{!standalone && <footer>Caelin Design System / {group}</footer>}
+		</main>
+		<script>
+			import { setup } from "../navigation";
+			if (document.querySelector("#sidebar")) {
+				setup();
+			}
+		</script>
+	</body>
+</html>

@@ -111,6 +111,7 @@
      (text-primary, text-primary-invert, background-primary, surface-*) and flip automatically. ---- */
 	/* Background */
 	--dialog-backdrop: rgb(0 0 0 / 45%);
+	--swatch-on-light: var(--black);
 	--background-video: var(--black);
 	--background-finger-people: #fff6df;
 	--background-dark: var(--caelin-ink);
@@ -137,13 +138,13 @@
 	--interactive-disabled: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--interactive-disabled-invert: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-hover: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
-	--interactive-knob: var(--caelin-ink);
+	--interactive-knob: var(--interactive-on-primary);
 	--interactive-knob-disabled: color-mix(in srgb, var(--white) 65%, transparent);
-	--interactive-on-primary: var(--caelin-ink);
+	--interactive-on-primary: var(--white);
 	--interactive-on-primary-invert: var(--text-primary);
 	--interactive-pressed: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
-	--interactive-primary: var(--caelin-gold);
-	--interactive-primary-hover: var(--gold-hover);
+	--interactive-primary: var(--caelin-ink);
+	--interactive-primary-hover: var(--neutral-800);
 	--interactive-primary-invert: var(--white);
 	--interactive-secondary: color-mix(in srgb, var(--caelin-ink) 5%, transparent);
 	--interactive-secondary-hover: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
@@ -205,12 +206,12 @@
 	--interactive-disabled: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-disabled-invert: color-mix(in srgb, var(--caelin-ink) 10%, transparent);
 	--interactive-hover: color-mix(in srgb, var(--white) 5%, transparent);
-	--interactive-knob: var(--caelin-ink);
+	--interactive-knob: var(--interactive-on-primary);
 	--interactive-knob-disabled: color-mix(in srgb, var(--white) 45%, transparent);
 	--interactive-on-primary: var(--caelin-ink);
 	--interactive-pressed: color-mix(in srgb, var(--white) 10%, transparent);
-	--interactive-primary: var(--caelin-gold);
-	--interactive-primary-hover: var(--gold-hover);
+	--interactive-primary: var(--white);
+	--interactive-primary-hover: var(--neutral-200);
 	--interactive-primary-invert: var(--caelin-ink);
 	--interactive-secondary: color-mix(in srgb, var(--white) 10%, transparent);
 	--interactive-secondary-hover: color-mix(in srgb, var(--white) 15%, transparent);
@@ -220,11 +221,11 @@
 	--shadow-key: color-mix(in srgb, var(--black) 65%, transparent);
 	/* Status */
 	--status-error-background: color-mix(in srgb, var(--red-300) 20%, transparent);
-	--status-error-primary: var(--red-500);
+	--status-error-primary: var(--red-300);
 	--status-info-background: color-mix(in srgb, var(--blue-300) 20%, transparent);
 	--status-info-primary: var(--blue-300);
 	--status-success-background: color-mix(in srgb, var(--green-300) 20%, transparent);
-	--status-success-primary: var(--green-500);
+	--status-success-primary: var(--green-300);
 	--status-warning-background: color-mix(in srgb, var(--yellow-300) 20%, transparent);
 	--status-warning-primary: var(--yellow-500);
 	/* Surface */
@@ -350,4 +351,48 @@
 	content: "";
 	position: absolute;
 	inset: calc((var(--button-compact) - var(--button-md)) / 2);
+}
+
+/* Field spacing belongs to the field/message pair, not standalone copy. */
+:where(label, [data-slot="select"]) + [data-slot="field-message"],
+[data-slot="field"] > [data-slot="field-message"] {
+	--message-inset: var(--spacing-4);
+	margin-top: var(--spacing-2);
+}
+[data-slot="accordion-panel"] {
+	height: var(--accordion-panel-height);
+	overflow: hidden;
+	transition:
+		height 220ms var(--ease-out-quint),
+		opacity 170ms ease-out;
+}
+[data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
+	height: 0;
+	opacity: 0;
+}
+[data-slot="accordion-card"] button > svg {
+	transition: transform 220ms var(--ease-out-quint);
+}
+[data-slot="accordion-card"] button[aria-expanded="true"] > svg {
+	transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-slot="accordion-panel"],
+	[data-slot="accordion-card"],
+	[data-slot="accordion-card"] button > svg,
+	[data-slot="button"],
+	[data-slot="select"],
+	[data-slot="checkbox"],
+	[data-slot="switch"],
+	[data-slot="switch"] > * {
+		transition: none !important;
+	}
+}
+:root {
+	--text-measure: 0.6875rem;
+	--inspection-padding: #be157e;
+	--inspection-size: #c33911;
+	--inspection-selection: #076bd9;
+	--inspection-distance: #c32858;
+	--inspection-label: var(--caelin-paper);
 }

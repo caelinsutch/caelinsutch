@@ -1,0 +1,29 @@
+[data-slot="calendar"] {
+	--inset: var(--spacing-3);
+	width: min(100%, 360px);
+	padding: var(--inset);
+	box-sizing: border-box;
+	border-radius: calc(var(--inset) + var(--button-compact) / 2);
+	background: var(--surface-elevated);
+	box-shadow: inset 0 0 0 1px var(--border-tertiary);
+	font: var(--font-label-m);
+}
+.ui-month {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.ui-month strong {
+	font-weight: 500;
+}
+.ui-days {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	justify-items: center;
+	align-items: center;
+	gap: var(--spacing-1);
+}
+.ui-days > span {
+	padding-block: var(--spacing-3);
+	color: var(--text-secondary);
+}

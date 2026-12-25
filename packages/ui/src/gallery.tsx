@@ -1,17 +1,9 @@
-import "./not-found.css";
-import "./gallery-theme.css";
-import * as marketing from "./marcom";
 import { lazy, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import { clsx as cn } from "clsx";
 import { ArrowUpRight, Plus as PlusIcon } from "./streamline";
-import { ForcedFocus } from "../gallery-source/component-gallery/entries/forced-focus";
-import { useGalleryControl } from "../gallery-source/component-gallery/gallery-controls";
-import type {
-	GalleryControl,
-	GalleryOptionsControl,
-} from "../gallery-source/component-gallery/gallery-controls";
+import { ForcedFocus } from "./forced-focus";
+import { PreviewControls, useGalleryControl } from "./controls";
+import type { GalleryControl, GalleryOptionsControl } from "./controls";
 import {
 	Button,
 	CloseButton,
@@ -133,81 +125,38 @@ export const SEGMENTED_SIZE: GalleryOptionsControl<SegmentedSizeChoice> = {
 
 export const SEGMENTED_CONTROLS: ReadonlyArray<GalleryControl> = [SEGMENTED_SIZE];
 
-function Specimen({
+export function Specimen({
 	label,
-	centered = false,
 	children,
 }: {
 	label: string;
-
-	centered?: boolean;
 	children: ReactNode;
 }): ReactElement {
 	return (
-		<div
-			data-specs-skip-padding
-			data-gallery-divider
-			className={cn(
-				"grid gap-x-4 gap-y-4 border-t border-border-tertiary py-12 first:border-t-0 first:pt-0",
-
-				centered ? "site-desktop:grid-cols-12" : "mobile:grid-cols-12",
-			)}
-		>
-			<h2
-				className={cn(
-					"type-label-m-emphasis text-text-secondary",
-					centered ? "site-desktop:col-span-3" : "mobile:col-span-4",
-				)}
-			>
-				{label}
-			</h2>
-			<div
-				className={cn(
-					"flex flex-wrap items-center gap-4",
-
-					centered
-						? "justify-center mobile:pl-1 site-desktop:col-span-6 site-desktop:pl-0 *:w-full"
-						: "mobile:col-span-8 mobile:pr-1 *:max-w-160",
-				)}
-			>
-				{children}
-			</div>
+		<div data-gallery-divider>
+			<h2>{label}</h2>
+			<div>{children}</div>
 		</div>
 	);
 }
 
-function Specimens({
+export function Specimens({
 	playground,
-	centered = false,
 	children,
 }: {
 	playground?: ReactNode;
-
-	centered?: boolean;
 	children: ReactNode;
 }): ReactElement {
 	return (
-		<div data-specs-chrome className="flex w-full flex-col px-6 mobile:px-0">
-			{playground ? (
-				<div
-					data-specs-chrome
-					data-gallery-card
-					className="rounded-surface bg-background-tertiary mb-12 grid aspect-square items-center gap-x-4 px-6 py-24 mobile:aspect-video site-desktop:grid-cols-12 site-desktop:px-0 [:root[data-gallery-narrow]_&]:-mx-6 [:root[data-gallery-narrow]_&]:aspect-auto [:root[data-gallery-narrow]_&]:min-h-(--gallery-card-height) [:root[data-gallery-narrow]_&]:rounded-none mobile:[:root[data-gallery-narrow]_&]:mx-0"
-				>
-					<div
-						className={cn(
-							"flex flex-wrap items-center justify-center gap-4",
-							centered
-								? "*:w-full site-desktop:col-span-6 site-desktop:col-start-4"
-								: "site-desktop:col-span-12",
-						)}
-					>
-						{playground}
-					</div>
+		<>
+			{playground && (
+				<div data-gallery-card data-measure="">
+					<PreviewControls />
+					<div className="example-content">{playground}</div>
 				</div>
-			) : null}
-			<div className="flex flex-col">{children}</div>
-		</div>
+			)}
+			<div>{children}</div>
+		</>
 	);
 }
 
@@ -278,35 +227,35 @@ function ToggleSpecimens({
 	return (
 		<Specimens
 			playground={
-				<div className="w-fit">
+				<div>
 					<Control label="Label" checked={checked} onChange={setChecked} />
 				</div>
 			}
 		>
 			<Specimen label="Focus">
 				<ForcedFocus>
-					<div className="w-fit">
+					<div>
 						<Control label="Label" checked onChange={() => {}} />
 					</div>
 				</ForcedFocus>
 			</Specimen>
 			<Specimen label="Off">
-				<div className="w-fit">
+				<div>
 					<Control label="Label" checked={false} onChange={() => {}} />
 				</div>
 			</Specimen>
 			<Specimen label="On">
-				<div className="w-fit">
+				<div>
 					<Control label="Label" checked onChange={() => {}} />
 				</div>
 			</Specimen>
 			<Specimen label="Disabled off">
-				<div className="w-fit">
+				<div>
 					<Control label="Label" checked={false} onChange={() => {}} disabled />
 				</div>
 			</Specimen>
 			<Specimen label="Disabled on">
-				<div className="w-fit">
+				<div>
 					<Control label="Label" checked onChange={() => {}} disabled />
 				</div>
 			</Specimen>
@@ -323,7 +272,7 @@ export function CheckboxEntry(): ReactElement {
 	return (
 		<ToggleSpecimens Control={Checkbox}>
 			<Specimen label="Error">
-				<div className="w-fit">
+				<div>
 					<Checkbox label="Label" checked={false} onChange={() => {}} invalid />
 				</div>
 			</Specimen>
@@ -524,8 +473,8 @@ export function BadgeEntry(): ReactElement {
 			{BADGE_VARIANT.options.map(({ value, label }) => (
 				<Specimen key={value} label={label}>
 					<Badge {...BADGE_LOOKS[value]}>Label</Badge>
-					<Badge {...BADGE_LOOKS[value]}>
-						<PlusIcon size={16} aria-hidden data-icon="only" />
+					<Badge iconOnly {...BADGE_LOOKS[value]}>
+						<PlusIcon ssr size={14} aria-hidden data-icon="only" />
 						<span className="sr-only">Add</span>
 					</Badge>
 				</Specimen>
@@ -568,14 +517,13 @@ export function TooltipEntry(): ReactElement {
 			}
 		>
 			<Specimen label="Label">
-				<Tooltip label="Copy link" side="right" open>
+				<Tooltip label="Copy link" side="right">
 					<Button variant="secondary">Share</Button>
 				</Tooltip>
 			</Specimen>
 			<Specimen label="Long text">
-				{}
-				<div className="pt-20 mobile:pt-0">
-					<Tooltip size="text" side="right" open label={TOOLTIP_TEXT}>
+				<div>
+					<Tooltip size="text" side="right" label={TOOLTIP_TEXT}>
 						<Button variant="secondary">Why we ask</Button>
 					</Tooltip>
 				</div>
@@ -874,33 +822,3 @@ export function PhoneFieldEntry() {
 		</Specimens>
 	);
 }
-
-const entries = {
-	...marketing,
-	PhoneFieldEntry,
-	IconsEntry: lazy(() => import("./icons")),
-	ButtonEntry,
-	SwitchEntry,
-	CheckboxEntry,
-	SelectEntry,
-	InputEntry,
-	FieldMessageEntry,
-	BadgeEntry,
-	CalloutEntry,
-	TooltipEntry,
-	AccordionEntry,
-	SegmentedControlEntry,
-	PaginationEntry,
-	StatusTrackerEntry,
-};
-
-const mount = document.querySelector<HTMLElement>("[data-stylex-entry]");
-if (!mount) {
-	throw new Error("Missing gallery entry");
-}
-const Entry = Object.entries(entries).find(([key]) => key === mount.dataset.stylexEntry)?.[1];
-if (!Entry) {
-	throw new Error("Unknown gallery entry");
-}
-
-createRoot(mount).render(<Entry />);

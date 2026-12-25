@@ -1,0 +1,112 @@
+[data-ui-inspect],
+[data-ui-inspect] * {
+	cursor: crosshair !important;
+}
+.ui-spec-layer,
+.ui-spec-rail {
+	position: fixed;
+	z-index: 90;
+	pointer-events: none;
+	box-sizing: border-box;
+	font: var(--font-label-m);
+	font-size: var(--text-label-s);
+	font-variant-numeric: tabular-nums;
+}
+.ui-spec-layer {
+	inset: 0;
+	overflow: hidden;
+}
+.ui-spec-box,
+.ui-spec-tag,
+.ui-spec-line {
+	position: absolute;
+}
+
+.ui-spec-box.hovered {
+	outline-color: var(--inspection-distance);
+}
+.ui-spec-tag {
+	color: var(--inspection-label);
+	background: var(--inspection-selection);
+	border-radius: var(--radius-4);
+	padding: 2px 4px;
+	z-index: 2;
+	white-space: nowrap;
+}
+.ui-spec-line,
+.ui-spec-tag.gap {
+	background: var(--inspection-distance);
+}
+.ui-spec-rail {
+	display: grid;
+	justify-items: center;
+	gap: var(--spacing-2);
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+.ui-spec-status:empty {
+	display: none;
+}
+.ui-spec-status {
+	box-sizing: border-box;
+	background: var(--interactive-primary);
+	color: var(--interactive-on-primary);
+	border-radius: var(--radius-12);
+	padding: 10px 14px;
+	width: max-content;
+	max-width: 92vw;
+	text-align: center;
+	box-shadow: var(--shadow-elevation-2);
+}
+.ui-spec-layer {
+	font: 500 var(--text-measure)/14px var(--body-face);
+	font-variant-numeric: tabular-nums;
+}
+
+.ui-spec-band {
+	position: absolute;
+	box-sizing: border-box;
+	color: var(--inspection-selection);
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	outline: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
+	outline-offset: -1px;
+}
+.ui-spec-band.padding {
+	color: var(--inspection-padding);
+}
+.ui-spec-tag.padding {
+	background: var(--inspection-padding);
+}
+.ui-spec-box {
+	outline: 1px solid var(--inspection-size);
+}
+.ui-spec-tag.dimension,
+.ui-spec-line.dimension,
+.ui-spec-line.dimension::before,
+.ui-spec-line.dimension::after {
+	background: var(--inspection-size);
+}
+.ui-spec-line.dimension::before,
+.ui-spec-line.dimension::after {
+	content: "";
+	position: absolute;
+}
+.ui-spec-line.horizontal::before,
+.ui-spec-line.horizontal::after {
+	width: 1px;
+	height: 7px;
+	top: -3px;
+}
+.ui-spec-line.vertical::before,
+.ui-spec-line.vertical::after {
+	width: 7px;
+	height: 1px;
+	left: -3px;
+}
+.ui-spec-line.horizontal::after {
+	right: 0;
+}
+.ui-spec-line.vertical::after {
+	bottom: 0;
+}

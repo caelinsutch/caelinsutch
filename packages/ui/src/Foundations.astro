@@ -1,0 +1,215 @@
+---
+const { slug } = Astro.props;
+const colors = {
+	Brand: ["caelin-ink", "caelin-paper", "caelin-gold"],
+	Text: [
+		"text-primary",
+		"text-secondary",
+		"text-tertiary",
+		"text-disabled",
+		"text-primary-invert",
+		"text-secondary-invert",
+		"text-tertiary-invert",
+		"text-link",
+	],
+	Background: [
+		"background-primary",
+		"background-secondary",
+		"background-tertiary",
+		"background-overlay",
+		"surface-muted",
+		"surface-elevated",
+		"surface-elevated-high",
+		"background-brand",
+	],
+	Interactive: [
+		"interactive-primary",
+		"interactive-on-primary",
+		"interactive-primary-hover",
+		"interactive-accent",
+		"interactive-secondary",
+		"interactive-hover",
+		"interactive-pressed",
+		"interactive-disabled",
+	],
+	Border: ["border-primary", "border-secondary", "border-tertiary", "border-quaternary"],
+	Status: ["error", "success", "warning", "info"].flatMap((tone) =>
+		["primary", "background"].map((type) => "status-" + tone + "-" + type),
+	),
+};
+const scales = {
+	radius: [4, 8, 12, 16, 20, 24, 32, 40, 48, "full"].map((v) => "radius-" + v),
+	shadows: [
+		"elevation-1",
+		"elevation-2",
+		"elevation-card",
+		"modal",
+		"slider-thumb",
+		"glass-toast",
+	].map((v) => "shadow-" + v),
+	spacing: [1, 2, 3, 4, 6, 12, 24].map((v) => "spacing-" + v),
+};
+const types = [
+	["heading-l", "A workspace for your team"],
+	["heading-m", "Along the river"],
+	["heading-s", "Create a shared workspace"],
+	["heading-xs", "What you’ll need"],
+	["body-l", "Browse the collection by category."],
+	["body-m", "Invite teammates by email and choose what they can edit."],
+	["body-m-emphasis", "Only editors can publish changes."],
+	["body-s", "Your changes are saved automatically as you work."],
+	["body-s-emphasis", "You can change access at any time."],
+	["label-m", "Continue"],
+	["label-m-emphasis", "Create workspace"],
+	["label-s", "Getting started"],
+	["label-s-emphasis", "Required"],
+];
+---
+
+{slug === "colors" &&
+	Object.entries(colors).map(([label, tokens]) => (
+		<section class="palette">
+			<h2>{label}</h2>
+			<div class="ui-grid tiles">
+				{tokens.map((token) => (
+					<figure class="swatch" style={{ backgroundColor: "var(--" + token + ")" }}>
+						<figcaption>
+							<code title={token}>{token}</code>
+							<span></span>
+						</figcaption>
+					</figure>
+				))}
+			</div>
+		</section>
+	))}
+{slug === "spacing" && (
+	<section class="palette">
+		<h2>Grid</h2>
+		<div class="ui-grid grid-demo">
+			{[12, 10, 8, 6, 4, 2].map((n) => (
+				<div class="grid-sample" style={{ gridColumn: 7 - n / 2 + " / span " + n }}>
+					{n} columns
+				</div>
+			))}
+		</div>
+		<div class="ui-grid grid-demo compact">
+			{[4, 2].map((n) => (
+				<div class="grid-sample" style={{ gridColumn: 3 - n / 2 + " / span " + n }}>
+					{n} columns
+				</div>
+			))}
+		</div>
+	</section>
+)}
+{slug === "radius" && (
+	<section class="palette">
+		<h2>Semantic</h2>
+		<div class="ui-grid tiles">
+			{Object.entries({
+				pill: "full",
+				surface: 40,
+				popover: 24,
+				field: 16,
+				item: 12,
+				control: 8,
+				chip: 4,
+			}).map(([name, size]) => (
+				<figure class="scale" style={{ borderRadius: "var(--radius-" + size + ")" }}>
+					<code>
+						{name} · {size}
+					</code>
+				</figure>
+			))}
+		</div>
+	</section>
+)}
+{Object.entries(scales)
+	.filter(([id]) => id === slug)
+	.map(([id, tokens]) => (
+		<section class="palette">
+			<h2>{id === "spacing" ? "Spacing" : "Scale"}</h2>
+			<div class="ui-grid tiles">
+				{tokens.map((token) => (
+					<figure
+						class="scale"
+						style={{
+							[id === "radius"
+								? "borderRadius"
+								: id === "spacing"
+									? "borderTopWidth"
+									: "boxShadow"]: "var(--" + token + ")",
+						}}
+					>
+						<code>--{token}</code>
+					</figure>
+				))}
+			</div>
+		</section>
+	))}
+{slug === "radius" && (
+	<section class="palette squircles">
+		<h2>Squircle</h2>
+		<div class="ui-grid tiles">
+			{scales.radius.map((token) => (
+				<figure class="scale" style={{ borderRadius: "var(--" + token + ")" }}>
+					<code>--{token}</code>
+				</figure>
+			))}
+		</div>
+	</section>
+)}
+{slug === "typography" &&
+	types.map(([name, sample]) => (
+		<section class="palette">
+			<h2>type-{name}</h2>
+			<p
+				class:list={["type-sample", name]}
+				style={{ fontSize: "var(--text-" + name.replace("-emphasis", "") + ")" }}
+			>
+				{sample}
+			</p>
+		</section>
+	))}
+<script>
+	const swatches = document.querySelectorAll<HTMLElement>(".swatch");
+	if (swatches.length) {
+		// Canvas resolves color-mix and alpha into sRGB even on wide-gamut displays.
+		const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+		if (!context) {
+			throw new Error("Missing color context");
+		}
+		const ctx = context;
+		function pixel(value: string) {
+			ctx.fillStyle = value;
+			ctx.fillRect(0, 0, 1, 1);
+			return ctx.getImageData(0, 0, 1, 1).data;
+		}
+		function update() {
+			const bg = getComputedStyle(document.body).backgroundColor;
+			for (const tile of swatches) {
+				const color = getComputedStyle(tile).backgroundColor;
+				ctx.clearRect(0, 0, 1, 1);
+				const [r, g, b, a] = pixel(color);
+				const hex = [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+				const label = tile.querySelector("span");
+				if (!label) {
+					continue;
+				}
+				label.textContent =
+					"#" + hex + (a === 255 ? "" : " · " + Math.round((a / 255) * 100) + "%");
+				pixel(bg);
+				const channels = Array.from(pixel(color))
+					.map((x) => x / 255)
+					.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+				tile.classList.toggle(
+					"inverse",
+					channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722 < 0.179,
+				);
+			}
+		}
+		update();
+		new MutationObserver(update).observe(document.documentElement, {
+			attributeFilter: ["data-theme"],
+		});
+	}
+</script>

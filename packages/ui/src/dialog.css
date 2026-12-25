@@ -1,0 +1,147 @@
+.ui-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	background: var(--background-overlay);
+	transition: opacity 160ms ease-out;
+}
+.ui-backdrop:is([data-starting-style], [data-ending-style]) {
+	opacity: 0;
+}
+.ui-dialog {
+	--inset: var(--spacing-4);
+	--row-inset: calc((var(--button-compact) - var(--text-body-m)) / 2);
+	box-sizing: border-box;
+	position: fixed;
+	z-index: 1001;
+	inset: 0;
+	margin: auto;
+	width: min(92%, 520px);
+	height: fit-content;
+	max-height: 85dvh;
+	display: flex;
+	flex-direction: column;
+	border: 0;
+	border-radius: calc(var(--button-compact) / 2 + var(--inset));
+	padding: var(--inset);
+	color: var(--text-primary);
+	background: var(--surface-elevated);
+	font: var(--font-label-m);
+	box-shadow: var(--shadow-modal);
+	overflow: hidden;
+	outline: none;
+	transition:
+		opacity 160ms ease-out,
+		transform 230ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.ui-dialog:is([data-starting-style], [data-ending-style]) {
+	opacity: 0;
+	transform: translateY(12px) scale(0.96);
+}
+.ui-dialog[data-ending-style] {
+	transition-duration: 130ms;
+}
+.ui-dialog .dialog-bar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-left: var(--row-inset);
+	flex: none;
+}
+.ui-dialog .dialog-bar h2 {
+	font: inherit;
+	font-weight: 500;
+	margin: 0;
+}
+.ui-dialog .dialog-bar button {
+	margin-inline-start: auto;
+	flex: none;
+}
+.ui-dialog .dialog-content {
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: var(--row-inset);
+}
+.ui-commands .dialog-bar {
+	padding-bottom: var(--spacing-3);
+	border-bottom: 1px solid var(--border-tertiary);
+}
+.ui-commands .dialog-bar input {
+	box-sizing: border-box;
+	min-width: 0;
+	flex: 1;
+	padding: 0;
+	font: var(--font-label-l);
+	line-height: var(--text-body-m);
+	background: transparent;
+	color: inherit;
+	border: 0;
+	outline: none;
+}
+.ui-commands .dialog-bar input::placeholder {
+	color: var(--text-secondary);
+	opacity: 1;
+}
+.ui-commands .dialog-content {
+	padding: 0;
+}
+.ui-commands [role="listbox"] {
+	overflow: auto;
+	overscroll-behavior: contain;
+	height: min(50dvh, 400px);
+	padding-top: var(--spacing-3);
+	box-sizing: border-box;
+}
+.ui-commands [role="option"] {
+	padding: 11px var(--row-inset);
+	border-radius: var(--radius-12);
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.ui-commands [data-highlighted] {
+	background: var(--background-tertiary);
+}
+.ui-commands .dialog-content > div:not([role="listbox"]):not(:empty) {
+	padding: var(--row-inset);
+	color: var(--text-secondary);
+}
+@media (max-width: 767px) {
+	.ui-dialog {
+		inset: auto 0 0;
+		width: 100%;
+		margin: 0;
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		padding-bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+		transition-duration: 180ms, 320ms;
+	}
+	.ui-dialog:is([data-starting-style], [data-ending-style]) {
+		transform: translateY(100%);
+		opacity: 1;
+	}
+	.ui-dialog[data-ending-style] {
+		transition-duration: 200ms;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ui-dialog,
+	.ui-backdrop {
+		transition: none;
+	}
+}
+/* A lazily loaded dialog can mount already open, without the intermediate Base UI state. */
+@starting-style {
+	.ui-dialog[data-open] {
+		opacity: 0;
+		transform: translateY(12px) scale(0.96);
+	}
+	.ui-backdrop[data-open] {
+		opacity: 0;
+	}
+	@media (max-width: 767px) {
+		.ui-dialog[data-open] {
+			transform: translateY(100%);
+			opacity: 1;
+		}
+	}
+}

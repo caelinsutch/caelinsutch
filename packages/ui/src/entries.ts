@@ -1,0 +1,46 @@
+export const groups = {
+	Foundations: {
+		colors: "Colors",
+		spacing: "Grid & Spacing",
+		icons: "Icons",
+		radius: "Radius",
+		shadows: "Shadows",
+		typography: "Typography",
+	},
+	Product: {
+		accordion: "Accordion",
+		badge: "Badge",
+		button: "Button",
+		calendar: "Calendar",
+		callout: "Callout",
+		checkbox: "Checkbox",
+		"combobox-select": "Combobox select",
+		"currency-input": "Currency input",
+		select: "Dropdown",
+		"field-message": "Field message",
+		input: "Input",
+		modal: "Modal",
+		"number-stepper": "Number stepper",
+		"option-card": "Option card",
+		pagination: "Pagination",
+		"phone-field": "Phone field",
+		"segmented-control": "Segmented control",
+		"status-tracker": "Status tracker",
+		switch: "Switch",
+		tooltip: "Tooltip",
+	},
+	Marcom: {
+		card: "Card",
+		"faq-accordion": "FAQ accordion",
+		"feature-row": "Feature row",
+		"home-banner": "Home banner",
+		"home-hero": "Home hero",
+		"section-intro": "Section intro",
+		"step-list": "Step list",
+		"about-video": "Video player",
+	},
+};
+export const entries = Object.entries(groups).flatMap(([group, items]) =>
+	Object.entries(items).map(([slug, title]) => ({ slug, title, group })),
+);
+export const url = (slug: string) => (slug === "colors" ? "/" : "/" + slug);

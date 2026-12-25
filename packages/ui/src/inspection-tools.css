@@ -1,0 +1,36 @@
+.ui-inspection-tools {
+	display: inline-flex;
+	gap: 2px;
+}
+.ui-inspection-tools > button {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--button-md);
+	height: var(--button-md);
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-full);
+	color: var(--text-primary);
+	background: transparent;
+	cursor: pointer;
+	transition:
+		background-color 160ms ease-out,
+		color 160ms ease-out;
+}
+.ui-inspection-tools > button:hover {
+	background: var(--interactive-hover);
+}
+.ui-inspection-tools > button[aria-pressed="true"] {
+	color: var(--interactive-on-primary);
+	background: var(--interactive-primary);
+}
+.ui-inspection-tools > button:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.ui-inspection-tools > button {
+		transition: none;
+	}
+}

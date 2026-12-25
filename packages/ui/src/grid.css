@@ -1,0 +1,53 @@
+/* Use the same tracks for layout and inspection. The parent sets the container. */
+.ui-grid-container {
+	container-type: inline-size;
+	position: relative;
+}
+.ui-grid {
+	--columns: 12;
+	--gutter: var(--ui-grid-gutter, var(--spacing-4));
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: var(--gutter);
+}
+.ui-grid > * {
+	min-width: 0;
+	grid-column: span var(--span, 1);
+}
+[data-ui-grid-host] {
+	position: relative;
+}
+.ui-grid-layer {
+	container-type: inline-size;
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+.ui-grid-overlay {
+	--span: 1;
+	--compact-span: 1;
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+.ui-grid-overlay > * {
+	background: color-mix(in srgb, var(--inspection-distance) 7%, transparent);
+	border-inline: 1px solid color-mix(in srgb, var(--inspection-distance) 16%, transparent);
+}
+.ui-grid-overlay[hidden] {
+	display: none;
+}
+@container (max-width:620px) {
+	.ui-grid {
+		--columns: 4;
+		--gutter: var(--ui-grid-gutter, var(--spacing-3));
+	}
+	.ui-grid > * {
+		grid-column: span var(--compact-span, 1);
+	}
+	.ui-grid-overlay > :nth-child(n + 5) {
+		display: none;
+	}
+}

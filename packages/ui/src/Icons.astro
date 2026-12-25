@@ -1,0 +1,119 @@
+---
+import { ChevronDown } from "./streamline";
+import { catalog } from "./catalog";
+---
+
+<div class="options">
+	<label>
+		Size
+		<select id="icon-size">
+			{[16, 20, 24].map((size) => (
+				<option selected={size === 24}>{size}</option>
+			))}
+		</select>
+		<ChevronDown ssr size={14} />
+	</label>
+	<p>
+		<a href="https://www.streamlinehq.com/discover/flex">Streamline Flex</a> and Core by Streamline
+		· {catalog.length.toLocaleString("en")} icons ·{" "}
+		<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+	</p>
+</div>
+<div id="icon-grid">
+	{catalog.map(({ name, data }) => (
+		<button
+			id={"icon-" + name}
+			aria-label={"Copy " + name + " SVG"}
+			title={"Copy " + name + " SVG"}
+		>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox={`0 0 ${data.width} ${data.height}`}
+				aria-hidden="true"
+				set:html={data.body}
+			/>
+			<code aria-live="polite">{name}</code>
+		</button>
+	))}
+</div>
+<script>
+	const grid = document.querySelector<HTMLElement>("#icon-grid");
+	const size = document.querySelector<HTMLSelectElement>("#icon-size");
+	if (grid && size) {
+		const params = new URLSearchParams(location.search);
+		const initial = params.get("size");
+		if (initial && ["16", "20", "24"].includes(initial)) {
+			size.value = initial;
+		}
+		function resize() {
+			grid?.style.setProperty("--icon-size", size?.value + "px");
+		}
+		resize();
+		size.onchange = () => {
+			resize();
+			const url = new URL(location.href);
+			url.searchParams.set("size", size.value);
+			history.replaceState(null, "", url);
+		};
+		grid.onclick = async (event) => {
+			const button = (event.target as Element).closest("button");
+			const svg = button?.querySelector("svg")?.cloneNode(true) as SVGElement | undefined;
+			const code = button?.querySelector("code");
+			if (!button || !svg || !code) {
+				return;
+			}
+			svg.removeAttribute("class");
+			svg.setAttribute("width", size.value);
+			svg.setAttribute("height", size.value);
+			try {
+				await navigator.clipboard.writeText(svg.outerHTML);
+				code.textContent = "Copied";
+			} catch {
+				code.textContent = "Copy failed";
+			}
+			setTimeout(() => {
+				code.textContent = button.id.slice(5);
+			}, 1400);
+		};
+	}
+</script>
+<style>
+	a {
+		text-decoration: underline;
+	}
+	#icon-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+		gap: 16px;
+	}
+	button {
+		transition: background-color 160ms ease-out;
+		content-visibility: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 1;
+		gap: 12px;
+		border-radius: var(--radius-16);
+		border: 1px solid var(--border-tertiary);
+		padding: 12px;
+		scroll-margin-top: 135px;
+	}
+	button:hover,
+	button:target {
+		background: var(--background-tertiary);
+	}
+	#icon-grid svg {
+		width: var(--icon-size, 24px);
+		height: var(--icon-size, 24px);
+	}
+	code {
+		font-size: var(--text-label-s);
+		color: var(--text-secondary);
+		overflow-wrap: anywhere;
+		max-width: 100%;
+	}
+</style>

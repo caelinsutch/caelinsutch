@@ -13,6 +13,16 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Check, ChevronDown, CircleAlert, Close } from "./streamline";
 
 export * from "./feedback";
+export * from "./Grid";
+export * from "./InspectionTools";
+export * from "./inspection";
+export * from "./fields";
+export * from "./Calendar";
+export * from "./Cards";
+export { Dialog } from "@base-ui/react/dialog";
+export { Combobox } from "@base-ui/react/combobox";
+export * from "./ResponsiveDialog";
+export * from "./CommandMenu";
 export { Collapsible } from "@base-ui/react/collapsible";
 
 const pulse = stylex.keyframes({ from: { opacity: 0.3 }, to: { opacity: 1 } });
@@ -34,14 +44,20 @@ const styles = stylex.create({
 		borderStyle: "solid",
 		borderRadius: "var(--radius-full)",
 		cursor: "pointer",
-		transition: "background-color .2s, transform .2s, box-shadow .2s",
+		transition:
+			"background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out, transform 140ms var(--ease-out-quint), box-shadow 160ms ease-out",
 		outline: {
 			default: "none",
 			":focus-visible": "2px solid var(--focus-ring)",
 		},
 		outlineOffset: 2,
 	},
-	buttonLabel: { display: "inline-flex", alignItems: "center", gap: "var(--spacing-2)" },
+	buttonLabel: {
+		display: "inline-flex",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: "var(--spacing-2)",
+	},
 	button: {
 		position: "relative",
 		fontWeight: 500,
@@ -133,7 +149,11 @@ const styles = stylex.create({
 	},
 	offThumb: { backgroundColor: "var(--interactive-knob-disabled)" },
 	shift: { transform: "translateX(16px)" },
+	indicator: { display: "grid", placeItems: "center", lineHeight: 0 },
 	box: {
+		padding: 0,
+		flexShrink: 0,
+		boxSizing: "border-box",
 		width: 20,
 		height: 20,
 		borderRadius: 6,
@@ -142,6 +162,8 @@ const styles = stylex.create({
 		backgroundColor: "var(--background-primary)",
 	},
 	field: {
+		transition:
+			"border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out",
 		borderRadius: "var(--radius-16)",
 		borderWidth: 1,
 		borderStyle: "solid",
@@ -155,7 +177,6 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		position: "relative",
-		width: "100%",
 		paddingInline: 16,
 		minHeight: 48,
 		textAlign: "start",
@@ -172,8 +193,8 @@ const styles = stylex.create({
 	compactSelect: {
 		width: "auto",
 		gap: 8,
-		minHeight: 44,
-		borderRadius: 40,
+		minHeight: "var(--button-md)",
+		borderRadius: "var(--radius-full)",
 		backgroundColor: "var(--background-tertiary)",
 		borderColor: "transparent",
 		fontWeight: 500,
@@ -189,6 +210,7 @@ const styles = stylex.create({
 		overflowY: "auto",
 	},
 	item: {
+		transition: "background-color 140ms ease-out",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
@@ -200,16 +222,16 @@ const styles = stylex.create({
 	highlight: { backgroundColor: "var(--interactive-hover)" },
 	message: {
 		display: "flex",
-		alignItems: "center",
+		alignItems: "flex-start",
 		gap: 6,
 		color: "var(--status-error-primary)",
 		fontSize: "var(--text-label-compact)",
-		marginTop: 8,
-		paddingInline: 16,
+
+		paddingInline: "var(--message-inset, 0px)",
 	},
 	warning: { color: "var(--status-warning-primary)" },
 	flush: { paddingInline: 0 },
-	auto: { width: "revert-layer" },
+	select: { gap: 8, maxWidth: "100%" },
 	wide: { width: "100%" },
 	inputWrap: { height: 56 },
 	input: {
@@ -297,7 +319,9 @@ export function Button({
 				className,
 			)}
 		>
-			<span {...stylex.props(endIcon && styles.buttonLabel, loading && styles.hidden)}>
+			<span
+				{...stylex.props((iconOnly || endIcon) && styles.buttonLabel, loading && styles.hidden)}
+			>
 				{children}
 				{endIcon}
 			</span>
@@ -313,7 +337,7 @@ export function Button({
 export function CloseButton({
 	label,
 	...props
-}: Pick<ButtonProps, "className" | "onClick" | "frosted" | "style"> & { label: string }) {
+}: Pick<ButtonProps, "className" | "onClick" | "frosted" | "style" | "type"> & { label: string }) {
 	return (
 		<Button
 			{...props}
@@ -396,8 +420,8 @@ export function Checkbox({ label, checked, onChange, disabled, invalid, readOnly
 					disabled && styles.disabled,
 				)}
 			>
-				<Box.Indicator>
-					<Check size={16} />
+				<Box.Indicator {...stylex.props(styles.indicator)}>
+					<Check ssr size={12} />
 				</Box.Indicator>
 			</Box.Root>
 			{label}
@@ -420,6 +444,7 @@ export function FieldMessage({
 		<div
 			id={id}
 			data-slot="field-message"
+			role={id ? "alert" : undefined}
 			{...stylex.props(
 				styles.base,
 				styles.message,
@@ -427,7 +452,7 @@ export function FieldMessage({
 				flush && styles.flush,
 			)}
 		>
-			<CircleAlert size={16} />
+			<CircleAlert ssr size={16} style={{ flexShrink: 0, marginTop: 2 }} />
 			{children}
 		</div>
 	);
@@ -449,6 +474,7 @@ export function TextField({
 				{...stylex.props(
 					styles.base,
 					styles.field,
+					styles.wide,
 					styles.inputWrap,
 					!!error && styles.invalid,
 					props.disabled && styles.disabled,
@@ -514,13 +540,15 @@ export function Select<Value extends string>({
 			<List.Trigger
 				{...props}
 				data-slot="select"
+				data-size={size ?? "md"}
 				className={clsx(
 					className,
 					stylex.props(
 						styles.base,
 						styles.control,
 						styles.field,
-						!!className && styles.auto,
+						styles.select,
+						!className && styles.wide,
 						size === "sm" && styles.small,
 						size === "compact" && styles.compactSelect,
 						props["aria-invalid"] && styles.invalid,
@@ -529,7 +557,7 @@ export function Select<Value extends string>({
 				)}
 			>
 				<List.Value />
-				<ChevronDown size={18} />
+				<ChevronDown ssr size={size === "compact" ? 14 : 18} />
 			</List.Trigger>
 			<List.Portal>
 				<List.Positioner sideOffset={6}>

@@ -1,11 +1,10 @@
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
 import { Icon } from "@iconify/react";
 import layers from "@iconify-icons/streamline-flex/layers-1";
 import flower from "@iconify-icons/streamline-flex/flower";
 import landscape from "@iconify-icons/streamline-flex/landscape-2";
-import { AccordionCards, AccordionCard, Button } from "./index";
-import { ChevronLeft, ChevronRight } from "./streamline";
+import { AccordionCards, AccordionCard } from "./index";
+import { ChevronRight } from "./streamline";
 
 const styles = stylex.create({
 	frame: {
@@ -50,6 +49,7 @@ const styles = stylex.create({
 	},
 	square: { aspectRatio: "5 / 4" },
 	link: {
+		transition: "background-color 160ms ease-out",
 		backgroundColor: {
 			default: "var(--interactive-primary)",
 			":hover": "var(--interactive-primary-hover)",
@@ -75,8 +75,8 @@ const styles = stylex.create({
 	},
 	banner: {
 		backgroundColor: "var(--background-tertiary)",
-		borderRadius: 32,
-		padding: "clamp(24px, 5vw, 64px)",
+		borderRadius: "calc(var(--radius-24) + clamp(24px, 5cqw, 64px))",
+		padding: "clamp(24px, 5cqw, 64px)",
 	},
 	list: {
 		display: "grid",
@@ -93,19 +93,13 @@ const styles = stylex.create({
 		lineHeight: 1.1,
 		letterSpacing: "var(--tracking-tight)",
 	},
-	quote: {
-		fontSize: "var(--text-heading-m-compact)",
-		maxWidth: "24ch",
-		lineHeight: 1.15,
-	},
-	row: { display: "flex", gap: 12 },
 	narrow: { maxWidth: "52rem", display: "grid", gap: 36 },
 	player: { backgroundColor: "var(--background-video)" },
 });
 
 function Action({ slug, children }: { slug: string; children: string }) {
 	return (
-		<a {...stylex.props(styles.link)} target="_top" href={"/dev/components?entry=" + slug}>
+		<a {...stylex.props(styles.link)} target="_top" href={"/" + slug}>
 			{children}
 			<ChevronRight size={14} />
 		</a>
@@ -210,7 +204,7 @@ export function StepsEntry() {
 		<ol {...stylex.props(styles.frame, styles.list)}>
 			{steps.map(([icon, title, description], index) => (
 				<li key={title} {...stylex.props(styles.stack, styles.step)}>
-					<Icon icon={icon} width={40} height={40} aria-hidden />
+					<Icon ssr icon={icon} width={40} height={40} aria-hidden />
 					<h3 {...stylex.props(styles.heading)}>
 						{index + 1}. {title}
 					</h3>
@@ -218,58 +212,6 @@ export function StepsEntry() {
 				</li>
 			))}
 		</ol>
-	);
-}
-
-const quotes = [
-	[
-		"I walked past that bend every day for a year. The photograph made me stop and look again.",
-		"Mira Chen",
-		"Photographer",
-	],
-	[
-		"The river pictures are silent, but I could hear the water as soon as I saw the rocks.",
-		"Sam Ellis",
-		"Sound designer",
-	],
-	[
-		"I keep going back to the last frame. It takes a moment for my eyes to find the path.",
-		"Alex Reed",
-		"Editor",
-	],
-];
-
-export function TestimonialsEntry() {
-	const [current, setCurrent] = useState(0);
-	const [quote, name, role] = quotes[current];
-
-	return (
-		<section aria-label="Testimonials" {...stylex.props(styles.frame, styles.stack, styles.center)}>
-			<figure aria-live="polite" {...stylex.props(styles.stack, styles.center)}>
-				<blockquote {...stylex.props(styles.display, styles.quote)}>“{quote}”</blockquote>
-				<figcaption>
-					{name} · {role}
-				</figcaption>
-			</figure>
-			<div {...stylex.props(styles.row)}>
-				<Button
-					variant="secondary"
-					size="md"
-					aria-label="Previous testimonial"
-					onClick={() => setCurrent((current + quotes.length - 1) % quotes.length)}
-				>
-					<ChevronLeft size={16} />
-				</Button>
-				<Button
-					variant="secondary"
-					size="md"
-					aria-label="Next testimonial"
-					onClick={() => setCurrent((current + 1) % quotes.length)}
-				>
-					<ChevronRight size={16} />
-				</Button>
-			</div>
-		</section>
 	);
 }
 
@@ -286,5 +228,16 @@ export function VideoEntry() {
 				{...stylex.props(styles.image, styles.player)}
 			/>
 		</figure>
+	);
+}
+
+export function SectionIntro() {
+	return (
+		<div className="playground">
+			<div {...stylex.props(styles.stack, styles.center)}>
+				<h2 {...stylex.props(styles.display)}>Explore the collection.</h2>
+				<Action slug="icons">Browse icons</Action>
+			</div>
+		</div>
 	);
 }

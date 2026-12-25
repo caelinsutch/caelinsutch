@@ -1,3 +1,10 @@
+import grid from "@iconify-icons/ri/layout-grid-line";
+import minus from "@iconify-icons/streamline/subtract-1";
+import moon from "@iconify-icons/ri/moon-line";
+import sun from "@iconify-icons/ri/sun-line";
+import ruler from "@iconify-icons/ri/ruler-line";
+import menu from "@iconify-icons/ri/menu-line";
+import search from "@iconify-icons/ri/search-line";
 import pause from "@iconify-icons/ri/pause-line";
 import play from "@iconify-icons/ri/play-line";
 import cycle from "@iconify-icons/ri/loop-left-line";
@@ -37,6 +44,7 @@ function glyph(icon: IconifyIcon) {
 
 export const Check = glyph(check);
 export const Close = glyph(close);
+export const Minus = glyph(minus);
 export const Plus = glyph(plus);
 export const ChevronDown = glyph(down);
 export const ChevronLeft = glyph(left);
@@ -60,3 +68,10 @@ export const Fullscreen = glyph(fullscreen);
 export const Cycle = glyph(cycle);
 export const Play = glyph(play);
 export const Pause = glyph(pause);
+export const Search = glyph(search);
+export const Menu = glyph(menu);
+export const Ruler = glyph(ruler);
+export const Sun = glyph(sun);
+export const Moon = glyph(moon);
+
+export const GridIcon = glyph(grid);

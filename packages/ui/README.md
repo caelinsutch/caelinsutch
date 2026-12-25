@@ -1,6 +1,6 @@
 # Caelin Design System
 
-`@caelinsutch/ui` is the shared React 19 package for the Caelin design system. It provides StyleX styles, Base UI controls, theme tokens, Streamline icons and a gallery of 35 examples.
+`@caelinsutch/ui` is the shared React 19 package for the Caelin design system. It provides StyleX styles, Base UI controls, theme tokens, Streamline icons and a gallery of 34 examples.
 
 [Browse the design system](https://ui.caelinsutch.com). Run `bun run deploy:ui` from the repository root to publish only the gallery.
 
@@ -13,7 +13,7 @@ bun install
 bun run --cwd packages/ui dev
 ```
 
-Open [the gallery](http://localhost:4477/dev/components). If port 4477 is busy, append `/dev/components` to the URL printed by Vite. The gallery runs as a built preview. After edits, run `bun run --cwd packages/ui build` and refresh the browser.
+Open the URL printed by Portless. Astro serves the gallery at `/` with live reload. To test the production build, run `bun run --cwd packages/ui build` and then `bun run --cwd packages/ui preview`.
 
 - `bun run test` checks the UI package with TypeScript.
 - `bun run build` builds the gallery and the Astro app through Turborepo.
@@ -39,7 +39,7 @@ export function EmailForm() {
 }
 ```
 
-The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Newsreader for large headings and serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and ink on gold for primary actions. Links use deep gold on light surfaces and light gold on dark surfaces.
+The main entry imports the theme. Use `@caelinsutch/ui/theme.css` for the CSS variables alone or `@caelinsutch/ui/icons` for shared control icons. Set `data-theme="dark"` or `data-theme="light"` on the document or a subtree. The theme owns the color tokens and uses the original gallery webfonts from `gallery/_astro`. Keep these local WOFF2 files available when building the site and gallery. Use Newsreader for large headings and serif text, Helvetica Now Display for sans headings, Helvetica Now Text for copy and labels, and white on ink for primary actions (ink on white in dark mode). Use gold for accents. Links use deep gold on light surfaces and light gold on dark surfaces.
 
 ## Dependency versions
 
@@ -47,13 +47,58 @@ The root `package.json` defines four named Bun catalogs under `workspaces.catalo
 
 Change versions in the root catalog, run `bun install`, and keep the root `bun.lock` with the manifest changes. Verify a reproducible install with `bun install --frozen-lockfile`.
 
+## Layout inspection
+
+Use `InspectionTools` in a React app or hydrate it with `client:load` in Astro. Give each inspected region a unique ID. Keep the controls outside that region so they remain clickable while measuring.
+
+```tsx
+import { Grid, GridItem, InspectionTools } from "@caelinsutch/ui";
+
+export function LayoutPreview() {
+	return (
+		<>
+			<InspectionTools targetId="preview" />
+			<section id="preview">
+				<Grid>
+					<GridItem span={4} compactSpan={4}>
+						Sidebar
+					</GridItem>
+					<GridItem span={8} compactSpan={4}>
+						Content
+					</GridItem>
+				</Grid>
+			</section>
+		</>
+	);
+}
+```
+
+- Grid uses 12 columns with a 16px gutter. Containers up to 620px use 4 columns with a 12px gutter. Set `--ui-grid-gutter` on the region to override spacing for both the grid and overlay. Use a wrapper without padding around the grid to match its edges.
+- Specs measures on hover or keyboard focus. Click to pin, hold Option or Alt over another item to compare distances, and press Escape to clear. Shift selects the parent. Mark a custom group with `data-measure`. Orange shows dimensions, pink shows CSS padding and blue shows space around and between children.
+- Pass `defaultGrid`, `defaultSpecs` or `onChange(mode, enabled)` to initialize or remember settings. Only the gallery writes settings to storage and the URL.
+
+For a static page or a custom toolbar, import the DOM controller directly. The measuring code loads on first use. Call `dispose()` when removing the region.
+
+```ts
+import { createInspector } from "@caelinsutch/ui/inspection";
+
+const region = document.getElementById("preview");
+if (region) {
+	const tools = createInspector(region);
+	await tools.set("grid", true);
+	await tools.set("specs", true);
+	// In your page teardown or unmount handler
+	window.addEventListener("astro:before-swap", () => tools.dispose(), { once: true });
+}
+```
+
 ## Gallery sources
 
-The gallery uses the exported shell and layout CSS. It mounts 22 local examples from `src/gallery.tsx`, including seven neutral marketing demos in `src/marcom.tsx`. The photography and silent slide show use samples from the archive. The testimonials are fictional.
+Astro generates a static page for each entry in `src/entries.ts`. Colors is the homepage. Each entry also has a standalone page at `/dev/components/<slug>`. The original `?entry=<slug>` links still work. Cloudflare serves `dist` directly.
+
+Edit the page shell in `src/pages/[...entry].astro`, navigation and search in `src/navigation.ts`, and examples in `src/Foundations.astro`, `src/CardEntries.tsx`, `src/FieldEntries.tsx`, `src/Icons.astro`, `src/gallery.tsx` and `src/marcom.tsx`. Static React specimens render at build time. Only interactive React demos listed in `src/Demo.tsx` hydrate. Search and mobile navigation load React when opened. The original export is archived in `gallery`. The build uses its font files but none of its compiled scripts, HTML or stylesheets.
 
 The icon gallery loads [Streamline Flex](https://www.streamlinehq.com/discover/flex) on demand. Use individual imports from `@iconify-icons/streamline-flex` in components. The check, plus and chevrons in `src/streamline.tsx` come from Streamline Core. Both sets are by [Streamline](https://github.com/webalys-hq/streamline-vectors) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-The other 13 entries use the original compiled examples. Source for several app-specific previews depends on workspace packages absent from this export. The original static export remains in `gallery`. Edit the branding in `gallery.mjs`. The generated `dist` directory is disposable.
 
 ## Gallery reel
 

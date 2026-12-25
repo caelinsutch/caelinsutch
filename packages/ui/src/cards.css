@@ -1,0 +1,96 @@
+[data-slot="card"],
+[data-slot="option-card"] {
+	--inset: var(--spacing-4);
+	--media-radius: var(--radius-12);
+	box-sizing: border-box;
+	min-width: 0;
+	padding: var(--inset);
+	font: var(--font-label-l);
+	color: var(--text-primary);
+	background: var(--surface-elevated);
+	border: 1px solid var(--border-tertiary);
+	border-radius: calc(var(--media-radius) + var(--inset) + 1px);
+}
+[data-slot="card"] > :is(img, video) {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16/9;
+	object-fit: cover;
+	border-radius: var(--media-radius);
+	margin-bottom: var(--spacing-4);
+}
+[data-slot="card"] > p,
+[data-slot="option-card"] small {
+	display: block;
+	color: var(--text-secondary);
+	margin: var(--spacing-2) 0 0;
+	font-size: var(--text-body-s);
+}
+[data-slot="card"] [data-slot="badge"] {
+	margin-bottom: var(--spacing-3);
+}
+[data-slot="option-card"] {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-3);
+	cursor: pointer;
+	border-radius: var(--radius-20);
+	transition:
+		box-shadow 160ms ease-out,
+		border-color 160ms ease-out;
+}
+[data-slot="option-card"] + [data-slot="option-card"] {
+	margin-top: var(--spacing-3);
+}
+[data-slot="option-card"] > span:last-child {
+	flex: 1;
+}
+[data-slot="option-card"]:has([data-disabled]) {
+	opacity: 0.5;
+	cursor: default;
+}
+[data-slot="option-card"]:has([data-checked]) {
+	border-color: var(--interactive-primary);
+	box-shadow: inset 0 0 0 1px var(--interactive-primary);
+}
+[data-slot="option-card"]:has(:focus-visible) {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+[data-slot="option-card"] :is([role="radio"], [role="checkbox"]) {
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 1px solid var(--border-secondary);
+	border-radius: var(--radius-full);
+	background: transparent;
+	padding: 0;
+	cursor: inherit;
+	outline: none;
+}
+[data-slot="option-card"] [role="checkbox"] {
+	border-radius: var(--radius-4);
+}
+[data-slot="option-card"] [data-checked] {
+	background: var(--interactive-primary);
+	color: var(--interactive-on-primary);
+	border-color: transparent;
+}
+[data-slot="option-card"] [role="radio"] > span {
+	width: 8px;
+	height: 8px;
+	border-radius: var(--radius-full);
+	background: var(--interactive-on-primary);
+}
+[data-slot="option-card"] [role="checkbox"] > span {
+	display: grid;
+	place-items: center;
+}
+@media (hover: hover) {
+	[data-slot="option-card"]:hover {
+		border-color: var(--border-primary);
+	}
+}
