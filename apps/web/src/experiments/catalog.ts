@@ -3,6 +3,12 @@ import { scenes } from "./scenes";
 export const experiments = [
 	...scenes,
 	{
+		slug: "arm-index",
+		title: "Arm Index",
+		description: "Browse robot arms and compare price, payload, and reach side by side.",
+		href: "https://arm-index.caelinsutch.com/",
+	},
+	{
 		slug: "garden-verse",
 		title: "Garden Verse",
 		description: "A typeface that turns poetry into botanical drawings.",
