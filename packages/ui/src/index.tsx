@@ -55,7 +55,12 @@ const styles = stylex.create({
 	button: {
 		position: "relative",
 		fontWeight: 500,
-		transform: { default: "none", ":active": "scale(.97)" },
+	},
+	press: {
+		// Keep foreground and surface changes in sync, independent of the press timing.
+		transition:
+			"background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out, scale var(--press-duration, var(--duration-short)) var(--press-easing, var(--ease-out-quint)), var(--press-motion, transform var(--duration-short) var(--ease-out-quint))",
+		scale: { default: "none", ":active": "var(--press-scale, .97)" },
 	},
 	xl: { height: "var(--button-xl)", paddingInline: "var(--spacing-8)" },
 	lg: { height: "var(--button-lg)", paddingInline: "var(--spacing-6)" },
@@ -183,7 +188,7 @@ const styles = stylex.create({
 });
 
 type ButtonProps = Omit<ComponentProps<typeof Press>, "className"> & {
-	variant?: "primary" | "primary-elevated" | "secondary" | "tertiary" | "quaternary";
+	variant?: "plain" | "primary" | "primary-elevated" | "secondary" | "tertiary" | "quaternary";
 	size?: "xl" | "lg" | "md" | "compact" | "sm";
 	iconOnly?: boolean;
 	frosted?: boolean;
@@ -204,6 +209,22 @@ export function Button({
 	children,
 	...props
 }: ButtonProps) {
+	// Content buttons keep their own layout and transforms while sharing press feedback.
+	if (variant === "plain") {
+		return (
+			<Press
+				{...props}
+				data-slot="button"
+				data-plain=""
+				disabled={disabled || loading}
+				aria-busy={loading}
+				className={clsx(stylex.props(styles.press).className, className)}
+			>
+				{children}
+				{endIcon}
+			</Press>
+		);
+	}
 	return (
 		<Press
 			{...props}
@@ -219,6 +240,7 @@ export function Button({
 					interaction.motion,
 					interaction.focus,
 					styles.button,
+					styles.press,
 					styles[size],
 					variant === "tertiary"
 						? interaction.subtle
