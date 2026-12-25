@@ -37,11 +37,33 @@ test("portfolio about and contact links", async ({ page }) => {
 test("tools search, filtering and empty state", async ({ page }) => {
 	await open(page, "tools");
 	await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
-	await assertLayout(page.locator("header"), { lines: { a: 1 } });
+	await assertLayout(page.locator("header"), { lines: { a: 1, h1: 1 } });
 	const content = page.locator("#content");
 	await assertLayout(content, {
-		lines: { h1: 1, "article h2": 2, ".actions a": 1, "[role=radio]": 1 },
+		// The shortcut sits inside the field and the preview links over its card.
+		ignore: "kbd, .preview",
+		lines: { "article h2": 1, "[role=radio]": 1 },
 	});
+	const cards = content.locator("article .tool");
+	await expect(cards.first()).toBeVisible();
+	for (const card of await cards.all()) {
+		const frame = await box(card);
+		near("tool card ratio", frame.height, (frame.width * 3) / 4);
+		const arrow = card.locator(".corner");
+		await centered(arrow, arrow.locator("svg"));
+		near("tool name and arrow", (await box(card.locator("h2"))).y, (await box(arrow)).y);
+	}
+	const preview = content.getByRole("link", { name: /Open preview/ });
+	await preview.click({ trial: true });
+	await expect(preview).toHaveCSS(
+		"color",
+		await cards.first().evaluate((el) => getComputedStyle(el).color),
+	);
+	await page.evaluate(() => window.scrollTo(0, 0));
+	const searchBox = await box(content.locator("[role=search]"));
+	const filters = await box(content.getByRole("radiogroup"));
+	near("search and filter heights", searchBox.height, filters.height);
+	expect(filters.height).toBeGreaterThanOrEqual(44);
 	await page.keyboard.press("/");
 	const search = page.getByRole("searchbox");
 	await expect(search).toBeFocused();

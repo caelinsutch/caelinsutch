@@ -50,7 +50,7 @@ export function Directory() {
 					size="compact"
 				/>
 			</div>
-			<p role="status">
+			<p role="status" className={results.length ? "sr-only" : undefined}>
 				{results.length === 0
 					? "No matching tools"
 					: results.length + " " + (results.length === 1 ? "tool" : "tools")}
@@ -60,34 +60,36 @@ export function Directory() {
 					const web = "url" in tool;
 					const action = web ? "Open app" : "View source";
 					return (
-						<article key={tool.id}>
-							<Print id={tool.id} />
-							<h2>{tool.name}</h2>
-							<p>{tool.description}</p>
-							<div className="actions">
-								<Button
-									size="compact"
-									variant="secondary"
-									nativeButton={false}
-									render={
-										<a
-											role="link"
-											href={web ? tool.url : "https://github.com/caelinsutch/" + tool.id}
-											target="_blank"
-											rel="noreferrer"
-											aria-label={action + " — " + tool.name}
-										/>
-									}
-									endIcon={<ArrowUpRight ssr size="inline" />}
+						<article key={tool.id} data-theme="light">
+							<a
+								className="tool"
+								href={web ? tool.url : "https://github.com/caelinsutch/" + tool.id}
+								target="_blank"
+								rel="noreferrer"
+								aria-label={action + " — " + tool.name}
+								aria-describedby={tool.id + "-description"}
+								title={tool.description}
+							>
+								<Print id={tool.id} />
+								<h2>{tool.name}</h2>
+								<span className="corner">
+									<ArrowUpRight ssr size="inline" />
+								</span>
+							</a>
+							<p id={tool.id + "-description"} className="sr-only">
+								{tool.description}
+							</p>
+							{"preview" in tool && (
+								<a
+									className="preview"
+									href={tool.preview}
+									target="_blank"
+									rel="noreferrer"
+									aria-label={"Open preview — " + tool.name}
 								>
-									{action}
-								</Button>
-								{"preview" in tool && (
-									<a href={tool.preview} target="_blank" rel="noreferrer">
-										Open preview <ArrowUpRight ssr size="inline" />
-									</a>
-								)}
-							</div>
+									Preview <ArrowUpRight ssr size="inline" />
+								</a>
+							)}
 						</article>
 					);
 				})}
