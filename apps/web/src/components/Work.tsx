@@ -10,6 +10,8 @@ import rxPreview from "../assets/work/trumprx-780.avif";
 import rx from "../assets/work/trumprx.webp";
 import tabletPreview from "../assets/work/tablet-780.avif";
 import tablet from "../assets/work/tablet.webp";
+import accountsPreview from "../assets/work/trump-accounts-780.avif";
+import accounts from "../assets/work/trump-accounts.webp";
 import techPreview from "../assets/work/tech-force-780.avif";
 import tech from "../assets/work/tech-force.webp";
 import genesisPreview from "../assets/work/genesis-mission-780.avif";
@@ -97,6 +99,34 @@ export const projects: Array<Project> = [
 		],
 	},
 	{
+		id: "trump-accounts",
+		name: "Trump Accounts",
+		url: "https://trumpaccounts.gov/",
+		description: "A guide for families opening an investment account for a child.",
+		media: [
+			{
+				image: accounts,
+				preview: accountsPreview,
+				alt: "A hand holding a phone showing the projected growth of a Trump Account",
+				wide: true,
+			},
+		],
+	},
+	{
+		id: "real-food",
+		name: "Real Food",
+		url: "https://realfood.gov/",
+		description: "The new food pyramid, explained one food group at a time.",
+		media: [
+			{
+				image: food,
+				preview: foodPreview,
+				alt: "Real Food’s guide to protein, dairy, and healthy fats on a phone",
+				wide: true,
+			},
+		],
+	},
+	{
 		id: "tech-force",
 		name: "Tech Force",
 		url: "https://techforce.gov/",
@@ -121,20 +151,6 @@ export const projects: Array<Project> = [
 				image: genesis,
 				preview: genesisPreview,
 				alt: "The Genesis Mission homepage on a desktop display",
-				wide: true,
-			},
-		],
-	},
-	{
-		id: "real-food",
-		name: "Real Food",
-		url: "https://realfood.gov/",
-		description: "The new food pyramid, explained one food group at a time.",
-		media: [
-			{
-				image: food,
-				preview: foodPreview,
-				alt: "Real Food’s guide to protein, dairy, and healthy fats on a phone",
 				wide: true,
 			},
 		],
