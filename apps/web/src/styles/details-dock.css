@@ -156,3 +156,36 @@
 		transition: none !important;
 	}
 }
+
+/* Keep the action above the dialog's animated crop, at the dock's resting position. */
+.view-project {
+	display: none;
+}
+.view-project:popover-open {
+	position: fixed;
+	inset: auto 0 calc(clamp(28px, 5svh, 60px) + env(safe-area-inset-bottom));
+	margin: 0 auto;
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2);
+	height: var(--button-compact);
+	padding: 0 var(--spacing-5);
+	border: 0;
+	border-radius: var(--radius-24);
+	background: var(--glass-background);
+	backdrop-filter: var(--glass-filter);
+	box-shadow: var(--shadow-elevation-2);
+	color: var(--text-primary);
+	font: var(--font-label-l);
+	letter-spacing: var(--tracking-body);
+}
+.view-project svg {
+	rotate: 180deg;
+}
+.view-project:hover {
+	background: var(--glass-emphasis);
+}
+html:has(.view-project:popover-open) .work-dock {
+	visibility: hidden;
+	transition: none;
+}

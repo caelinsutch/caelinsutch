@@ -1,5 +1,5 @@
 import { Button, OverlayCloseButton } from "@caelinsutch/ui";
-import { ArrowDown, ArrowUpRight } from "@caelinsutch/ui/icons";
+import { ArrowDown, ArrowLeft, ArrowUpRight } from "@caelinsutch/ui/icons";
 import { experiments } from "../experiments/catalog";
 
 export function ExperimentGallery() {
@@ -76,6 +76,9 @@ export function ExperimentGallery() {
 				<canvas aria-hidden="true" />
 				<span className="scene-status" role="status" />
 				<OverlayCloseButton className="lightbox-close" label="Close lightbox" />
+				<a className="view-project" popover="manual" target="_blank" rel="noreferrer">
+					View project <ArrowLeft ssr size="inline" />
+				</a>
 			</dialog>
 		</div>
 	);

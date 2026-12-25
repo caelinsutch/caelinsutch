@@ -11,6 +11,7 @@ export function mountExperiments(gallery: HTMLElement) {
 	const label = dialog?.querySelector("#experiment-name");
 	const still = dialog?.querySelector("canvas");
 	const status = dialog?.querySelector(".scene-status");
+	const projectLink = dialog?.querySelector<HTMLAnchorElement>(".view-project");
 	const dismiss = dialog?.querySelector("button");
 	if (!dialog || !label || !stage || !still || !status || !dismiss || !still.getContext("2d")) {
 		return () => {};
@@ -140,6 +141,7 @@ export function mountExperiments(gallery: HTMLElement) {
 			transition = morph(true, relief);
 		}
 		transition.onfinish = () => {
+			projectLink?.hidePopover?.();
 			dialog.close();
 			document.documentElement.classList.remove("lightbox-open");
 			buttonFade?.cancel();
@@ -320,6 +322,11 @@ export function mountExperiments(gallery: HTMLElement) {
 		label.textContent = image?.alt || clip?.getAttribute("aria-label") || "Photo";
 		dialog.append(media);
 		dialog.showModal();
+		const project = trigger.closest(".project")?.querySelector<HTMLAnchorElement>(".project-link");
+		if (project && projectLink) {
+			projectLink.href = project.href;
+			projectLink.showPopover?.();
+		}
 		document.documentElement.classList.add("lightbox-open");
 		source.setAttribute("data-lightbox-source", "");
 		playback();
@@ -345,6 +352,7 @@ export function mountExperiments(gallery: HTMLElement) {
 		clearTimeout(timeout);
 		transition?.cancel();
 		handoff?.cancel();
+		projectLink?.hidePopover?.();
 		dialog.close();
 		document.documentElement.classList.remove("lightbox-open");
 		buttonFade?.cancel();
