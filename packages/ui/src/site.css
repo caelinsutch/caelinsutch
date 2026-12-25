@@ -533,7 +533,7 @@ header .ui-inspection-tools {
 		gap: var(--spacing-0-5);
 	}
 	header > a {
-		max-width: 12ch;
+		font-size: var(--text-label-compact);
 		line-height: var(--leading-tight);
 	}
 	header .ui-inspection-tools {
