@@ -2,7 +2,8 @@ import { lazy, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { ArrowUpRight, Plus as PlusIcon } from "./streamline";
 import { ForcedFocus } from "./forced-focus";
-import { PreviewControls, useGalleryControl } from "./controls";
+import { Preview } from "./Preview";
+import { useGalleryControl } from "./controls";
 import type { GalleryControl, GalleryOptionsControl } from "./controls";
 import {
 	Button,
@@ -144,17 +145,12 @@ export function Specimens({
 	playground,
 	children,
 }: {
-	playground?: ReactNode;
+	playground: ReactNode;
 	children: ReactNode;
 }): ReactElement {
 	return (
 		<>
-			{playground && (
-				<div data-gallery-card data-measure="">
-					<PreviewControls />
-					<div className="example-content">{playground}</div>
-				</div>
-			)}
+			<Preview>{playground}</Preview>
 			<div>{children}</div>
 		</>
 	);
@@ -419,7 +415,7 @@ export function InputEntry(): ReactElement {
 
 export function FieldMessageEntry(): ReactElement {
 	return (
-		<Specimens>
+		<Specimens playground={<FieldMessage>Enter a 6-digit verification code</FieldMessage>}>
 			<Specimen label='tone="error"'>
 				<FieldMessage>Enter a 6-digit verification code</FieldMessage>
 			</Specimen>
@@ -541,7 +537,7 @@ const CALLOUT_MESSAGES = [
 
 export function CalloutEntry(): ReactElement {
 	return (
-		<Specimens>
+		<Specimens playground={<Callout tone="success">{CALLOUT_MESSAGES[0][1]}</Callout>}>
 			{CALLOUT_MESSAGES.map(([tone, message]) => (
 				<Specimen key={tone} label={TONE_LABEL[tone]}>
 					<Callout tone={tone}>{message}</Callout>
@@ -776,10 +772,10 @@ function PhoneExample({
 	disabled?: boolean;
 }) {
 	return (
-		<div className="flex w-full max-w-96 items-start gap-2">
-			{!hidden && <DialCode disabled={disabled} />}
+		<div className="w-full max-w-96">
 			<TextField
 				label="Phone number"
+				leading={!hidden && <DialCode disabled={disabled} />}
 				type="tel"
 				defaultValue={digits}
 				error={error}

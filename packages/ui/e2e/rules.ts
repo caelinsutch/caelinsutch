@@ -17,7 +17,7 @@ export const lineLimits: Record<string, Record<string, number>> = {
 	select: { "[data-slot=select]": 1 },
 	"field-message": { "[data-slot=field-message]": 3 },
 	input: { "[data-slot=text-field] label": 1 },
-	modal: { ".playground button": 1 },
+	modal: { ".example-content button": 1 },
 	"number-stepper": { "[data-slot=field]": 3 },
 	"option-card": { "[data-slot=option-card]": 6 },
 	pagination: { "[data-slot=pagination]": 1 },

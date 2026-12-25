@@ -5,7 +5,7 @@ import { HeaderActions, ThemeActions, PreviewLink } from "../GalleryActions";
 import { groups, entries, url } from "../entries";
 import Demo from "../Demo";
 import Icons from "../Icons.astro";
-import { CalloutEntry, FieldMessageEntry } from "../gallery";
+import { Preview } from "../Preview";
 import { HeroEntry, BannerEntry, FeatureEntry, StepsEntry, VideoEntry } from "../marcom";
 import Foundations from "../Foundations.astro";
 import { SectionIntro } from "../marcom";
@@ -24,10 +24,8 @@ export function getStaticPaths() {
 const { group, slug, title } = Astro.props;
 const standalone = Astro.params.entry?.startsWith("dev/components/");
 const legacy = !Astro.params.entry || Astro.params.entry === "dev/components";
-const rendered: Record<string, typeof CalloutEntry> = {
-	callout: CalloutEntry,
+const rendered: Record<string, typeof HeroEntry> = {
 	"section-intro": SectionIntro,
-	"field-message": FieldMessageEntry,
 	"home-hero": HeroEntry,
 	"home-banner": BannerEntry,
 	"feature-row": FeatureEntry,
@@ -111,7 +109,9 @@ const Static = rendered[slug];
 				) : group === "Foundations" ? (
 					<Foundations slug={slug} />
 				) : Static ? (
-					<Static />
+					<Preview client:load>
+						<Static />
+					</Preview>
 				) : slug === "calendar" ? (
 					<Demo slug={slug} client:only="react" />
 				) : (

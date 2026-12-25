@@ -1,3 +1,4 @@
+import { inspectLayout, planRules, phoneRules } from "../src/layout";
 import { expect, test } from "@playwright/test";
 
 import { observeMotion, assertLayout, box, centered, near } from "@caelinsutch/browser-tests";
@@ -122,7 +123,7 @@ for (const slug of [
 		await field.hover();
 		await expect.poll(() => events.jsonValue()).toContain("border-top-color");
 		await expect(field).not.toHaveCSS("border-top-color", border);
-		const control = slug === "select" ? field : field.locator("input");
+		const control = slug === "select" ? field : field.locator("input:not([type=hidden])");
 		await control.focus();
 		await expect(control).toBeFocused();
 		await expect(field).not.toHaveCSS("box-shadow", "none");
@@ -159,4 +160,52 @@ test("tall dialog keeps heading and close action visible while scrolling", async
 	await assertLayout(dialog.locator(".dialog-bar"), { lines: { h2: 2 } });
 	await close.click();
 	await expect(dialog).toBeHidden();
+});
+
+test("changing the embedded country code preserves the phone number", async ({ page }) => {
+	await page.goto("/phone-field");
+	const field = page.locator(".example-content [data-leading]");
+	await expect(page.locator("#preview astro-island[ssr]")).toHaveCount(0);
+	const number = field.getByRole("textbox", { name: "Phone number" });
+	const code = field.getByRole("combobox", { name: "Country code" });
+	await number.fill("7700 900123");
+	await code.click();
+	await page.getByRole("option", { name: "+353", exact: true }).click();
+	await expect(code).toHaveText("+353");
+	await expect(number).toHaveValue("7700 900123");
+	await assertLayout(field, phoneRules);
+});
+
+test("ruler and layout checks agree on both sides of the price overflow", async ({ page }) => {
+	await page.goto("/option-card");
+	await expect(page.locator("#preview astro-island[ssr]")).toHaveCount(0);
+	await page.evaluate(() => document.fonts.ready);
+	await page.getByRole("button", { name: "Resize", exact: true }).click();
+	const marker = page.getByRole("button", { name: /Team · price outside card/i });
+	const card = page.locator('.example-content [data-slot="option-card"]').first();
+	const status = page.locator(".preview-issues");
+	await marker.click();
+	const badge = page.locator("button.preview-width");
+	const center = (await box(badge)).y;
+	near("width badge dot center", (await box(badge.locator(".preview-dot"))).y, center, 0.25);
+	near(
+		"width badge text center",
+		(await box(badge.getByText(/^\d+ px$/, { exact: true }).first())).y,
+		center,
+		0.25,
+	);
+	await badge.hover();
+	await expect(status).toContainText("Price outside card");
+	await page.keyboard.press("Escape");
+	const before = await box(card);
+	const issues = await card.evaluate(inspectLayout, planRules);
+	const hit = issues.find((issue) => issue.kind === "overflow");
+	expect(hit?.amount).toBeGreaterThan(0);
+	expect(hit?.amount).toBeLessThanOrEqual(1);
+	await expect(page.locator(".preview-hit").first()).toBeVisible();
+	await marker.click();
+	near("one pixel comparison", (await box(card)).width, before.width + 1, 0);
+	await assertLayout(card, planRules);
+	await expect(status).toBeHidden();
+	await expect(page.locator("button.preview-width")).toHaveCount(0);
 });

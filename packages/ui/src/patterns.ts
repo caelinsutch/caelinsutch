@@ -135,6 +135,12 @@ const fields = create({
 		minHeight: "var(--button-lg)",
 		minWidth: 0,
 	},
+	leading: { paddingInlineStart: "var(--spacing-1)", gap: "var(--spacing-2)" },
+	embedded: {
+		paddingInline: "var(--spacing-3)",
+		flexShrink: 0,
+		backgroundColor: { default: "transparent", ":hover": "var(--background-secondary)" },
+	},
 	group: { paddingInline: "var(--spacing-1)" },
 	select: { cursor: "pointer", minHeight: 48, gap: "var(--spacing-2)", maxWidth: "100%" },
 	wide: { width: "100%" },
@@ -167,8 +173,18 @@ type FieldOptions = {
 	disabled?: boolean;
 	invalid?: boolean;
 	autoWidth?: boolean;
+	leading?: boolean;
+	embedded?: boolean;
 };
-export function fieldProps({ kind = "input", size, disabled, invalid, autoWidth }: FieldOptions) {
+export function fieldProps({
+	kind = "input",
+	size,
+	disabled,
+	invalid,
+	autoWidth,
+	leading,
+	embedded,
+}: FieldOptions) {
 	return {
 		"data-field-surface": kind,
 		"data-field-state": disabled ? "disabled" : invalid ? "invalid" : "default",
@@ -181,6 +197,8 @@ export function fieldProps({ kind = "input", size, disabled, invalid, autoWidth 
 			!autoWidth && fields.wide,
 			size === "sm" && fields.small,
 			size === "compact" && fields.compact,
+			leading && fields.leading,
+			embedded && fields.embedded,
 			invalid && !disabled && interaction.invalid,
 			invalid && !disabled && fields.errorFocus,
 			disabled && interaction.disabled,

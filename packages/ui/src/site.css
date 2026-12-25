@@ -262,8 +262,7 @@ figcaption {
 	color: var(--text-primary);
 	background: var(--background-tertiary);
 }
-[data-gallery-card],
-.playground {
+[data-gallery-card] {
 	display: grid;
 	place-items: center;
 	grid-template-columns: minmax(0, 1fr);
@@ -415,11 +414,6 @@ figcaption {
 	}
 }
 
-[data-gallery-card]:has(.preview-controls) {
-	grid-template-rows: auto 1fr;
-	padding-bottom: calc(var(--card-inset) + var(--control-size) + var(--spacing-4-5));
-	row-gap: var(--spacing-4-5);
-}
 .preview-controls {
 	min-height: var(--control-size);
 	align-items: center;

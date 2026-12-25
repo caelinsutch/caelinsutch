@@ -1,3 +1,4 @@
+import { Preview } from "./Preview";
 import { useState } from "react";
 import { Button, Switch } from "./index";
 import { ResponsiveDialog } from "./ResponsiveDialog";
@@ -5,12 +6,15 @@ export default function ModalEntry() {
 	const [showLabel, setShowLabel] = useState(true);
 	const [active, setActive] = useState<number | null>(null);
 	return (
-		<>
-			<div className="options">
-				<Switch label="Header label" checked={showLabel} onChange={setShowLabel} />
-			</div>
+		<Preview
+			controls={
+				<div className="options preview-controls">
+					<Switch label="Header label" checked={showLabel} onChange={setShowLabel} />
+				</div>
+			}
+		>
 			{["Open dialog", "Open tall dialog", "Open notice"].map((label, i) => (
-				<div data-measure="" className="playground" key={label}>
+				<div key={label}>
 					<Button aria-haspopup="dialog" onClick={() => setActive(i)}>
 						{label}
 					</Button>
@@ -27,6 +31,6 @@ export default function ModalEntry() {
 					</ResponsiveDialog>
 				</div>
 			))}
-		</>
+		</Preview>
 	);
 }

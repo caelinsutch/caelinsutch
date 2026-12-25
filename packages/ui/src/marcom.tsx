@@ -229,11 +229,11 @@ export function VideoEntry() {
 
 export function SectionIntro() {
 	return (
-		<div className="playground">
+		<>
 			<div {...stylex.props(styles.stack, styles.center)}>
 				<h2 {...stylex.props(styles.display)}>Explore the collection.</h2>
 				<Action slug="icons">Browse icons</Action>
 			</div>
-		</div>
+		</>
 	);
 }

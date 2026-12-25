@@ -51,9 +51,13 @@
 	}
 }
 
-.dial-code {
-	flex-shrink: 0;
-	margin-top: calc((var(--button-lg) - var(--button-md)) / 2);
+[data-leading] > label {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 1;
+	min-width: 0;
+	align-self: stretch;
 }
 [data-slot="text-field"] {
 	min-width: 0;

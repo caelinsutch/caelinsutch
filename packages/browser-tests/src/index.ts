@@ -1,3 +1,5 @@
+import { inspectLayout } from "./layout";
+import type { LayoutRules } from "./layout";
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
@@ -74,130 +76,10 @@ export async function iconSize(icons: Locator, px: number) {
 	}
 }
 
-// Use text fragments, not entire paragraphs. A multiline paragraph can occupy
-// several lines without colliding with itself. Intentional layers can be scoped out.
-export type LayoutRules = {
-	lines?: Record<string, number>;
-	ignore?: string;
-};
-export function layoutIssues(root: Locator, rules: LayoutRules = {}) {
-	return root.evaluate((scope, { lines = {}, ignore }) => {
-		const issues = new Set<string>();
-		type Fragment = { owner: Node; rect: DOMRect; name: string };
-		const fragments: Array<Fragment> = [];
-		const labels = new Map<Element, Array<number>>();
-		const limits = new Map<Element, number>();
-		const visible = (el: Element) =>
-			!el.closest(".sr-only, [hidden], script, style, template" + (ignore ? ", " + ignore : "")) &&
-			el.checkVisibility({
-				opacityProperty: true,
-				visibilityProperty: true,
-				contentVisibilityAuto: true,
-			});
-		// Runs inside the browser.
-		// oxlint-disable-next-line unicorn/consistent-function-scoping
-		const describe = (el: Element) =>
-			el.getAttribute("data-slot") || el.getAttribute("aria-label") || el.tagName.toLowerCase();
-		for (const [selector, max] of Object.entries(lines)) {
-			const targets = scope.querySelectorAll(selector);
-			if (!targets.length) {
-				issues.add("Missing layout target: " + selector);
-			}
-			for (const el of targets) {
-				limits.set(el, max);
-			}
-		}
-		const range = document.createRange();
-		const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-			const el = node.parentElement;
-			const text = node.textContent?.trim();
-			if (!el || !text || !visible(el)) {
-				continue;
-			}
-			range.selectNodeContents(node);
-			// Font metrics can extend outside the CSS line box. Keep at least
-			// one em so a genuinely compressed line height still fails.
-			const style = getComputedStyle(el);
-			const em = Number.parseFloat(style.fontSize);
-			const line = Math.max(em, Number.parseFloat(style.lineHeight) || em);
-			for (const raw of range.getClientRects()) {
-				const height = Math.min(raw.height, line);
-				const rect = new DOMRect(raw.left, raw.top + (raw.height - height) / 2, raw.width, height);
-				if (rect.width < 1 || rect.height < 1) {
-					continue;
-				}
-				fragments.push({ owner: node, rect, name: describe(el) + ' "' + text.slice(0, 40) + '"' });
-				for (
-					let parent: Element | null = el;
-					parent && parent !== scope;
-					parent = parent.parentElement
-				) {
-					if (!limits.has(parent)) {
-						continue;
-					}
-					const rows = labels.get(parent) ?? [];
-					const y = rect.top + rect.height / 2;
-					if (!rows.some((row) => Math.abs(row - y) < rect.height / 2)) {
-						rows.push(y);
-					}
-					labels.set(parent, rows);
-				}
-			}
-		}
-		for (const [el, max] of limits) {
-			if (!visible(el)) {
-				continue;
-			}
-			const count = labels.get(el)?.length ?? 0;
-			const label = describe(el) + " " + el.textContent?.trim().slice(0, 40);
-			if (count > max) {
-				issues.add(label + " wrapped to " + count + " lines (max " + max + ")");
-			}
-			// A pseudo-element may expand a hit area. Measure visible content separately.
-			if (count && el.clientWidth && el.scrollWidth > el.clientWidth + 1) {
-				issues.add(label + " overflows horizontally");
-			}
-		}
-		for (const el of scope.querySelectorAll(
-			"svg,img,video,button,a[href],[data-slot=switch],[data-slot=checkbox],[data-slot=badge],[data-field-surface],[role=radio]",
-		)) {
-			if (!visible(el)) {
-				continue;
-			}
-			// A wrapped inline link has a separate hit area on each line.
-			for (const rect of el.getClientRects()) {
-				if (rect.width && rect.height) {
-					fragments.push({ owner: el, rect, name: describe(el) });
-				}
-			}
-		}
-		// Sweep from top to bottom to avoid comparing every pair in large galleries.
-		fragments.sort((a, b) => a.rect.top - b.rect.top);
-		for (const [i, a] of fragments.entries()) {
-			for (let j = i + 1; j < fragments.length; j++) {
-				const b = fragments[j];
-				if (b.rect.top >= a.rect.bottom - 1) {
-					break;
-				}
-				if (a.owner.contains(b.owner) || b.owner.contains(a.owner)) {
-					continue;
-				}
-				const overlap = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
-				if (overlap > 1) {
-					issues.add(
-						a.name +
-							" collides with " +
-							b.name +
-							" (" +
-							Math.round(overlap) +
-							"px horizontal overlap)",
-					);
-				}
-			}
-		}
-		return Array.from(issues);
-	}, rules);
+export type { LayoutRules } from "./layout";
+export async function layoutIssues(root: Locator, rules: LayoutRules = {}) {
+	const issues = await root.evaluate(inspectLayout, rules);
+	return Array.from(new Set(issues.map((issue) => issue.message)));
 }
 
 export async function assertLayout(root: Locator, rules?: LayoutRules) {

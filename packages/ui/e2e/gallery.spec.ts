@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { planRules, phoneRules } from "../src/layout";
 import { entries, url } from "../src/entries";
 import { iconSizes } from "../src/icon-sizes";
 import { lineLimits } from "./rules";
@@ -43,9 +44,17 @@ const checks: Record<string, (example: Example) => Promise<void>> = {
 		const frame = await box(video);
 		near("video aspect ratio", frame.height, (frame.width * 9) / 16);
 	},
-	async "phone-field"({ preview }) {
+	async "option-card"({ root }) {
+		for (const card of await root.locator('[data-slot="option-card"]:has([role=radio])').all()) {
+			await assertLayout(card, planRules);
+		}
+	},
+	async "phone-field"({ preview, root }) {
+		for (const field of await root.locator("[data-leading]").all()) {
+			await assertLayout(field, phoneRules);
+		}
 		const code = preview.getByRole("combobox", { name: "Country code" });
-		await centered(code, preview.locator('[data-field-surface="input"]'), "y");
+		await expect(preview.locator("[data-leading]").getByRole("combobox")).toHaveCount(1);
 		await iconSize(code.locator("svg"), iconSizes.compact);
 	},
 	async pagination({ preview }) {
@@ -74,10 +83,11 @@ const checks: Record<string, (example: Example) => Promise<void>> = {
 		expect((await box(badge)).width - (await box(plus)).width).toBeGreaterThanOrEqual(12);
 	},
 	async "field-message"({ root }) {
+		root = root.locator("[data-gallery-divider]");
 		await aligned(root.locator(message), "left");
 		await aligned(root.locator(message + " svg"), "left");
 	},
-	async "home-hero"({ root }) {
+	async "home-hero"({ preview: root }) {
 		const heading = root.locator("h1");
 		const body = root.locator("p");
 		await gap(heading, body, 12);
@@ -85,7 +95,7 @@ const checks: Record<string, (example: Example) => Promise<void>> = {
 		await aligned(root.locator("h1, p, a, img"), "x");
 		near("hero image gutter", (await box(root.locator("img"))).left, (await box(root)).left);
 	},
-	async "home-banner"({ root }) {
+	async "home-banner"({ preview: root }) {
 		const section = root.locator("section");
 		const body = root.locator("p");
 		const image = section.locator("img");
@@ -106,7 +116,7 @@ const checks: Record<string, (example: Example) => Promise<void>> = {
 	},
 };
 
-for (const { slug } of entries) {
+for (const { slug, group } of entries) {
 	test(slug, async ({ page }) => {
 		await page.goto(url(slug));
 		const root = page.locator("#preview");
@@ -119,7 +129,9 @@ for (const { slug } of entries) {
 		);
 		expect(overflow, "page or preview horizontal overflow").toBeLessThanOrEqual(1);
 		const card = root.locator("[data-gallery-card]");
-		if (await card.count()) {
+		if (group !== "Foundations") {
+			await expect(card).toHaveCount(1);
+			await expect(card.getByRole("button", { name: "Resize", exact: true })).toBeVisible();
 			await centered(card, preview);
 		}
 		expect(lineLimits[slug], "Missing layout rules for " + slug).toBeDefined();
@@ -132,5 +144,21 @@ for (const { slug } of entries) {
 			}
 		}
 		await checks[slug]?.({ root, preview });
+		if (group !== "Foundations") {
+			const original = await box(preview);
+			await card.getByRole("button", { name: "Resize", exact: true }).click();
+			const slider = card.getByRole("slider", { name: "Preview width" });
+			await expect(slider).toBeVisible();
+			near("keeps initial width", (await box(preview)).width, original.width);
+			await slider.press("Home");
+			near("drag minimum", (await box(preview)).width, 96);
+			await slider.press("ArrowRight");
+			near("pixel step", (await box(preview)).width, 97);
+			await card.getByRole("button", { name: "Done", exact: true }).click();
+			await expect(slider).toHaveCount(0);
+			await expect
+				.poll(async () => Math.abs((await box(preview)).width - original.width))
+				.toBeLessThanOrEqual(1);
+		}
 	});
 }

@@ -4,6 +4,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
+		"./layout": "./src/layout.ts",
 		"./static": "./src/static.ts",
 		"./config": "./src/config.ts"
 	},

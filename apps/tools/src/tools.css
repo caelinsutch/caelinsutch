@@ -140,13 +140,14 @@ h2 {
 		max-width: none;
 	}
 	.toolbar [role="radiogroup"] {
-		grid-auto-columns: auto;
+		grid-auto-columns: auto !important;
 		grid-template-columns: 0.65fr 1fr 1.25fr;
-		padding-inline: var(--spacing-2);
-		gap: var(--spacing-1);
+		padding-inline: var(--spacing-2) !important;
+		gap: var(--spacing-1) !important;
 	}
 	.toolbar [role="radio"] {
-		padding-inline: var(--spacing-1);
+		min-width: 0 !important;
+		padding-inline: var(--spacing-1) !important;
 		text-align: center;
 	}
 	kbd {

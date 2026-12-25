@@ -1,3 +1,4 @@
+import { inspectLayout } from "../src/layout";
 import { expect, test } from "@playwright/test";
 import { assertLayout, layoutIssues } from "../src/index";
 
@@ -28,4 +29,22 @@ test("inline links can wrap between adjacent words without colliding", async ({ 
 	const link = page.locator("a");
 	expect(await link.evaluate((el) => el.getClientRects().length)).toBe(2);
 	await assertLayout(page.locator("main"), { lines: { a: 2 } });
+});
+
+test("misplaced controls report their rendered bounds and offsets", async ({ page }) => {
+	await page.setContent(
+		'<main style="display:flex;align-items:center;--inset:12px;padding-left:var(--inset);height:60px"><button>Next</button></main>',
+	);
+	const root = page.locator("main");
+	const rules = { placement: [{ selector: "button", centerY: true, inset: "--inset" }] };
+	await assertLayout(root, rules);
+	await root.locator("button").evaluate((el) => {
+		el.style.transform = "translate(4px, 6px)";
+	});
+	const issues = await root.evaluate(inspectLayout, rules);
+	const box = await root.locator("button").boundingBox();
+	expect(issues).toMatchObject([
+		{ kind: "alignment", amount: 6, box: { left: box?.x, top: box?.y } },
+		{ kind: "spacing", amount: 4, box: { left: box?.x, top: box?.y } },
+	]);
 });

@@ -1,5 +1,8 @@
+import { Preview } from "./Preview";
 import {
 	AccordionEntry,
+	CalloutEntry,
+	FieldMessageEntry,
 	BadgeEntry,
 	ButtonEntry,
 	CheckboxEntry,
@@ -24,6 +27,8 @@ import { ComboboxEntry, StepperEntry, CurrencyEntry } from "./FieldEntries";
 import { CardEntry, CalendarEntry, OptionEntry } from "./CardEntries";
 const demos = {
 	card: CardEntry,
+	callout: CalloutEntry,
+	"field-message": FieldMessageEntry,
 	calendar: CalendarEntry,
 	"option-card": OptionEntry,
 	"combobox-select": ComboboxEntry,
@@ -42,7 +47,11 @@ const demos = {
 	"status-tracker": StatusTrackerEntry,
 	switch: SwitchEntry,
 	tooltip: TooltipEntry,
-	"faq-accordion": FaqEntry,
+	"faq-accordion": () => (
+		<Preview>
+			<FaqEntry />
+		</Preview>
+	),
 };
 const options: Partial<Record<keyof typeof demos, ReadonlyArray<GalleryControl>>> = {
 	button: BUTTON_CONTROLS,

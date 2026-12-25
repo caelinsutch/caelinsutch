@@ -41,7 +41,11 @@ await centered(closeButton, closeButton.locator("svg"));
 await aligned(dialog.locator("h2, p"), "left");
 ```
 
-Use `ignore` only for a deliberate overlap inside the tested region. Keep interaction tests in `e2e/interactions.spec.ts`. The tests observe actual transition events and support reduced motion. Geometry comparisons allow one CSS pixel for rounding.
+Use `ignore` only for a deliberate overlap inside the tested region. Keep interaction tests in `e2e/interactions.spec.ts`. The tests observe actual transition events and support reduced motion. Alignment and spacing checks allow one CSS pixel for rounding.
+
+The gallery preview and Playwright both call `inspectLayout` from `src/layout.ts`. It returns the issue type, message, measured amount and viewport rectangle. Keep the function self-contained because Playwright serializes it into the browser. Share component rules between the gallery and tests. The plan rules use a 0.01 CSS pixel tolerance for overflow and collisions so the ruler can identify the first failing integer width.
+
+Choose **Resize** in any Product or Marcom panel to drag the ruler. Hover or activate the width badge when its red dot appears to see the affected controls and measurements. Gray dots mark text wraps and red dots mark layout issues. Select a dot twice to compare adjacent widths. The search assumes each measured condition persists as the preview narrows. The live overlay measures the current width independently.
 
 ## Using components
 

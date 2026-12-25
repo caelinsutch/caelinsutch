@@ -16,7 +16,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Radio } from "@base-ui/react/radio";
 import { Input } from "@base-ui/react/input";
 import { clsx } from "clsx";
-import { useId, useState } from "react";
+import { useId, useState, useLayoutEffect, useRef } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Check, ChevronDown, CircleAlert, Close, More } from "./streamline";
 
@@ -159,6 +159,8 @@ const styles = stylex.create({
 	},
 	raised: { transform: "translateY(-11px) scale(.75)" },
 	segments: {
+		position: "relative",
+		isolation: "isolate",
 		display: "grid",
 		gridAutoFlow: "column",
 		gridAutoColumns: "1fr",
@@ -168,14 +170,25 @@ const styles = stylex.create({
 		gap: "var(--spacing-1-5)",
 		height: 64,
 	},
+	segmentGroupCompact: { height: "var(--button-lg)" },
 	short: { height: 48 },
 	segment: {
+		minWidth: 112,
+		position: "relative",
 		backgroundColor: "transparent",
 		fontSize: "var(--text-label-compact)",
 		fontWeight: 500,
 		paddingInline: "var(--spacing-3)",
 	},
+	compactSegment: { minWidth: 96 },
+	smallSegment: { minWidth: 80 },
 	selected: {
+		position: "absolute",
+		inset: 0,
+		gridRow: "1 / 2",
+		borderRadius: "var(--radius-pill)",
+		pointerEvents: "none",
+		transformOrigin: "left center",
 		backgroundColor: "var(--surface-elevated-high)",
 		color: "var(--text-primary)",
 		boxShadow: "var(--shadow-selected)",
@@ -373,39 +386,49 @@ export function FieldMessage({
 
 export function TextField({
 	label,
+	leading,
 	error,
 	className,
 	...props
-}: ComponentProps<"input"> & { label: string; error?: string }) {
+}: ComponentProps<"input"> & { label: string; leading?: ReactNode; error?: string }) {
 	const id = useId();
 	const invalid = !!error || props["aria-invalid"] === true || props["aria-invalid"] === "true";
 	const [focused, setFocused] = useState(false);
 	const [filled, setFilled] = useState(Boolean(props.defaultValue));
 
+	const contents = (
+		<>
+			<span
+				{...stylex.props(
+					styles.label,
+					(focused || (props.value === undefined ? filled : Boolean(props.value))) && styles.raised,
+				)}
+			>
+				{label}
+			</span>
+			<Input
+				{...props}
+				aria-invalid={error ? true : props["aria-invalid"]}
+				aria-describedby={error ? id : props["aria-describedby"]}
+				onValueChange={(value) => setFilled(!!value)}
+				{...stylex.props(interaction.base, styles.input, props.disabled && styles.muted)}
+			/>
+		</>
+	);
+	const surface = fieldProps({ invalid, disabled: props.disabled, leading: !!leading });
+	const focus = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) };
 	return (
 		<div data-slot="text-field" className={clsx(stylex.props(styles.wide).className, className)}>
-			<label
-				{...fieldProps({ invalid, disabled: props.disabled })}
-				onFocus={() => setFocused(true)}
-				onBlur={() => setFocused(false)}
-			>
-				<span
-					{...stylex.props(
-						styles.label,
-						(focused || (props.value === undefined ? filled : Boolean(props.value))) &&
-							styles.raised,
-					)}
-				>
-					{label}
-				</span>
-				<Input
-					{...props}
-					aria-invalid={error ? true : props["aria-invalid"]}
-					aria-describedby={error ? id : props["aria-describedby"]}
-					onValueChange={(value) => setFilled(!!value)}
-					{...stylex.props(interaction.base, styles.input, props.disabled && styles.muted)}
-				/>
-			</label>
+			{leading ? (
+				<div {...surface} data-leading="">
+					{leading}
+					<label {...focus}>{contents}</label>
+				</div>
+			) : (
+				<label {...surface} {...focus}>
+					{contents}
+				</label>
+			)}
 			{error && <FieldMessage id={id}>{error}</FieldMessage>}
 		</div>
 	);
@@ -424,11 +447,13 @@ export function Select<Value extends string>({
 	onChange,
 	disabled,
 	size,
+	embedded,
 	className,
 	...props
 }: Choices<Value> & {
 	value: Value;
 	size?: "md" | "sm" | "compact";
+	embedded?: boolean;
 	className?: string;
 	"aria-invalid"?: boolean;
 	"aria-describedby"?: string;
@@ -438,7 +463,8 @@ export function Select<Value extends string>({
 		size,
 		disabled,
 		invalid: props["aria-invalid"],
-		autoWidth: !!className,
+		autoWidth: !!className || embedded,
+		embedded,
 	});
 	return (
 		<List.Root<Value>
@@ -493,6 +519,44 @@ export function SegmentedControl<Value extends string>({
 	error?: string;
 }) {
 	const id = useId();
+	const index = options.findIndex((option) => option.value === value);
+	const thumb = useRef<HTMLSpanElement>(null);
+	const previous = useRef<Element | null>(null);
+	useLayoutEffect(() => {
+		const element = thumb.current;
+		const from = previous.current;
+		const to = element?.parentElement?.querySelectorAll('[role="radio"]')[index];
+		previous.current = to ?? null;
+		if (
+			!element ||
+			!from?.isConnected ||
+			!to ||
+			from === to ||
+			matchMedia("(prefers-reduced-motion: reduce)").matches
+		) {
+			return;
+		}
+		// The tools directory uses unequal tracks. Measure both instead of assuming a fixed step.
+		const before = from.getBoundingClientRect();
+		const after = to.getBoundingClientRect();
+		if (!after.width) {
+			return;
+		}
+		const theme = getComputedStyle(element);
+		const animation = element.animate(
+			[
+				{
+					transform: `translateX(${before.left - after.left}px) scaleX(${before.width / after.width})`,
+				},
+				{ transform: "none" },
+			],
+			{
+				duration: Number.parseFloat(theme.getPropertyValue("--duration-standard")),
+				easing: theme.getPropertyValue("--ease-out-quint").trim(),
+			},
+		);
+		return () => animation.cancel();
+	}, [index]);
 
 	return (
 		<div>
@@ -510,12 +574,21 @@ export function SegmentedControl<Value extends string>({
 				{...stylex.props(
 					interaction.base,
 					styles.segments,
-					size === "compact" && styles.lg,
+					size === "compact" && styles.segmentGroupCompact,
 					size === "small" && styles.short,
 					!!error && interaction.invalid,
 					props.disabled && interaction.disabled,
 				)}
 			>
+				{index >= 0 && (
+					<span
+						ref={thumb}
+						data-slot="segment-indicator"
+						aria-hidden="true"
+						{...stylex.props(styles.selected)}
+						style={{ gridColumn: `${index + 1} / span 1` }}
+					/>
+				)}
 				{options.map((option) => (
 					<Radio.Root
 						value={option.value}
@@ -525,8 +598,9 @@ export function SegmentedControl<Value extends string>({
 							interaction.motion,
 							interaction.focus,
 							styles.segment,
-							!props.disabled && interaction.subtle,
-							value === option.value && styles.selected,
+							size === "compact" && styles.compactSegment,
+							size === "small" && styles.smallSegment,
+							!props.disabled && value !== option.value && interaction.subtle,
 						)}
 					>
 						{option.label}
