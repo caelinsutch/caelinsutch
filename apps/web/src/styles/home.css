@@ -116,6 +116,7 @@
 .writing h2 {
 	margin-bottom: var(--spacing-6);
 }
+.writing h2,
 .experiments h2 {
 	text-align: center;
 }
@@ -139,12 +140,16 @@
 .archive-list:focus-within {
 	height: auto;
 }
+div.archive {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
 .archive button {
-	display: flex;
-	margin-inline: auto;
+	justify-self: center;
 }
 .archive button > span {
 	display: grid;
+	justify-items: center;
 }
 .archive button span span {
 	font: var(--font-label-m);
@@ -189,6 +194,12 @@
 	padding-block: var(--spacing-6);
 	font: var(--font-body-l);
 	letter-spacing: var(--tracking-body);
+}
+.essay span {
+	color: var(--text-secondary);
+}
+.essay:is(:hover, :focus-visible) span {
+	color: var(--text-primary);
 }
 .essay:hover span,
 .archive button:hover {
