@@ -27,7 +27,9 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 		return;
 	}
 	const ctx = c;
-	const stone = marble();
+	let texture: HTMLCanvasElement | undefined;
+	const stone = () => (texture ??= marble());
+	const animations: Array<Animation> = [];
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	const colors = getComputedStyle(document.documentElement);
 	const token = (name: string) => colors.getPropertyValue("--" + name).trim();
@@ -41,6 +43,9 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 	let nodes: Array<HTMLElement> = [];
 	function stop() {
 		cancelAnimationFrame(raf);
+		for (const animation of animations.splice(0)) {
+			animation.cancel();
+		}
 		active = false;
 		canvas.classList.remove("loading");
 		canvas.hidden = true;
@@ -88,7 +93,7 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 			ctx.fill(path);
 			ctx.shadowColor = "transparent";
 			ctx.clip(path);
-			ctx.drawImage(stone, 0, 0, 48, 48);
+			ctx.drawImage(stone(), 0, 0, 48, 48);
 			ctx.fillStyle = engraved ? "rgba(97,75,45,.09)" : "rgba(255,255,255,.24)";
 			ctx.fill(path);
 			const pts = shapes[i];
@@ -147,6 +152,46 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 			node.style.animation = "none";
 		}
 		const rect = mark.getBoundingClientRect();
+		if (study === "fade") {
+			// Animate the homepage mark itself so the final frame needs no swap.
+			const rate = slow ? 4 : 1;
+			const dx = innerWidth / 2 - rect.left - rect.width / 2;
+			const dy = innerHeight / 2 - rect.top - rect.height / 2;
+			animations.push(
+				mark.animate([{ opacity: 0 }, { opacity: 1 }], {
+					duration: 160 * rate,
+					easing: "ease-out",
+				}),
+				mark.animate(
+					[{ transform: `translate3d(${dx}px,${dy}px,0) scale(1.8)` }, { transform: "none" }],
+					{
+						delay: 140 * rate,
+						duration: 420 * rate,
+						easing: "cubic-bezier(.32,0,.14,1)",
+						fill: "backwards",
+					},
+				),
+			);
+			nodes.slice(1).forEach((node, index) => {
+				const animation = node.animate(
+					[
+						{ opacity: 0, transform: "translateY(6px)" },
+						{ opacity: 1, transform: "none" },
+					],
+					{
+						delay: (400 + index * 30) * rate,
+						duration: 200 * rate,
+						easing: "ease-out",
+						fill: "backwards",
+					},
+				);
+				animations.push(animation);
+				if (index === nodes.length - 2) {
+					animation.onfinish = stop;
+				}
+			});
+			return;
+		}
 		const w = innerWidth,
 			h = innerHeight,
 			dpr = Math.min(devicePixelRatio, 2, 2200 / Math.max(w, h));
@@ -159,7 +204,7 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 			sun = study === "sunrise";
 		const side = Math.max(w, h);
 		const size = Math.min(w * 0.46, h * 0.36, 310);
-		const duration = (macro ? 2020 : curtain ? 1660 : 1540) * (slow ? 4 : 1);
+		const duration = (macro ? 1250 : curtain ? 1040 : 960) * (slow ? 4 : 1);
 		const start = performance.now();
 		function paint(now: number) {
 			const t = clamp((now - start) / duration);
@@ -189,7 +234,7 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 				}
 				const slab = side * (macro ? 1 + z / side : 1);
 				ctx.globalAlpha = curtain ? 1 : dissolve * (sun ? 0.26 : 1);
-				ctx.drawImage(stone, (w - slab) / 2, (h - slab) / 2, slab, slab);
+				ctx.drawImage(stone(), (w - slab) / 2, (h - slab) / 2, slab, slab);
 				const beam = mix(-w * 0.6, 1.5 * w, ease(t, 0, 0.62));
 				const light = ctx.createLinearGradient(
 					beam - w * 0.35,
@@ -229,7 +274,7 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 		paint(start);
 	}
 	function select(id: string) {
-		study = buttons.some((b) => b.dataset.study === id) ? id : "engraving";
+		study = buttons.some((b) => b.dataset.study === id) ? id : "fade";
 		for (const b of buttons) {
 			b.setAttribute("aria-pressed", String(b.dataset.study === study));
 		}

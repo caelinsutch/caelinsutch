@@ -18,7 +18,7 @@ export const prerender = true;
 		<iframe title="Homepage preview" src="/"></iframe>
 		<canvas class="loading" aria-hidden="true"></canvas>
 		<nav id="studies" aria-label="Entrance studies">
-			{["Engraving", "Sunrise", "Relief", "Curtain"].map((label) => (
+			{["Fade", "Engraving", "Sunrise", "Relief", "Curtain"].map((label) => (
 				<Button size="sm" variant="tertiary" data-study={label.toLowerCase()} aria-pressed="false">
 					{label}
 				</Button>
@@ -59,7 +59,7 @@ export const prerender = true;
 		height: 100%;
 	}
 	canvas.loading {
-		background: var(--surface-marble);
+		background: var(--background-light);
 		animation: dismiss var(--duration-slow) var(--duration-work-arrival) forwards;
 	}
 	@keyframes dismiss {
