@@ -128,6 +128,13 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
+	/* The zoom control overlays the media. Press the whole frame as one surface. */
+	.project figure {
+		transition: transform var(--duration-short) var(--ease-out-quint);
+	}
+	.project figure:has(> .zoom:active) {
+		transform: scale(0.97);
+	}
 	@supports (animation-timeline: scroll()) {
 		.project:first-of-type .feature {
 			animation: widen linear both;

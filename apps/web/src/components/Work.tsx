@@ -270,6 +270,7 @@ export function Work() {
 									background: "transparent",
 									borderRadius: "inherit",
 									cursor: "zoom-in",
+									transform: "none",
 									outlineOffset: -4,
 								}}
 							/>

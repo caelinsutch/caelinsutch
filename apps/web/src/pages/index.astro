@@ -27,40 +27,39 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	<Fragment slot="head">
 		<script is:inline>
 			(() => {
-				try {
-					if (
-						window !== window.top ||
-						location.hash ||
-						sessionStorage.getItem("intro-played") ||
-						!matchMedia("(prefers-reduced-motion: no-preference)").matches ||
-						!Element.prototype.animate ||
-						!window.AbortController
-					) {
-						return;
-					}
-					const root = document.documentElement;
-					root.dataset.fadePending = "";
-					// Fail open on a slow or unavailable module, or if the visitor starts interacting.
-					const controller = new AbortController();
-					const skip = () => {
-						delete root.dataset.fadePending;
-						controller.abort();
-					};
-					for (const event of [
-						"wheel",
-						"touchstart",
-						"pointerdown",
-						"keydown",
-						"focusin",
-						"scroll",
-						"pagehide",
-					]) {
-						window.addEventListener(event, skip, { passive: true, signal: controller.signal });
-					}
-					setTimeout(skip, 500);
-				} catch {
-					// Storage may be disabled. Leave the regular homepage visible.
+				const navigation = performance.getEntriesByType?.("navigation")[0];
+				// Reloads can have a same-origin referrer. Only skip ordinary internal navigation.
+				if (
+					window !== window.top ||
+					location.hash ||
+					navigation?.type === "back_forward" ||
+					(navigation?.type !== "reload" && document.referrer.startsWith(location.origin + "/")) ||
+					!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches ||
+					!Element.prototype.animate ||
+					!window.AbortController
+				) {
+					return;
 				}
+				const root = document.documentElement;
+				root.dataset.fadePending = "";
+				// Fail open on a slow or unavailable module, or if the visitor starts interacting.
+				const controller = new AbortController();
+				const skip = () => {
+					delete root.dataset.fadePending;
+					controller.abort();
+				};
+				for (const event of [
+					"wheel",
+					"touchstart",
+					"pointerdown",
+					"keydown",
+					"focusin",
+					"scroll",
+					"pagehide",
+				]) {
+					window.addEventListener(event, skip, { passive: true, signal: controller.signal });
+				}
+				setTimeout(skip, 500);
 			})();
 		</script>
 		{preloads.map((href) => (
@@ -219,7 +218,6 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 					window.addEventListener(event, stop, { signal: controller.signal, passive: true });
 				}
 				motion.addEventListener("change", stop, { signal: controller.signal });
-				sessionStorage.setItem("intro-played", "1");
 			});
 		}
 	}
