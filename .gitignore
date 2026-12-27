@@ -36,3 +36,6 @@ packages/ui/gallery/_astro/*.ttf
 
 /packages/ui/test-results/
 /packages/browser-tests/test-results/
+
+# Local social copy and scheduling receipts
+/.releases/

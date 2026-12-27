@@ -1,5 +1,9 @@
 # Development
 
+## Publishing articles
+
+Use the [release tool](tools/release/README.md) to import a scheduled Substack article, set its site publication time, review X and LinkedIn copy, and check both queues. Run `bun tools/release --help` for the commands.
+
 ## Short Stack for Mac
 
 Run `bun run preview:short-stack` for local testing or
