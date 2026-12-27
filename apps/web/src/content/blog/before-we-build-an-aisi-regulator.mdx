@@ -1,0 +1,86 @@
+---
+title: Before we Build an AI/SI Regulator
+date: 2026-12-27
+description: "A former founder’s insider guide to the people, institutions, and competing interests governing artificial intelligence."
+---
+
+<img src="/blog/before-we-build-an-aisi-regulator.webp" alt="A white dome beneath sweeping blue and peach clouds, reflected in the water." width="1685" height="933" />
+
+Before moving to Washington, I was a startup founder, so watching the frustration of tech people with DC has hit home. I’ve spent a year and a half building software at the National Design Studio under the White House, working on projects ranging from TrumpRx to housing resources at HUD, both independently through the studio and embedded with agencies, with everyone from career staff to CIOs and secretaries who sign off on the projects.
+
+On almost every project I’ve worked on, the closer we got to shipping, the more calls appeared on my calendar. Questions about what a user could do, whose approval they needed and what happened when something went wrong often got brought up again and again, and sometimes changed at the request of a higher-up at the last minute.
+
+I thought about those calls on December 23, when [Sam Altman proposed creating a federal agency](https://x.com/sama/status/2135841878721589325) to oversee the handful of companies building the most powerful AI / SI systems. His proposal would limit its reach to systems reasonably capable of causing catastrophic harm. The agency could inspect work inside the labs and set capability limits, and developers would have to make a case for why it was safe to go further. The day before, a group inside the White House had [sent an 18-page memo to federal agencies](https://www.whitehouse.gov/wp-content/uploads/2026/12/SI_Force_Protecting_America.pdf) laying out what they could already do about AI.
+
+It’s clear that we’re on-track for movement in the regulatory environment of SI. I’m skeptical of Altman’s proposal, but I can see how you could read all 18 pages and still have trouble figuring out who, exactly, gets a say in the release of the next version of any AI / SI model, so I thought I’d go write this article to help tech folks understand the current regulatory structure in DC.
+
+## Acronyms on Acronyms on Acronyms
+
+Very little of this process is openly publicized. In a post on Anthropic’s website, near the bottom of [an account of how it brought two models back online](https://www.anthropic.com/news/redeploying-fable-5), they describe ten weeks of work with the Office of the National Cyber Director, the White House Office of Science and Technology Policy, the Treasury and Commerce departments, and several national security agencies.
+
+If you aren’t in government, this may seem confusing. What are the Treasury and Commerce departments doing getting involved in this process?
+
+First, let’s talk about the researchers in the government who collaborate with researchers on the evaluation process. This team sits inside the National Institute of Standards and Technology, or **NIST**, at the Department of Commerce. Today it’s called the **Center for Advancing Innovation and Standards for Super Intelligence** (CAISSI). Before 2024, this was known as the [US AI Safety Institute](https://www.nist.gov/news-events/news/2024/08/us-ai-safety-institute-signs-agreements-regarding-ai-safety-research).
+
+On December 17, NIST [told the Senate](https://www.nist.gov/speech-testimony/review-center-advancing-innovation-and-standards-super-intelligence) that the center had evaluated three models in 2024, 20 in 2025, and 44 so far in 2026. Thirty-three of those came in the preceding six months. The total includes American and Chinese models, and testing both before and after release.
+
+Some of this research is public. Take [their July assessment of Z.ai’s GLM-5.2](https://www.nist.gov/news-events/news/2026/07/caisi-assessment-zais-glm-52). They found that its safeguards let through some requests that comparable American systems blocked and that it resisted attempts to hijack the agent better than other Chinese open-weight models. The tests generally focus more on safety than intelligence and are shared with the public and executive branch.
+
+CAISSI is explicitly non-regulatory - its partnerships with American labs are all voluntary.
+
+Agencies often develop their own frameworks for testing as well. The **Department of Energy** and Lawrence Livermore National Laboratory built [Stormbreaker](https://www.energy.gov/ceser/articles/ceser-releases-new-testbed-advance-llm-and-agentic-ai-evaluation-critical) to answer that kind of question for power systems, and I’ve worked on a few evaluation frameworks at several agencies.
+
+The formal process for deciding which models deserve scrutiny is entirely separate and relatively new.
+
+## Classifying a “frontier model”
+
+[Section 3 of Executive Order 14409](https://www.whitehouse.gov/presidential-actions/2026/06/promoting-advanced-artificial-intelligence-innovation-and-security/), signed in June, explicitly defines the types of frontier models whose cyber capabilities need special attention before they can be released to the broader public.
+
+The order directs the **Treasury Department**, the **National Security Agency** (NSA), and the Department of Homeland Security’s **Cybersecurity and Infrastructure Security Agency** (CISA) to develop and maintain a classified process for benchmarking cyber capabilities of AI / SI models.
+
+The NSA director decides whether a model qualifies as a “covered frontier model” under the order, consulting the National Cyber Director, the president’s science and technology adviser, CISA’s director, and other defense officials.
+
+That executive order asked those agencies to design a voluntary arrangement that would give the government up to 30 days with a covered model before the developer can share it with other partners (note that these partners aren’t necessarily the public).
+
+In those 30 days if something is found - let’s say that the model is good at finding vulnerabilities in software used by hundreds of banks, these agencies then figure out how to work with the vendor to resolve these issues.
+
+Treasury works with financial institutions on [threat sharing and incident response](https://www.whitehouse.gov/wp-content/uploads/2026/12/SI_Force_Protecting_America.pdf), CISA works across critical infrastructure and civilian federal systems, and the NSA helps them assess what an advanced system can do.
+
+Additionally, in July, the White House [announced GOLD EAGLE](https://www.whitehouse.gov/releases/2026/07/white-house-launches-gold-eagle-initiative-for-unprecedented-cybersecurity-vulnerability-coordination/), putting Treasury in charge of forming a group to take in and prioritize vulnerability reports.
+
+## What happens between evaluations?
+
+In the AI / SI era, software development is far more rapid than before. Labs use AI / SI to build AI / SI with models that may not have the same limits as their publicly available ones. Government security review is historically structured around evaluation of point-in-time “releases”. Even for traditional software this approach has issues in today’s world of continuous deployment that’s AI accelerated and consumer expectation for constant updates. For AI / SI models it’s worse, because one-time releases don’t actually give information about what is actually happening at the frontier of model development.
+
+The **White House Accord on Super Intelligence** addresses this issue - in a [December 23 update](https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/), the Frontier Model Forum laid out four layers of oversight the accord’s eight signatories committed to implementing.
+
+- **Internal controls.** Monitor high-risk capabilities and behavior during training and deployment.
+- **Internal assurance.** Designate an internal team to check that the controls work and see that problems get fixed.
+- **External assessment.** Bring in independent evaluators to review the controls.
+- **Board oversight.** Give an independent board committee responsibility for reviewing findings and making sure problems get fixed.
+
+In this framework, outside evaluators report their findings to the Frontier Model Forum’s board, which is responsible for overseeing the fix.
+
+## Who can stop a release?
+
+[According to Anthropic](https://www.anthropic.com/news/redeploying-fable-5), in June the Bureau of Industry and Security (BIS) under the Department of Commerce imposed [export controls](https://www.bis.gov/about-bis) restricting foreign nationals’ access to Fable 5 and Mythos 5. The company couldn’t reliably verify nationality in real time, so it suspended access for everyone. Anthropic said the restrictions had been lifted by June 30.
+
+BIS’s export controls have proven a powerful existing source of authority for suspending use of the model, but by no means are they the only ones.
+
+## On Regulation and Policy
+
+I’ve found that the intricacies of technical policy tend to get made during the process of development - which is a large part of why I’m skeptical of Altman’s proposal. Congress could spend a year debating whether to put a ceiling on “intelligence” without the technical expertise to do so effectively, and leave the ultimate authority up to a team within an agency as to how to define the specifics that’s not necessarily beholden to anyone.
+
+I’ve had the honor of working with some of the best engineers I know in government, but I know how thinly this talent is spread. When you give an overburdened agency a sweeping mandate and too few talented engineers to function, you’re bound for disaster.
+
+This is already an issue - [NIST told the Senate](https://www.nist.gov/speech-testimony/review-center-advancing-innovation-and-standards-super-intelligence) that many benchmarks it found useful at the beginning of the year were already obsolete by December.
+
+I’d start by investing in the people who have to keep up. NIST’s frontier evaluation center [grew from 23 staff at the end of fiscal 2025 to 47 by December 2026](https://www.nist.gov/speech-testimony/review-center-advancing-innovation-and-standards-super-intelligence) and efforts through The Office of Personnel Management to recruit engineers across government through [US Tech Force](https://www.opm.gov/news/news-releases/500-strong-us-tech-force-opens-applications-for-next-wave-of-software-engineers/) show good promise for growing the federal workforce’s talent pool.
+
+I’d put some of that recruiting effort and a serious compute budget behind NIST’s team, and negotiate continuing access to the models labs use internally. Rather than relying on self-reporting, researchers should be able to reproduce failures, verify fixes, and update tests as capabilities change.
+
+I want Washington to be able to tell a frontier lab, with evidence, that it’s wrong about what its model can do but would be wary of giving an agency the power to create a system of regulation that stifles competition and innovation.
+
+---
+
+_The views expressed here have been drawn from public sources and my own observations. These views are my own and do not represent my employer._
