@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { preview } from "astro";
 import { join } from "node:path";
 
 // Exercise the rendered assets, since lint cannot detect missing StyleX output.
@@ -20,7 +21,23 @@ for (const scene of ["finger-people", "leaves", "microclimate"]) {
 }
 
 // These affordances must survive a blocked or unsupported JavaScript bundle.
-const home = read("index.html");
+// Check the actual Worker response. Keep the browser test fixture outside the
+// deployable assets, otherwise a static index can mask future releases.
+const server = await preview({ server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
+async function page(path) {
+	const response = await fetch(new URL(path, "http://127.0.0.1:" + server.server.address().port));
+	if (!response.ok) {
+		throw new Error(path + " returned " + response.status);
+	}
+	return response.text();
+}
+let home, index;
+try {
+	[home, index] = await Promise.all([page("/"), page("/llms.txt")]);
+	writeFileSync(".cloudflare/output/home.html", home);
+} finally {
+	await server.stop();
+}
 // Duplicate font URLs cost a second download. Only preload the faces in the intro.
 const fonts = Array.from(
 	home.matchAll(/<link [^>]*as="font"[^>]*href="([^"]+)"/g),
@@ -61,7 +78,6 @@ for (const [, slug] of home.matchAll(/data-experiment="([\w-]+)"/g)) {
 	}
 }
 
-const index = read("llms.txt");
 for (const [, path] of home.matchAll(/href="(\/blog\/[^"]+|\/experiments\/[\w-]+\/)"/g)) {
 	if (!index.includes("](https://caelinsutch.com" + path + ")")) {
 		throw new Error("Missing page in llms.txt: " + path);

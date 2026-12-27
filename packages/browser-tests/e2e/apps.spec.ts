@@ -14,7 +14,13 @@ const assets = {
 };
 
 function open(page: Page, app: keyof typeof assets, path = "/") {
-	return openStatic(page, resolve(import.meta.dirname, "../../..", assets[app]), path);
+	const root = resolve(import.meta.dirname, "../../..");
+	return openStatic(
+		page,
+		resolve(root, assets[app]),
+		path,
+		app === "web" ? resolve(root, "apps/web/.cloudflare/output/home.html") : undefined,
+	);
 }
 
 test("portfolio introduction, writing and Short Stack download", async ({ page }) => {

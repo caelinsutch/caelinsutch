@@ -1,17 +1,13 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { publishedPosts } from "../writing";
 import { projects } from "../components/Work";
 import { experiments } from "../experiments/catalog";
 import { profile } from "../profile";
 
-export const prerender = true;
-
 const { origin, name, intro, organization, organizationUrl, location } = profile;
 
 export const GET: APIRoute = async () => {
-	const posts = (await getCollection("blog")).sort(
-		(a, b) => b.data.date.getTime() - a.data.date.getTime(),
-	);
+	const posts = await publishedPosts();
 	const lines = [
 		`# ${name}`,
 		"",
@@ -50,6 +46,6 @@ export const GET: APIRoute = async () => {
 		"",
 	];
 	return new Response(lines.join("\n"), {
-		headers: { "Content-Type": "text/plain; charset=utf-8" },
+		headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
 	});
 };

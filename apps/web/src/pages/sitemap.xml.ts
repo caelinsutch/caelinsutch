@@ -1,10 +1,9 @@
-import { getCollection } from "astro:content";
+import { publishedPosts } from "../writing";
 import { scenes } from "../experiments/scenes";
 import type { APIRoute } from "astro";
-export const prerender = true;
 
 export const GET: APIRoute = async ({ site }) => {
-	const posts = await getCollection("blog");
+	const posts = await publishedPosts();
 	const paths = [
 		"/",
 		"/about/",
@@ -19,6 +18,6 @@ export const GET: APIRoute = async ({ site }) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries}
 </urlset>`,
-		{ headers: { "Content-Type": "application/xml" } },
+		{ headers: { "Cache-Control": "no-store", "Content-Type": "application/xml" } },
 	);
 };

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { resolve, sep, extname } from "node:path";
 import { existsSync } from "node:fs";
 // Serve only local static builds. Never contact analytics, leaderboards or capture services.
-export async function openStatic(page: Page, directory: string, path = "/") {
+export async function openStatic(page: Page, directory: string, path = "/", homeFile?: string) {
 	const root = resolve(directory);
 	const origin = "http://localhost";
 	await page.route("**/*", async (route) => {
@@ -11,6 +11,9 @@ export async function openStatic(page: Page, directory: string, path = "/") {
 		const url = new URL(request.url());
 		if (url.origin !== origin || request.method() !== "GET" || request.resourceType() === "media") {
 			return route.abort();
+		}
+		if (homeFile && url.pathname === "/") {
+			return route.fulfill({ path: homeFile, contentType: "text/html" });
 		}
 		const file = resolve(
 			root,

@@ -1,4 +1,3 @@
-import { readFile, writeFile } from "node:fs/promises";
 import stylex from "@stylexjs/unplugin";
 // @ts-check
 import { defineConfig } from "astro/config";
@@ -12,25 +11,26 @@ const imports = new Map();
 const preloadModules = {
 	name: "homepage-modulepreload",
 	hooks: {
-		async "astro:build:generated"({ dir }) {
-			const file = new URL("index.html", dir);
-			const html = await readFile(file, "utf8");
+		"astro:build:ssr"({ manifest }) {
+			const home = manifest.routes.find(({ routeData }) => routeData.route === "/");
+			if (!home) {
+				return;
+			}
 			const dependencies = new Set();
 			function collect(entry) {
 				for (const path of imports.get(entry) ?? []) {
-					if (imports.has(path) && !dependencies.has(path)) {
+					if (!dependencies.has(path)) {
 						dependencies.add(path);
 						collect(path);
 					}
 				}
 			}
-			for (const [, entry] of html.matchAll(/<script[^>]+src="\/([^"]+\.js)"/g)) {
-				collect(entry);
+			for (const entry of imports.keys()) {
+				if (/\/(index|Footer|PostHog)\.astro_astro_type_script_/.test(entry)) {
+					collect(entry);
+				}
 			}
-			const links = [...dependencies]
-				.map((path) => `<link rel="modulepreload" href="/${path}">`)
-				.join("");
-			await writeFile(file, html.replace("</title>", "</title>" + links));
+			home.links = [...dependencies].map((path) => "/" + path);
 		},
 	},
 };

@@ -4,6 +4,7 @@ import { NotFound } from "@caelinsutch/ui/not-found";
 import "@caelinsutch/ui/theme.css";
 import "@caelinsutch/ui/not-found.css";
 Astro.response.status = 404;
+Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
 <!doctype html>

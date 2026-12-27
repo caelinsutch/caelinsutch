@@ -1,11 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import { publishedPosts } from "../../writing";
+import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { BlogPost } from "../../components/BlogPost";
 
 const { slug } = Astro.params;
 
-const posts = await getCollection("blog");
+const posts = await publishedPosts();
 const post = posts.find((p) => p.id === slug);
 
 if (!post) {
@@ -17,7 +18,7 @@ const { Content } = await render(post);
 
 <Layout
 	description={post.data.description}
-	article={{ headline: post.data.title, date: post.data.date }}
+	article={{ headline: post.data.title, date: post.data.publishedAt }}
 	title={`${post.data.title} — Caelin Sutch`}
 >
 	<BlogPost title={post.data.title} date={post.data.date}>
