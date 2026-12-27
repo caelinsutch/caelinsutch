@@ -1,5 +1,4 @@
 ---
-import { ArrowLeft } from "@caelinsutch/ui/icons";
 import Layout from "../layouts/Layout.astro";
 import { profile, profiles } from "../profile";
 
@@ -12,7 +11,24 @@ export const prerender = true;
 	profilePage
 >
 	<article class="profile">
-		<img src={profile.portrait} alt={profile.name} width="900" height="900" />
+		<nav class="navigation" aria-label="Main">
+			<a href="/" target="_self" aria-label="Home">
+				<img src="/favicon.svg" width="36" height="36" alt="" />
+			</a>
+			<a href="/#work-title" target="_self">
+				Work
+			</a>
+			<a href="/#writing" target="_self">
+				Writing
+			</a>
+			<a href="/#experiments" target="_self">
+				Experiments
+			</a>
+			<a href="/about/" target="_self" aria-current="page">
+				About
+			</a>
+		</nav>
+		<img class="portrait" src={profile.portrait} alt={profile.name} width="900" height="900" />
 		<div class="bio">
 			<h1>{profile.name}</h1>
 			<p>
@@ -22,19 +38,20 @@ export const prerender = true;
 				<a href="https://trumpaccounts.gov/">Trump Accounts</a>.
 			</p>
 			<p>
-				Before that, I co-founded Lookbk. You could text us a photo of an outfit and we’d send back
-				links to the pieces in it.
+				I’ve lived a lot of lives. In high school, I did marketing for local businesses. I’ve worked
+				on film sets and spent time in robotics, crypto, and marketing tech.
 			</p>
 			<p>
-				I take{" "}
+				I’ve also been a wedding photographer. Photos were at the heart of Lookbk, the company I
+				co-founded. If you spotted a jacket you liked in a photo, you could text it to us and we’d
+				find you a link to buy it.
+			</p>
+			<p>
+				I still take{" "}
 				<a href="/#photographs" target="_self">
 					photographs
 				</a>
-				, build{" "}
-				<a href="/#experiments" target="_self">
-					experiments
-				</a>{" "}
-				and write essays. For the story of how I ended up in DC, read{" "}
+				. For the story of how I ended up in DC, read{" "}
 				<a href="/blog/a-new-chapter" target="_self">
 					A New Chapter
 				</a>
@@ -48,9 +65,6 @@ export const prerender = true;
 					</a>
 				))}
 			</nav>
-			<a class="back" href="/" target="_self">
-				<ArrowLeft ssr size="inline" /> Back to home
-			</a>
 		</div>
 	</article>
 </Layout>
@@ -61,9 +75,10 @@ export const prerender = true;
 		grid-template-columns: 34% 1fr;
 		align-items: start;
 		column-gap: clamp(var(--spacing-9), 6vw, var(--spacing-20));
-		width: min(100%, 900px);
-		margin: auto;
-		padding-top: clamp(var(--spacing-7), 6vh, var(--space-about-start));
+		width: min(100%, 960px);
+		margin-inline: auto;
+		align-content: start;
+		padding-top: var(--spacing-6);
 	}
 	nav {
 		display: flex;
@@ -72,9 +87,33 @@ export const prerender = true;
 		font-size: var(--text-label-compact);
 		flex-wrap: wrap;
 		gap: var(--spacing-4);
-		margin-top: var(--spacing-8);
 	}
-	img {
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--spacing-10);
+	}
+	.navigation {
+		grid-column: 1/-1;
+		gap: clamp(var(--spacing-3), 3vw, var(--spacing-7));
+		font: var(--font-label-m);
+		margin-bottom: clamp(var(--spacing-9), 8vh, var(--spacing-20));
+	}
+	.navigation a:first-child {
+		margin-right: auto;
+	}
+	.navigation [aria-current] {
+		color: var(--text-primary);
+		text-decoration: underline;
+		text-decoration-color: var(--accent-brand);
+		text-underline-offset: 0.4em;
+	}
+	.bio nav {
+		margin-top: var(--spacing-6);
+		padding-top: var(--spacing-3);
+		border-top: var(--border-width) solid var(--border-tertiary);
+	}
+	.portrait {
 		width: 100%;
 		aspect-ratio: 4/5;
 		object-fit: cover;
@@ -96,7 +135,7 @@ export const prerender = true;
 		text-decoration-color: var(--accent-brand);
 		text-underline-offset: 0.18em;
 	}
-	nav a:hover,
+	nav a:not([aria-current]):hover,
 	p a:hover {
 		color: var(--text-link-hover);
 		text-decoration: underline;
@@ -108,12 +147,19 @@ export const prerender = true;
 			max-width: 480px;
 			row-gap: var(--spacing-6);
 		}
-		img {
+		.portrait {
 			width: 132px;
 			aspect-ratio: 1;
 		}
 		h1 {
 			margin-bottom: var(--spacing-4);
+		}
+		.navigation {
+			margin-bottom: var(--spacing-3);
+			font-size: var(--text-label-compact);
+		}
+		.navigation img {
+			width: var(--spacing-7);
 		}
 		nav {
 			gap: var(--spacing-3);
