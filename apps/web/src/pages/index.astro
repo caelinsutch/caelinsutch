@@ -25,6 +25,44 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	description={`${profile.name} builds software at the ${profile.organization} ${profile.location} Explore his work on America.gov, interactive experiments and essays on design and AI.`}
 >
 	<Fragment slot="head">
+		<script is:inline>
+			(() => {
+				try {
+					if (
+						window !== window.top ||
+						location.hash ||
+						sessionStorage.getItem("intro-played") ||
+						!matchMedia("(prefers-reduced-motion: no-preference)").matches ||
+						!Element.prototype.animate ||
+						!window.AbortController
+					) {
+						return;
+					}
+					const root = document.documentElement;
+					root.dataset.fadePending = "";
+					// Fail open on a slow or unavailable module, or if the visitor starts interacting.
+					const controller = new AbortController();
+					const skip = () => {
+						delete root.dataset.fadePending;
+						controller.abort();
+					};
+					for (const event of [
+						"wheel",
+						"touchstart",
+						"pointerdown",
+						"keydown",
+						"focusin",
+						"scroll",
+						"pagehide",
+					]) {
+						window.addEventListener(event, skip, { passive: true, signal: controller.signal });
+					}
+					setTimeout(skip, 500);
+				} catch {
+					// Storage may be disabled. Leave the regular homepage visible.
+				}
+			})();
+		</script>
 		{preloads.map((href) => (
 			<link rel="modulepreload" href={href} />
 		))}
@@ -74,6 +112,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 	<WorkDock />
 </Layout>
 <script>
+	import { fadeIn } from "../splash/fade";
 	import { mountMarble } from "../components/marble";
 	import { mountLoop } from "../components/photo-loop";
 	import { mountWork } from "../components/work-dock";
@@ -148,6 +187,40 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 			}
 		} catch (error) {
 			window.reportError?.(error);
+		}
+	}
+	if (mark && document.documentElement.hasAttribute("data-fade-pending")) {
+		delete document.documentElement.dataset.fadePending;
+		const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+		if (canListen && motion.matches && !scrollY && !location.hash) {
+			enhance(() => {
+				const controller = new AbortController();
+				const nodes = [
+					mark,
+					...document.querySelectorAll<HTMLElement>(".identity h1,.intro p,.intro .social,.work"),
+				];
+				const animations = fadeIn(nodes, stop);
+				function stop() {
+					controller.abort();
+					for (const animation of animations) {
+						animation.cancel();
+					}
+				}
+				for (const event of [
+					"wheel",
+					"touchstart",
+					"pointerdown",
+					"keydown",
+					"focusin",
+					"scroll",
+					"resize",
+					"pagehide",
+				]) {
+					window.addEventListener(event, stop, { signal: controller.signal, passive: true });
+				}
+				motion.addEventListener("change", stop, { signal: controller.signal });
+				sessionStorage.setItem("intro-played", "1");
+			});
 		}
 	}
 	if (canListen) {

@@ -1,3 +1,4 @@
+import { fadeIn } from "./fade";
 import { marble } from "./stone";
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (t: number, start: number, end: number) => {
@@ -151,47 +152,11 @@ export function preview(frame: HTMLIFrameElement, canvas: HTMLCanvasElement) {
 		for (const node of doc.querySelectorAll<HTMLElement>(".intro > *,.work")) {
 			node.style.animation = "none";
 		}
-		const rect = mark.getBoundingClientRect();
 		if (study === "fade") {
-			// Animate the homepage mark itself so the final frame needs no swap.
-			const rate = slow ? 4 : 1;
-			const dx = innerWidth / 2 - rect.left - rect.width / 2;
-			const dy = innerHeight / 2 - rect.top - rect.height / 2;
-			animations.push(
-				mark.animate([{ opacity: 0 }, { opacity: 1 }], {
-					duration: 160 * rate,
-					easing: "ease-out",
-				}),
-				mark.animate(
-					[{ transform: `translate3d(${dx}px,${dy}px,0) scale(1.8)` }, { transform: "none" }],
-					{
-						delay: 140 * rate,
-						duration: 420 * rate,
-						easing: "cubic-bezier(.32,0,.14,1)",
-						fill: "backwards",
-					},
-				),
-			);
-			nodes.slice(1).forEach((node, index) => {
-				const animation = node.animate(
-					[
-						{ opacity: 0, transform: "translateY(6px)" },
-						{ opacity: 1, transform: "none" },
-					],
-					{
-						delay: (400 + index * 30) * rate,
-						duration: 200 * rate,
-						easing: "ease-out",
-						fill: "backwards",
-					},
-				);
-				animations.push(animation);
-				if (index === nodes.length - 2) {
-					animation.onfinish = stop;
-				}
-			});
+			animations.push(...fadeIn(nodes, stop, slow ? 4 : 1));
 			return;
 		}
+		const rect = mark.getBoundingClientRect();
 		const w = innerWidth,
 			h = innerHeight,
 			dpr = Math.min(devicePixelRatio, 2, 2200 / Math.max(w, h));

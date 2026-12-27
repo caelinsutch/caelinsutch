@@ -267,30 +267,9 @@ div.archive {
 			opacity var(--duration-reveal),
 			transform var(--duration-expand) var(--ease-out-quint);
 	}
-	.intro > * {
-		animation: arrive var(--duration-intro) var(--ease-out-quint) backwards;
-	}
-	.intro > p {
-		animation-delay: var(--duration-fast);
-	}
-	.intro > .social {
-		animation-delay: var(--duration-smooth);
-	}
-	.work {
-		animation: arrive var(--duration-work-arrival) var(--duration-slow) var(--ease-out-quint)
-			backwards;
-	}
-	/* Reveal focused content without restarting the entrance when focus leaves. */
-	.intro:focus-within > *,
-	.work:focus-within {
-		--arrival-opacity: 1;
-		--arrival-offset: 0px;
-	}
-	@keyframes arrive {
-		from {
-			opacity: var(--arrival-opacity, 0);
-			transform: translateY(var(--arrival-offset, 18px));
-		}
+	/* Reserve the layout until the entrance takes over, without hiding the page if JS is disabled. */
+	html[data-fade-pending] :is(.intro, .work) {
+		opacity: 0;
 	}
 	@supports (animation-timeline: view()) {
 		.paper {
