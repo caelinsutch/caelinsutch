@@ -1,0 +1,101 @@
+---
+import "@caelinsutch/ui/theme.css";
+import { Button } from "@caelinsutch/ui";
+import { Cycle } from "@caelinsutch/ui/icons";
+export const prerender = true;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Entrance studies · Caelin Sutch</title>
+		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
+	</head>
+	<body>
+		<iframe title="Homepage preview" src="/"></iframe>
+		<canvas class="loading" aria-hidden="true"></canvas>
+		<nav id="studies" aria-label="Entrance studies">
+			{["Engraving", "Sunrise", "Relief", "Curtain"].map((label) => (
+				<Button size="sm" variant="tertiary" data-study={label.toLowerCase()} aria-pressed="false">
+					{label}
+				</Button>
+			))}
+			<Button
+				size="sm"
+				variant="tertiary"
+				id="speed"
+				aria-label="Slow motion"
+				aria-pressed="false"
+			>0.25×</Button>
+			<Button size="sm" variant="tertiary" id="replay" aria-label="Replay" iconOnly>
+				<Cycle ssr />
+			</Button>
+		</nav>
+		<script>
+			import { preview } from "../splash/preview";
+			const frame = document.querySelector("iframe");
+			const canvas = document.querySelector("canvas");
+			if (frame && canvas) {
+				preview(frame, canvas);
+			}
+		</script>
+	</body>
+</html>
+<style>
+	body {
+		margin: 0;
+		background: var(--background-primary);
+		font: var(--font-label-m);
+	}
+	iframe,
+	canvas {
+		border: 0;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	canvas.loading {
+		background: var(--surface-marble);
+		animation: dismiss var(--duration-slow) var(--duration-work-arrival) forwards;
+	}
+	@keyframes dismiss {
+		to {
+			background: transparent;
+		}
+	}
+	canvas {
+		pointer-events: none;
+	}
+	nav {
+		position: fixed;
+		bottom: max(var(--spacing-5), env(safe-area-inset-bottom));
+		left: 50%;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-1);
+		padding: var(--spacing-2);
+		border-radius: var(--radius-24);
+		background: var(--glass-emphasis);
+		backdrop-filter: var(--glass-filter);
+		box-shadow: var(--shadow-elevation-2);
+		width: max-content;
+		max-width: calc(100% - var(--spacing-8));
+		flex-wrap: wrap;
+	}
+	#studies :global(button[aria-pressed="true"]) {
+		background-color: var(--background-dark) !important;
+		color: var(--text-on-dark) !important;
+	}
+	@media (max-width: 560px) {
+		#studies :global(button[data-slot]) {
+			padding-inline: var(--spacing-2) !important;
+			font-size: var(--text-label-s);
+		}
+	}
+</style>
