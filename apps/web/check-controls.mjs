@@ -34,6 +34,20 @@ async function page(path) {
 let home, index;
 try {
 	[home, index] = await Promise.all([page("/"), page("/llms.txt")]);
+	const about = await fetch(
+		"http://127.0.0.1:" + server.server.address().port + "/about?ref=test",
+		{
+			redirect: "manual",
+		},
+	);
+	if (
+		about.status !== 301 ||
+		new URL(about.headers.get("location"), about.url).href !==
+			about.url.replace("/about?", "/about/?")
+	) {
+		throw new Error("Expected a permanent redirect to the canonical About page");
+	}
+	await page("/about/");
 	writeFileSync(".cloudflare/output/home.html", home);
 } finally {
 	await server.stop();

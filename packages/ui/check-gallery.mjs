@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { entries } from "./src/entries.ts";
+import worker from "./src/worker.ts";
+import { entries, url } from "./src/entries.ts";
 
 const read = (path) => readFileSync("dist/" + path + "index.html", "utf8");
 const home = read("");
@@ -16,6 +17,14 @@ if (pagination?.match(/<svg\b/g)?.length !== 4) {
 	throw new Error("Pagination must render both chevrons and both gap icons before hydration.");
 }
 for (const { slug, group } of entries) {
+	const legacy = new URL("/?entry=" + slug + "&theme=dark", "https://ui.caelinsutch.com");
+	const response = await worker.fetch(new Request(legacy), {
+		ASSETS: { fetch: async () => new Response() },
+	});
+	const destination = new URL(url(slug) + "?theme=dark", legacy);
+	if (response.status !== 301 || response.headers.get("location") !== destination.href) {
+		throw new Error("Incorrect legacy gallery redirect for " + slug);
+	}
 	for (const path of [slug + "/", "dev/components/" + slug + "/"]) {
 		const html = read(path);
 		if (html.includes('aria-label="Preview width"')) {

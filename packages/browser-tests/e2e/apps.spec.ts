@@ -141,3 +141,34 @@ test("Paper Browser address bar and desk controls", async ({ page }) => {
 	await address.click();
 	await expect(address).toBeFocused();
 });
+
+test("work and experiment previews scale with their focused controls", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await open(page, "web");
+	for (const selector of [
+		".work .zoom",
+		".experiment-card[data-experiment]",
+		".experiment-card[download]",
+		'.experiment-card[target="_blank"]',
+	]) {
+		const control = page.locator(selector).first();
+		await control.focus();
+		await control.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+		const media = (selector === ".work .zoom" ? control.locator("..") : control)
+			.locator("video,img")
+			.first();
+		const before = await box(control);
+		await page.mouse.move(before.x, before.y);
+		await page.mouse.down();
+		try {
+			await expect.poll(async () => (await box(control)).width / before.width).toBeCloseTo(0.97);
+			const pressed = await box(control);
+			const preview = await box(media);
+			near(selector + " width", preview.width, pressed.width);
+			near(selector + " height", preview.height, pressed.height);
+		} finally {
+			await page.mouse.move(0, 0);
+			await page.mouse.up();
+		}
+	}
+});

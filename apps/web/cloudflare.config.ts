@@ -19,6 +19,8 @@ export default defineConfig(() => ({
 			runWorkerFirst: [
 				"/",
 				"/sitemap.xml",
+				"/about",
+				"/about/",
 				...scenes.flatMap(({ slug }) => ["/experiments/" + slug, "/experiments/" + slug + "/"]),
 			],
 		},
